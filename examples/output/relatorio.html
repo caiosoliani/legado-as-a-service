@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de Regras de Negócio — Legado as-a-Service</title>
+<style>
+:root {
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1a1f2b; --muted:#5b6472; --line:#e5e8ee;
+  --accent:#2f6df6; --high:#16a34a; --med:#d97706; --low:#dc2626;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0f1420; --panel:#161d2c; --ink:#e8ecf3; --muted:#9aa5b6; --line:#26304257;
+           --accent:#5b8bff; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.5; }
+.wrap { max-width:960px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+header.hero { padding:1.5rem 0 1rem; border-bottom:1px solid var(--line); margin-bottom:1.5rem; }
+.eyebrow { color:var(--accent); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.72rem; }
+h1 { font-size:1.7rem; margin:.3rem 0 .5rem; }
+.muted { color:var(--muted); }
+.stats { display:flex; flex-wrap:wrap; gap:.75rem; margin:1.25rem 0; }
+.stat { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:.85rem 1.1rem; min-width:120px; flex:1; }
+.stat .n { font-size:1.6rem; font-weight:700; }
+.stat .l { font-size:.78rem; color:var(--muted); }
+h2 { font-size:1.25rem; margin:2rem 0 .75rem; }
+h3 { font-size:1rem; margin:1.5rem 0 .6rem; display:flex; align-items:center; gap:.5rem; }
+.count { background:var(--line); color:var(--muted); border-radius:999px; padding:.05rem .55rem;
+  font-size:.75rem; font-weight:600; }
+.cards { display:grid; gap:.6rem; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; }
+.statement { margin:0 0 .55rem; font-weight:600; }
+.meta { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; font-size:.8rem; }
+.badge { border-radius:999px; padding:.12rem .6rem; font-weight:600; font-size:.72rem;
+  border:1px solid var(--line); }
+.conf-high { color:var(--high); } .conf-med { color:var(--med); } .conf-low { color:var(--low); }
+.status-pending { color:var(--muted); } .status-approved { color:var(--high); }
+.status-rejected { color:var(--low); } .status-edited { color:var(--accent); }
+.cite { color:var(--muted); }
+code { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:.85em; }
+table.data { width:100%; border-collapse:collapse; background:var(--panel);
+  border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+table.data th, table.data td { text-align:left; padding:.55rem .8rem; border-bottom:1px solid var(--line); }
+table.data th { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+.diagram { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:1rem; overflow-x:auto; }
+footer { margin-top:2.5rem; padding-top:1rem; border-top:1px solid var(--line);
+  color:var(--muted); font-size:.8rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Legado as-a-Service · Módulo A</div>
+    <h1>Relatório de Regras de Negócio</h1>
+    <p class="muted">Documentação viva extraída automaticamente do sistema legado, com rastreabilidade à origem. Cada regra está pendente de validação por um especialista.</p>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="n">3</div><div class="l">Regras extraídas</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">Aprovadas</div></div>
+    <div class="stat"><div class="n">3</div><div class="l">Pendentes</div></div>
+    <div class="stat"><div class="n">2</div><div class="l">Unidades de código</div></div>
+  </section>
+
+  <h2>Regras de negócio</h2>
+  <h3>Cálculos <span class='count'>1</span></h3><div class='cards'><article class='card'><p class='statement'>Calcula WS-TARIFA como WS-BASE * 1.05.</p><div class='meta'><span class='badge conf-med'>confiança média (50%)</span><span class='badge status-pending'>pending</span><span class='cite'>📄 <code>TARIFA.cbl</code> · linhas 15–15</span></div></article></div><h3>Decisões <span class='count'>1</span></h3><div class='cards'><article class='card'><p class='statement'>Decisão condicional: se WS-SALDO &lt; 0.</p><div class='meta'><span class='badge conf-med'>confiança média (50%)</span><span class='badge status-pending'>pending</span><span class='cite'>📄 <code>TARIFA.cbl</code> · linhas 10–10</span></div></article></div><h3>Fluxos <span class='count'>1</span></h3><div class='cards'><article class='card'><p class='statement'>O fluxo executa o procedimento CALC-TARIFA.</p><div class='meta'><span class='badge conf-med'>confiança média (50%)</span><span class='badge status-pending'>pending</span><span class='cite'>📄 <code>TARIFA.cbl</code> · linhas 9–9</span></div></article></div>
+
+  <h2>Dados do sistema</h2>
+  <table class='data'><thead><tr><th>Campo</th><th>Tipo</th><th>Tamanho</th></tr></thead><tbody><tr><td><code>WS-SALDO</code></td><td>decimal</td><td>9</td></tr><tr><td><code>WS-NOME</code></td><td>string</td><td>30</td></tr></tbody></table>
+
+  <h2>Fluxo do programa</h2>
+  <div class="diagram"><pre class="mermaid">flowchart TD
+    MAIN_PARA[&quot;MAIN-PARA&quot;]
+    CALC_TARIFA[&quot;CALC-TARIFA&quot;]
+    MAIN_PARA --&gt;|perform| CALC_TARIFA
+</pre></div>
+
+  <h2>Dependências</h2>
+  <div class="diagram"><pre class="mermaid">graph LR
+    MAIN_PARA --&gt;|perform| CALC_TARIFA
+</pre></div>
+
+  <footer>
+    Gerado pelo motor de extração do <strong>Legado as-a-Service</strong> ·
+    regras sinalizadas como pendentes exigem validação humana antes de uso.
+  </footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (window.mermaid) {
+    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default' });
+  }
+</script>
+</body>
+</html>

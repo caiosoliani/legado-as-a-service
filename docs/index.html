@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legado as-a-Service — Modernização de sistemas legados sem risco</title>
+<meta name="description" content="Uma plataforma que extrai as regras de negócio escondidas em sistemas legados e as transforma em documentação viva, permitindo modernizar sem 'big bang' e sem risco à operação.">
+<style>
+  :root{
+    --bg:#f6f8fc; --panel:#ffffff; --ink:#141a26; --muted:#57617a; --line:#e6eaf2;
+    --accent:#2f6df6; --accent2:#7c3aed; --good:#12a150; --warn:#e0821a;
+    --shadow:0 1px 2px rgba(20,26,38,.05),0 8px 24px rgba(20,26,38,.06);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#0c111c; --panel:#141b2a; --ink:#e9edf6; --muted:#98a3ba; --line:#222c40;
+      --accent:#5b8bff; --accent2:#a978ff; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);}
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 1.25rem}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* Hero */
+  header.hero{padding:4.5rem 0 3rem;text-align:center;
+    background:radial-gradient(120% 120% at 50% 0%, color-mix(in srgb,var(--accent) 12%, transparent), transparent 60%);}
+  .kicker{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+    font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);
+    padding:.35rem .8rem;border-radius:999px;margin-bottom:1.1rem}
+  h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.1;margin:.2rem 0 .6rem;letter-spacing:-.02em}
+  .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(1.05rem,2.2vw,1.3rem);color:var(--muted);max-width:44ch;margin:0 auto 1.6rem}
+  .cta{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:.7rem 1.2rem;border-radius:10px;font-weight:600;font-size:.95rem}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.ghost{border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+
+  section{padding:3rem 0}
+  h2{font-size:clamp(1.4rem,3vw,1.9rem);letter-spacing:-.01em;margin:0 0 .4rem}
+  .sub{color:var(--muted);max-width:60ch;margin:0 0 1.8rem}
+
+  /* Problema — cartões de estatística */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.3rem;box-shadow:var(--shadow)}
+  .stat .big{font-size:2.1rem;font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat p{margin:.35rem 0 0;color:var(--muted);font-size:.92rem}
+
+  /* Como funciona — passos + diagrama */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin-top:1.5rem}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.4rem;box-shadow:var(--shadow)}
+  .step .num{width:2rem;height:2rem;border-radius:8px;display:grid;place-items:center;font-weight:700;
+    color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));margin-bottom:.7rem}
+  .step h3{margin:.2rem 0 .35rem;font-size:1.08rem}
+  .step p{margin:0;color:var(--muted);font-size:.94rem}
+  .diagram{margin-top:2rem;background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:1.4rem;box-shadow:var(--shadow);overflow-x:auto}
+  .diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+
+  /* Diferenciais */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+  .feat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.4rem;box-shadow:var(--shadow)}
+  .feat .ic{font-size:1.5rem}
+  .feat h3{margin:.5rem 0 .35rem;font-size:1.08rem}
+  .feat p{margin:0;color:var(--muted);font-size:.94rem}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:2rem;box-shadow:var(--shadow)}
+  ul.clean{list-style:none;padding:0;margin:0;display:grid;gap:.7rem}
+  ul.clean li{padding-left:1.7rem;position:relative;color:var(--ink)}
+  ul.clean li::before{content:"✓";position:absolute;left:0;color:var(--good);font-weight:800}
+
+  footer{padding:2.5rem 0 3.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;text-align:center}
+  .tag{display:inline-block;font-size:.75rem;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:.15rem .6rem;margin:.15rem}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">Legado as-a-Service · Módulo A</span>
+    <h1>Modernizar o legado<br><span class="grad">sem parar a operação</span></h1>
+    <p class="lede">Extraímos as regras de negócio escondidas nos seus sistemas antigos e as transformamos em documentação viva — para modernizar aos poucos, com segurança.</p>
+    <div class="cta">
+      <a class="btn primary" href="#como">Como funciona</a>
+      <a class="btn ghost" href="#valor">Por que importa</a>
+    </div>
+  </div>
+</header>
+
+<section id="problema">
+  <div class="wrap">
+    <h2>O problema de um trilhão de dólares</h2>
+    <p class="sub">Grandes instituições — sobretudo no setor financeiro — dependem de sistemas com décadas de idade. O risco não é "o sistema ser antigo". É o que acontece quando ninguém mais entende como ele funciona.</p>
+    <div class="stats">
+      <div class="stat"><div class="big">68–79%</div><p>dos projetos de modernização "de uma vez só" (big bang) <strong>falham</strong> ou não atingem o objetivo.</p></div>
+      <div class="stat"><div class="big">~75%</div><p>dos especialistas em sistemas legados se <strong>aposentam</strong> na próxima década e meia — levando o conhecimento embora.</p></div>
+      <div class="stat"><div class="big">~85%</div><p>dos líderes de TI dizem que manter o legado <strong>impede o lançamento</strong> de novos produtos.</p></div>
+      <div class="stat"><div class="big">£330M</div><p>foi o prejuízo de uma única migração mal feita (caso real, TSB Bank, 2018).</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="solucao">
+  <div class="wrap">
+    <div class="panel">
+      <h2>A nossa proposta</h2>
+      <p class="sub">Não desligamos o sistema antigo amanhã. Primeiro, damos a você algo que hoje não existe: <strong>entendimento documentado e confiável</strong> de como ele realmente funciona.</p>
+      <p style="margin:0;max-width:65ch">A plataforma <strong>lê o código legado</strong>, identifica as <strong>regras de negócio</strong> embutidas nele (validações, cálculos, decisões), e gera <strong>documentação viva</strong> — sempre indicando exatamente <em>de onde</em> cada regra veio. A partir daí, a modernização acontece <strong>peça por peça</strong>, sem risco à operação.</p>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="wrap">
+    <h2>Como funciona, em 3 passos</h2>
+    <p class="sub">Do código antigo à documentação que qualquer time entende — de forma automática e auditável.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Ler & entender</h3><p>O motor lê os programas legados e monta um mapa estruturado do que existe: campos, cálculos, decisões e como tudo se conecta.</p></div>
+      <div class="step"><div class="num">2</div><h3>Extrair as regras</h3><p>Cada regra de negócio é descrita em linguagem humana, com um nível de confiança e um "endereço" exato no código original.</p></div>
+      <div class="step"><div class="num">3</div><h3>Documentar & validar</h3><p>Geramos documentos e diagramas prontos. Um especialista aprova, ajusta ou rejeita cada regra — a máquina não decide sozinha.</p></div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="Fluxo: código legado entra, passa por leitura, extração de regras e documentação, e sai como artefatos para o time.">
+      <svg viewBox="0 0 860 150" xmlns="http://www.w3.org/2000/svg" font-family="inherit">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2f6df6"/><stop offset="1" stop-color="#7c3aed"/>
+          </linearGradient>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+            <path d="M0,0 L7,3 L0,6 Z" fill="var(--muted)"/>
+          </marker>
+        </defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="8" y="45" width="150" height="60" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+          <text x="83" y="72" fill="var(--ink)" font-weight="600">Código legado</text>
+          <text x="83" y="90" fill="var(--muted)" font-size="11">COBOL, Delphi…</text>
+
+          <rect x="205" y="45" width="150" height="60" rx="12" fill="url(#g)"/>
+          <text x="280" y="72" fill="#fff" font-weight="600">Ler &amp; mapear</text>
+          <text x="280" y="90" fill="#eef" font-size="11">estrutura do sistema</text>
+
+          <rect x="402" y="45" width="150" height="60" rx="12" fill="url(#g)"/>
+          <text x="477" y="72" fill="#fff" font-weight="600">Extrair regras</text>
+          <text x="477" y="90" fill="#eef" font-size="11">com rastreabilidade</text>
+
+          <rect x="599" y="45" width="150" height="60" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+          <text x="674" y="66" fill="var(--ink)" font-weight="600">Documentação</text>
+          <text x="674" y="83" fill="var(--muted)" font-size="11">viva + diagramas</text>
+          <text x="674" y="98" fill="var(--muted)" font-size="11">validada por especialista</text>
+
+          <line x1="160" y1="75" x2="200" y2="75" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="357" y1="75" x2="397" y2="75" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="554" y1="75" x2="594" y2="75" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#arrow)"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="valor">
+  <div class="wrap">
+    <h2>Por que é diferente</h2>
+    <p class="sub">Quatro decisões de projeto que reduzem risco, custo e dependência de pessoas.</p>
+    <div class="cards">
+      <div class="feat"><div class="ic">🧩</div><h3>Agnóstico por design</h3><p>Não é uma ferramenta "de COBOL". O motor entende a estrutura de qualquer linguagem legada — COBOL é só o primeiro. Isso protege o investimento.</p></div>
+      <div class="feat"><div class="ic">🛡️</div><h3>Sem "big bang"</h3><p>A modernização é incremental (padrão Strangler Fig): trocamos o legado peça por peça, com o sistema atual sempre no ar.</p></div>
+      <div class="feat"><div class="ic">🔍</div><h3>Cada regra tem origem</h3><p>Nenhuma afirmação "no escuro": toda regra aponta para o trecho exato do código. Essencial para setores regulados.</p></div>
+      <div class="feat"><div class="ic">🧑‍⚖️</div><h3>Pessoas no comando</h3><p>A IA propõe; o especialista decide. Aprovar, ajustar ou rejeitar cada regra é parte do fluxo, não uma exceção.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="entregas">
+  <div class="wrap">
+    <div class="panel">
+      <h2>O que a plataforma entrega</h2>
+      <p class="sub">Artefatos prontos para diferentes públicos — do arquiteto ao executivo.</p>
+      <ul class="clean">
+        <li><strong>Regras de negócio</strong> em linguagem clara, agrupadas por tipo (validação, cálculo, decisão, fluxo).</li>
+        <li><strong>Documentação viva</strong> que substitui a memória do especialista que está saindo.</li>
+        <li><strong>Diagramas</strong> de fluxo do programa e de dependências, gerados automaticamente.</li>
+        <li><strong>Relatório visual</strong> (esta página é um exemplo do padrão) para leitura por times não técnicos.</li>
+        <li><strong>Trilha de validação</strong>: quem aprovou o quê, com histórico auditável.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Legado as-a-Service</strong> — Módulo A: Motor de Extração de Regras.</p>
+    <p>Prova de conceito acadêmica · TCC de MBA em Arquitetura de Soluções.</p>
+    <div>
+      <span class="tag">Modernização assistida por IA</span>
+      <span class="tag">Strangler Fig</span>
+      <span class="tag">Documentação viva</span>
+      <span class="tag">Agnóstico de linguagem</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

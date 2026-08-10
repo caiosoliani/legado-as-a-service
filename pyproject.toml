@@ -1,0 +1,21 @@
+[project]
+name = "legacyaas"
+version = "0.1.0"
+description = "Legado as-a-Service — Módulo A: Motor de Extração de Regras (IA)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# Adaptadores/infra entram nas fases seguintes (FastAPI, Anthropic, etc.).
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,15 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TARIFA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-SALDO      PIC S9(7)V99.
+       01 WS-NOME       PIC X(30).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM CALC-TARIFA.
+           IF WS-SALDO < 0
+               MOVE 'SALDO NEGATIVO' TO WS-MSG
+           END-IF.
+           STOP RUN.
+       CALC-TARIFA.
+           COMPUTE WS-TARIFA = WS-BASE * 1.05.
