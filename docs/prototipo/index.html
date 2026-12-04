@@ -1,0 +1,1785 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scionforge Mapeamento AS-IS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: IDE de três colunas (explorer · canvas de artefatos · agente), com stepper de camadas de zoom sobre o canvas.
+   Tema claro como padrão (projetor), escuro como alternativa de "cara de IDE". */
+:root{
+  --bg:#eef1f6; --panel:#ffffff; --panel-2:#f6f8fb; --sunk:#e8ecf3;
+  --ink:#141a26; --muted:#4d5670; --faint:#7a839a;
+  --line:#d5dbe7; --line-soft:#e6eaf2;
+  --accent:#2f6df6; --accent-ink:#ffffff; --accent-soft:rgba(47,109,246,.10);
+  --good:#12a150; --good-soft:rgba(18,161,80,.12);
+  --warn:#c26d0c; --warn-soft:rgba(224,130,26,.14);
+  --danger:#d93a3a; --danger-soft:rgba(217,58,58,.11);
+  --d-rel:#7c5cd6; --d-trn:#13968b; --d-pre:#2f6df6; --d-reg:#5b6f8f; --d-trb:#c98410;
+  --code-bg:#fbfcfe; --code-hl:rgba(47,109,246,.11);
+  --k:#7c3aed; --s:#0f7b4a; --n:#b4530a; --c:#7a839a;
+  --shadow:0 1px 2px rgba(20,26,38,.06),0 6px 20px rgba(20,26,38,.07);
+  --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --f-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --scale:1;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0a0f19; --panel:#121a29; --panel-2:#0e1522; --sunk:#0b111c;
+  --ink:#e9edf6; --muted:#a1abc0; --faint:#7b86a0;
+  --line:#2a3550; --line-soft:#1f2940;
+  --accent:#5b8bff; --accent-ink:#0a0f19; --accent-soft:rgba(91,139,255,.16);
+  --good:#34c77b; --good-soft:rgba(52,199,123,.15);
+  --warn:#f0a040; --warn-soft:rgba(240,160,64,.15);
+  --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+  --d-rel:#a48bff; --d-trn:#3cc6b8; --d-pre:#6b98ff; --d-reg:#8ea2c4; --d-trb:#f0b040;
+  --code-bg:#0d1420; --code-hl:rgba(91,139,255,.16);
+  --k:#c4a1ff; --s:#62d39a; --n:#f5a65b; --c:#6e7a94;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0a0f19; --panel:#121a29; --panel-2:#0e1522; --sunk:#0b111c;
+  --ink:#e9edf6; --muted:#a1abc0; --faint:#7b86a0;
+  --line:#2a3550; --line-soft:#1f2940;
+  --accent:#5b8bff; --accent-ink:#0a0f19; --accent-soft:rgba(91,139,255,.16);
+  --good:#34c77b; --good-soft:rgba(52,199,123,.15);
+  --warn:#f0a040; --warn-soft:rgba(240,160,64,.15);
+  --danger:#ff6b6b; --danger-soft:rgba(255,107,107,.14);
+  --d-rel:#a48bff; --d-trn:#3cc6b8; --d-pre:#6b98ff; --d-reg:#8ea2c4; --d-trb:#f0b040;
+  --code-bg:#0d1420; --code-hl:rgba(91,139,255,.16);
+  --k:#c4a1ff; --s:#62d39a; --n:#f5a65b; --c:#6e7a94;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:calc(13px * var(--scale));line-height:1.45;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--f-mono)}
+.tnum{font-variant-numeric:tabular-nums}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- shell ---------- */
+#app{height:100%;display:grid;grid-template-rows:42px minmax(0,1fr) 26px;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.titlebar{display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:22px;height:22px}
+.crumbs{display:flex;align-items:center;gap:6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.crumbs b{color:var(--ink);font-weight:600}
+.crumbs .sep{color:var(--faint)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill.demo{background:var(--warn-soft);color:var(--warn)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.pill.danger{background:var(--danger-soft);color:var(--danger)}
+.pill.mute{background:var(--sunk);color:var(--muted)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;min-width:28px;padding:0 8px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--muted)}
+.icon-btn:hover{background:var(--sunk);color:var(--ink)}
+.icon-btn.on{background:var(--accent-soft);color:var(--accent)}
+.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--d-rel),var(--accent));color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:4px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted)}
+
+.workbench{display:grid;grid-template-columns:48px 264px minmax(0,1fr) 392px;min-height:0;position:relative}
+#app.present .workbench{grid-template-columns:48px 0 minmax(0,1fr) 392px}
+#app.present .explorer{visibility:hidden;overflow:hidden;border:0}
+#app.present .bottom{display:none}
+#app.present .center{grid-template-rows:auto 34px minmax(0,1fr) 0}
+
+.activity{background:var(--panel-2);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px}
+.activity button{width:36px;height:36px;border-radius:8px;border:0;background:transparent;color:var(--faint);display:grid;place-items:center;position:relative}
+.activity button:hover{color:var(--ink);background:var(--sunk)}
+.activity button.on{color:var(--accent)}
+.activity button.on::before{content:"";position:absolute;left:-6px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--accent)}
+.activity svg.i{width:19px;height:19px}
+
+/* explorer */
+.explorer{background:var(--panel-2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.pane-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.repo-sum{margin:0 12px 8px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:8px;background:var(--panel);font-size:11.5px;color:var(--muted);display:grid;gap:3px}
+.repo-sum b{color:var(--ink)}
+.cov{height:5px;border-radius:3px;background:var(--sunk);overflow:hidden;margin-top:3px}
+.cov i{display:block;height:100%;background:var(--good);width:0;transition:width .6s ease}
+.tree{overflow:auto;padding:0 4px 12px;flex:1;min-height:0}
+.tree .row{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;border-radius:6px;color:var(--ink);white-space:nowrap;cursor:pointer;font-size:12.5px;border:1px solid transparent}
+.tree .row:hover{background:var(--sunk)}
+.tree .row.dir{font-weight:600}
+.tree .row .nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tree .row .more{color:var(--faint);font-style:italic;font-weight:400}
+.tree .row .tag{margin-left:auto;display:flex;gap:4px;align-items:center}
+.tree .row.hl{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.tree .row.open{background:var(--sunk)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.lang{font-family:var(--f-mono);font-size:9.5px;font-weight:600;padding:0 4px;border-radius:3px;background:var(--sunk);color:var(--muted)}
+.tree .ind1{padding-left:22px}.tree .ind2{padding-left:36px}
+
+/* center */
+.center{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 34px minmax(0,1fr) 196px;min-width:0;min-height:0;background:var(--bg)}
+.stepper-bar{display:flex;align-items:stretch;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0;overflow-x:auto}
+.steps{display:flex;gap:6px;flex:1;min-width:0}
+.step{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:9px;border:1px solid var(--line-soft);background:var(--panel-2);text-align:left;position:relative}
+.step .rings{width:26px;height:26px;flex:none}
+.step .t{display:grid;min-width:0}
+.step .n{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.step .nm{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .st{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.locked{opacity:.5;cursor:not-allowed}
+.step.current{border:2px solid var(--accent);background:var(--accent-soft);padding:6px 9px}
+.step.current .st{color:var(--accent);font-weight:600}
+.step.review .st{color:var(--warn)}
+.step.done .st{color:var(--good)}
+.step.viewing{box-shadow:inset 0 -3px 0 var(--ink)}
+.kpis{display:flex;gap:6px;align-items:center;margin-left:auto}
+.kpi{display:flex;align-items:baseline;gap:5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line-soft);background:var(--panel-2);white-space:nowrap}
+.kpi .v{font-family:var(--f-display);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:11px;color:var(--muted)}
+.tb-right{margin-left:0!important}
+@media (max-width:1100px){.kpi .l{display:none}}
+
+.tabs{display:flex;align-items:stretch;background:var(--panel-2);border-bottom:1px solid var(--line);overflow-x:auto;min-width:0}
+.tab{display:flex;align-items:center;gap:7px;padding:0 12px;border-right:1px solid var(--line-soft);color:var(--muted);white-space:nowrap;font-size:12.5px;background:transparent;border-top:0;border-bottom:0;border-left:0}
+.tab.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 2px 0 var(--accent)}
+.tab .x{opacity:.5;border-radius:4px;padding:0 3px}
+.tab .x:hover{opacity:1;background:var(--sunk)}
+.canvas{position:relative;min-height:0;min-width:0;overflow:hidden;background:var(--panel)}
+.pane{position:absolute;inset:0;overflow:auto}
+.pane[hidden]{display:none!important}
+.dotgrid{background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px}
+
+.canvas-tools{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+.canvas-tools h2{font-family:var(--f-display);font-size:15px;margin:0;font-weight:600;letter-spacing:-.01em}
+.canvas-tools .q{color:var(--muted);font-size:12px}
+.canvas-tools .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:3px 9px;font-size:11.5px;color:var(--muted)}
+.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:12.5px;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--sunk);color:var(--ink)}
+.btn.sm{height:26px;padding:0 9px;font-size:11.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* graph */
+.gwrap{padding:18px 18px 40px;min-width:0}
+.gscroll{overflow:auto}
+.world{position:relative;transform-origin:0 0}
+.world svg.edges{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.edge{fill:none;stroke:var(--faint);stroke-width:1.5;opacity:.75}
+.edge.batch{stroke-dasharray:5 4}
+.edge.danger{stroke:var(--danger);stroke-width:2;opacity:1;stroke-dasharray:6 4}
+.edge.dead{stroke:var(--faint);stroke-dasharray:2 4;opacity:.5}
+.edge.hi{stroke:var(--accent);stroke-width:2.2;opacity:1}
+.edge-l{font-size:10.5px;fill:var(--muted);font-family:var(--f-mono)}
+.edge-l.danger{fill:var(--danger);font-weight:600}
+.edge-lbg{fill:var(--panel)}
+.grp{position:absolute;border-radius:12px;border:1px dashed color-mix(in srgb,var(--gc) 45%,transparent);background:color-mix(in srgb,var(--gc) 5%,transparent)}
+.grp .gh{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--gc) 80%,var(--ink))}
+.grp .gh .chip{margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;padding:1px 6px;border-radius:5px;background:var(--good-soft);color:var(--good);white-space:nowrap;font-family:var(--f-ui)}
+.chip.inh{background:var(--good-soft);color:var(--good)}
+.chip.ref{background:var(--accent-soft);color:var(--accent);cursor:pointer;border:0}
+.chip.ref:hover{text-decoration:underline}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.danger{background:var(--danger-soft);color:var(--danger)}
+.chip.mute{background:var(--sunk);color:var(--muted)}
+.node{position:absolute;display:flex;gap:9px;align-items:flex-start;padding:9px 10px 9px 13px;border-radius:9px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;text-align:left;overflow:hidden;transition:border-color .15s,box-shadow .15s,transform .15s}
+.node::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--nc)}
+.node:hover{border-color:var(--nc)}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.node .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--nc) 13%,transparent);color:var(--nc);flex:none}
+.node .ic svg.i{width:15px;height:15px}
+.node .tx{min-width:0;display:grid;gap:1px}
+.node .tt{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .sb{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .bd{position:absolute;right:7px;top:7px;display:flex;gap:3px}
+.node.has-bd .tt{padding-right:22px}
+.node .flame{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--danger-soft);color:var(--danger)}
+.node .flame.w{background:var(--warn-soft);color:var(--warn)}
+.node .flame svg.i{width:12px;height:12px}
+.node.dead{opacity:.6;border-style:dashed}
+.node.dead .tt{text-decoration:line-through}
+.node.inferred{border-style:dashed}
+.node.skel{color:transparent!important;background:var(--sunk);box-shadow:none}
+.node.skel *{visibility:hidden}
+.node.d-new{border:2px solid var(--good);box-shadow:0 0 0 3px var(--good-soft)}
+.node.d-mov{border:2px solid var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+.ghost-del{position:absolute;border-radius:9px;border:2px dashed var(--danger);background:var(--danger-soft);display:grid;place-items:center;color:var(--danger);font-weight:600;font-size:12px;text-decoration:line-through}
+.appear{animation:pop .32s cubic-bezier(.2,.8,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
+.pulse{animation:pulse 1.2s ease-out 1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,58,58,.5)}100%{box-shadow:0 0 0 14px rgba(217,58,58,0)}}
+.zoomin{animation:zoomin .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes zoomin{from{opacity:.15;transform:scale(.88)}to{opacity:1;transform:none}}
+
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11.5px;padding:0 18px 4px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:3px}
+
+/* node drawer */
+.drawer{position:absolute;top:0;right:0;bottom:0;width:340px;max-width:100%;background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 30px rgba(0,0,0,.08);z-index:8;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .2s ease}
+.drawer.open{transform:none}
+.drawer .dh{padding:14px 16px 10px;border-bottom:1px solid var(--line-soft);display:grid;gap:6px}
+.drawer .dh h3{margin:0;font-family:var(--f-display);font-size:16px;font-weight:600}
+.drawer .db{padding:12px 16px;overflow:auto;display:grid;gap:14px;align-content:start}
+.drawer h4{margin:0 0 6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.drawer p{margin:0;color:var(--ink);line-height:1.55}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.flist{display:flex;flex-wrap:wrap;gap:5px}
+
+/* tables */
+.tbl-wrap{padding:16px 18px 40px;overflow-x:auto}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+table.t th{background:var(--panel-2);text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td:first-child{white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+table.t tr.conflict td{background:var(--danger-soft)}
+table.t tr.review td{background:var(--warn-soft)}
+table.t tr.fresh td{animation:flash 1.4s ease-out 1}
+@keyframes flash{from{background:var(--good-soft)}to{background:transparent}}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.confbar{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.confbar i{display:inline-block;width:46px;height:6px;border-radius:3px;background:var(--sunk);position:relative;overflow:hidden}
+.confbar i b{position:absolute;inset:0 auto 0 0;background:var(--cc)}
+.status{font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.status.pend{background:var(--sunk);color:var(--muted)}
+.status.ok{background:var(--good-soft);color:var(--good)}
+.status.adj{background:var(--accent-soft);color:var(--accent)}
+.status.rev{background:var(--warn-soft);color:var(--warn)}
+.status.dead{background:var(--sunk);color:var(--faint);text-decoration:line-through}
+.banner{margin:14px 18px 0;padding:12px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);background:var(--danger-soft);display:flex;gap:12px;align-items:flex-start}
+.banner.info{border-color:color-mix(in srgb,var(--accent) 35%,transparent);background:var(--accent-soft)}
+.banner.good{border-color:color-mix(in srgb,var(--good) 35%,transparent);background:var(--good-soft)}
+.banner .bi{color:var(--danger);margin-top:1px}
+.banner.info .bi{color:var(--accent)}.banner.good .bi{color:var(--good)}
+.banner b{display:block;margin-bottom:2px}
+.banner .m{color:var(--muted);font-size:12px}
+.crud td.c{text-align:center;font-family:var(--f-mono);font-weight:600;font-size:12px}
+.crud td.c span{display:inline-block;min-width:28px;padding:1px 4px;border-radius:4px}
+.crud td.c .w{background:var(--accent-soft);color:var(--accent)}
+.crud td.c .r{color:var(--muted)}
+.crud td.c .x{background:var(--danger-soft);color:var(--danger)}
+.crud th.hot,.crud td.hot{box-shadow:inset 2px 0 0 var(--danger),inset -2px 0 0 var(--danger)}
+.crud th.hot{color:var(--danger)}
+.edit-box{display:grid;gap:6px;margin-top:6px}
+.edit-box textarea{width:100%;min-height:58px;border:1px solid var(--accent);border-radius:7px;padding:7px 9px;font:inherit;background:var(--panel);color:var(--ink);resize:vertical}
+
+/* gantt */
+.gantt{margin:6px 18px 0;border:1px solid var(--line-soft);border-radius:10px;padding:12px 14px;background:var(--panel)}
+.gantt .gr{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;height:30px}
+.gantt .gl{font-family:var(--f-mono);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt .track{position:relative;height:18px;background:var(--sunk);border-radius:4px}
+.gantt .bar{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--accent);color:#fff;font-size:10.5px;display:flex;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden}
+.gantt .bar.waste{background:repeating-linear-gradient(135deg,var(--danger) 0 6px,color-mix(in srgb,var(--danger) 70%,var(--panel)) 6px 12px)}
+.gantt .axis{display:grid;grid-template-columns:150px 1fr;gap:10px;font-size:10.5px;color:var(--muted)}
+.gantt .ticks{display:flex;justify-content:space-between;font-family:var(--f-mono)}
+
+/* inventory */
+.inv{padding:16px 18px 40px;display:grid;gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{border:1px solid var(--line-soft);border-radius:10px;padding:12px;background:var(--panel)}
+.card .v{font-family:var(--f-display);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.card .l{color:var(--muted);font-size:12px}
+.card.hl{border-color:color-mix(in srgb,var(--good) 45%,transparent);background:var(--good-soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.box{border:1px solid var(--line-soft);border-radius:10px;background:var(--panel);overflow:hidden;min-width:0}
+.box h3{margin:0;padding:10px 12px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:8px}
+.box .bb{padding:10px 12px}
+.bars{display:grid;gap:7px}
+.bars .br{display:grid;grid-template-columns:86px 1fr 64px;gap:8px;align-items:center;font-size:12px}
+.bars .br i{display:block;height:10px;border-radius:3px;background:var(--accent)}
+.redact-line{font-family:var(--f-mono);font-size:12px;padding:6px 8px;border-radius:6px;background:var(--code-bg);border:1px solid var(--line-soft);margin-top:6px;overflow-x:auto;white-space:pre}
+.secret{display:inline-flex;align-items:center;gap:3px;background:var(--ink);color:var(--panel);border-radius:3px;padding:0 5px;font-weight:600}
+
+/* code */
+.code{font-family:var(--f-mono);font-size:calc(12.5px * var(--scale));background:var(--code-bg);min-height:100%;padding:8px 0 40px}
+.code .meta{display:flex;gap:8px;align-items:center;padding:6px 16px 10px;font-family:var(--f-ui);font-size:12px;color:var(--muted);flex-wrap:wrap;border-bottom:1px solid var(--line-soft);margin-bottom:6px}
+.cl{display:grid;grid-template-columns:58px 14px 1fr;white-space:pre;line-height:1.65}
+.cl .ln{text-align:right;color:var(--faint);padding-right:6px;user-select:none}
+.cl .gut{position:relative}
+.cl.hl{background:var(--code-hl)}
+.cl.hl .gut::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:3px;background:var(--accent)}
+.lens{grid-column:3;font-family:var(--f-ui);font-size:11.5px;color:var(--muted);padding:4px 0 2px;display:flex;gap:8px;align-items:center;white-space:normal}
+.lens b{color:var(--accent)}
+.tk-k{color:var(--k);font-weight:600}.tk-s{color:var(--s)}.tk-n{color:var(--n)}.tk-c{color:var(--c);font-style:italic}.tk-t{color:var(--d-trn)}
+
+/* bottom */
+.bottom{border-top:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:32px minmax(0,1fr);min-height:0}
+.btabs{display:flex;align-items:stretch;gap:2px;padding:0 8px;border-bottom:1px solid var(--line-soft)}
+.btab{border:0;background:transparent;padding:0 10px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.btab.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.count{font-size:10.5px;padding:0 6px;border-radius:999px;background:var(--sunk);color:var(--muted);font-variant-numeric:tabular-nums}
+.count.new{background:var(--accent);color:var(--accent-ink)}
+.bbody{overflow:auto;padding:8px 12px;min-height:0}
+.ins-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px}
+.ins{border:1px solid var(--line-soft);border-radius:9px;padding:9px 11px;display:grid;gap:5px;background:var(--panel-2);font-size:12px}
+.ins.newin{animation:pop .35s ease both;border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.ins .top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ins .acts{display:flex;gap:6px;margin-top:2px}
+.ins.kept{border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.ins.dropped{opacity:.45}
+.ty{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px}
+.ty.Estrangular{background:var(--accent-soft);color:var(--accent)}
+.ty.Extrair{background:color-mix(in srgb,var(--d-rel) 15%,transparent);color:var(--d-rel)}
+.ty.Aposentar{background:var(--danger-soft);color:var(--danger)}
+.ty.Replicar{background:color-mix(in srgb,var(--d-trn) 15%,transparent);color:var(--d-trn)}
+.ty.Manter{background:var(--sunk);color:var(--muted)}
+.log{font-family:var(--f-mono);font-size:11.5px;display:grid;gap:2px}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log .ts{color:var(--faint)}
+.audit{display:grid;gap:6px;font-size:12px}
+.audit .a{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:7px;background:var(--panel-2)}
+.empty{color:var(--muted);font-size:12px;padding:6px 2px}
+
+/* agent */
+.agent{background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;min-width:0}
+.agent-h{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line-soft)}
+.agent-h .t{font-weight:600}
+.agent-h .s{font-size:11px;color:var(--muted)}
+.spark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.stream{overflow:auto;padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0;scroll-behavior:smooth}
+.stream > *{flex-shrink:0}
+.msg{font-size:13px;line-height:1.55;animation:fadein .25s ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg.user{align-self:flex-end;max-width:88%;background:var(--accent-soft);padding:8px 11px;border-radius:12px 12px 3px 12px}
+.msg.agent p{margin:0 0 6px}.msg.agent p:last-child{margin:0}
+.msg.agent ul{margin:4px 0;padding-left:18px}
+.msg.phase-div{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.msg.phase-div::before,.msg.phase-div::after{content:"";height:1px;flex:1;background:var(--line-soft)}
+details.think{font-size:12px;color:var(--muted)}
+details.think summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:5px;font-style:italic}
+details.think summary::-webkit-details-marker{display:none}
+details.think div{margin-top:5px;padding-left:10px;border-left:2px solid var(--line);font-style:italic}
+.tool{font-family:var(--f-mono);font-size:11.5px;display:flex;align-items:center;gap:7px;color:var(--muted);min-width:0}
+.tool .nm{color:var(--ink);font-weight:600}
+.tool .ar{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tool .rs{margin-left:auto;white-space:nowrap;color:var(--faint);font-variant-numeric:tabular-nums}
+.tool .st{width:12px;height:12px;flex:none;display:grid;place-items:center}
+.spin{width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ok-dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.tools{display:grid;gap:4px;padding:7px 9px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line-soft)}
+.cite{white-space:nowrap;font-family:var(--f-mono);font-size:11px;padding:0 5px;border-radius:4px;background:var(--accent-soft);color:var(--accent);border:0;cursor:pointer}
+.cite:hover{text-decoration:underline}
+.callout{border-radius:9px;padding:8px 10px;font-size:12.5px;display:grid;gap:3px}
+.callout.danger{background:var(--danger-soft);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent)}
+.callout.good{background:var(--good-soft);border:1px solid color-mix(in srgb,var(--good) 35%,transparent)}
+.callout.idea{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.callout .h{font-weight:700;display:flex;align-items:center;gap:6px}
+
+.gate{border-top:2px solid var(--accent);background:var(--panel-2);padding:12px 14px;display:grid;gap:9px;max-height:56vh;overflow:auto}
+.gate[hidden]{display:none!important}
+.gate .gt{display:flex;align-items:center;gap:8px;font-weight:700}
+.gate ul{margin:0;padding-left:18px;font-size:12.5px;display:grid;gap:2px}
+.gate .unk{font-size:12px;border-radius:8px;padding:7px 9px;background:var(--warn-soft);display:grid;gap:3px}
+.gate .unk b{color:var(--warn);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.gate .acts{display:flex;gap:6px;flex-wrap:wrap}
+.gate textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:var(--panel);color:var(--ink);resize:vertical}
+.sugg{display:flex;flex-wrap:wrap;gap:5px}
+.sugg button{border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:3px 9px;font-size:11.5px;text-align:left}
+.gate .done-line{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--good);font-weight:600}
+.composer{padding:10px 14px 12px;border-top:1px solid var(--line-soft);display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;min-height:38px;max-height:120px;resize:none;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;background:var(--panel-2);color:var(--ink)}
+
+/* status */
+.statusbar{display:flex;align-items:center;gap:14px;padding:0 10px;background:var(--accent);color:var(--accent-ink);font-size:11.5px;white-space:nowrap;overflow:hidden}
+.statusbar span{display:inline-flex;align-items:center;gap:5px}
+.statusbar .sp{flex:1}
+.statusbar select{background:transparent;color:inherit;border:1px solid rgba(255,255,255,.4);border-radius:4px;font:inherit;padding:0 4px}
+.statusbar select option{color:#141a26}
+.statusbar svg.i{width:13px;height:13px}
+
+/* onboarding */
+.onb{position:absolute;inset:0;z-index:20;background:var(--bg);overflow:auto;display:flex;justify-content:center;padding:clamp(20px,5vh,56px) max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px))}
+.onb[hidden]{display:none!important}
+.onb-in{width:100%;max-width:960px;display:grid;gap:22px;align-content:start}
+.onb h1{font-family:var(--f-display);font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.onb .lede{color:var(--muted);font-size:15px;max-width:64ch;margin:8px 0 0}
+.onb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.drop{border:1.5px dashed var(--line);border-radius:14px;background:var(--panel);min-height:200px;display:grid;place-items:center;text-align:center;padding:20px;transition:all .15s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop .big{font-weight:600;font-size:15px;margin-top:8px}
+.drop .small{color:var(--muted);font-size:12px;margin-top:4px}
+.drop svg.i{width:34px;height:34px;color:var(--accent)}
+.git{display:grid;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px}
+.git label{font-size:12px;font-weight:600;color:var(--muted)}
+.git .inrow{display:flex;gap:8px;flex-wrap:wrap}
+.git input,.git select{flex:1;min-width:160px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:var(--panel-2);color:var(--ink)}
+.git .vault{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sample{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;background:var(--panel);padding:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;box-shadow:var(--shadow)}
+.sample h2{margin:0;font-family:var(--f-display);font-size:19px;letter-spacing:-.01em}
+.sample p{margin:4px 0 10px;color:var(--muted);max-width:70ch}
+.facts{display:flex;gap:18px;flex-wrap:wrap}
+.fact .v{font-family:var(--f-display);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.fact .l{font-size:11.5px;color:var(--muted)}
+.adapters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px}
+.ingest{max-width:560px;margin:0 auto;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px;display:grid;gap:10px;box-shadow:var(--shadow)}
+.ingest h2{margin:0;font-family:var(--f-display);font-size:18px}
+.irow{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.irow.done{color:var(--ink)}
+.irow .rs{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted)}
+
+/* roadmap */
+.road{padding:14px 18px 40px;display:grid;gap:12px}
+.wave{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:stretch}
+.wave .wl{border-radius:10px;padding:10px;background:var(--panel-2);border:1px solid var(--line-soft);display:grid;align-content:start;gap:4px}
+.wave .wl b{font-family:var(--f-display);font-size:15px}
+.wave .wl span{font-size:11.5px;color:var(--muted)}
+.slice{border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:10px;padding:11px 13px;background:var(--panel);display:grid;gap:7px;box-shadow:var(--shadow)}
+.slice .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slice .sh b{font-size:14px}
+.slice .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.slice .meta b{color:var(--ink);font-size:12px}
+.risk{display:inline-flex;gap:2px}.risk i{width:8px;height:8px;border-radius:2px;background:var(--sunk)}.risk i.on{background:var(--warn)}
+.facade{display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap}
+.facade .bx{padding:3px 8px;border-radius:6px;border:1px solid var(--line);font-family:var(--f-mono);font-size:11px;background:var(--panel-2)}
+.facade .bx.f{border-color:var(--accent);color:var(--accent)}
+.yaml{font-family:var(--f-mono);font-size:11.5px;white-space:pre;background:var(--code-bg);border:1px solid var(--line-soft);border-radius:8px;padding:10px 12px;overflow-x:auto}
+
+/* summary */
+.summary{padding:18px 22px 40px;display:grid;gap:18px;max-width:1100px}
+.summary h1{font-family:var(--f-display);margin:0;font-size:24px;letter-spacing:-.02em}
+.summary .sub{color:var(--muted);margin-top:-10px}
+.funnel{display:grid;gap:6px}
+.funnel .fr{display:grid;grid-template-columns:180px 1fr 70px;gap:10px;align-items:center;font-size:12.5px}
+.funnel .fr i{display:block;height:14px;border-radius:4px;background:var(--accent)}
+.exp{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.exp div{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:8px;font-size:12.5px;background:var(--panel-2)}
+
+/* palette + toast */
+.palette-bg{position:fixed;inset:0;background:rgba(10,15,25,.35);z-index:50;display:flex;justify-content:center;padding-top:12vh}
+.palette-bg[hidden]{display:none!important}
+.palette{width:min(560px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;align-self:flex-start}
+.palette input{width:100%;border:0;border-bottom:1px solid var(--line-soft);padding:13px 15px;font:inherit;font-size:14px;background:transparent;color:var(--ink);outline:none}
+.palette .it{display:flex;justify-content:space-between;gap:10px;padding:9px 15px;cursor:pointer;font-size:13px}
+.palette .it.on{background:var(--accent-soft)}
+.palette .it span{color:var(--muted);font-size:12px}
+.toast{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 14px;border-radius:9px;font-size:12.5px;z-index:60;box-shadow:var(--shadow);max-width:min(560px,90vw)}
+.toast[hidden]{display:none!important}
+
+@media (max-width:1680px){
+  .workbench{grid-template-columns:48px 232px minmax(0,1fr) 356px}
+  #app.present .workbench{grid-template-columns:48px 0 minmax(0,1fr) 356px}
+  .center{grid-template-rows:auto 34px minmax(0,1fr) 164px}
+  .canvas-tools .q{display:none}
+  .step .rings{width:22px;height:22px}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* narrow screens: stack the workbench */
+@media (max-width: 980px){
+  body{overflow:auto}
+  #app{height:auto;min-height:100%;grid-template-rows:auto auto 26px}
+  .titlebar{flex-wrap:wrap;padding:8px max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-right,0px));height:auto}
+  .crumbs{display:none}
+  .tb-right{flex-wrap:wrap;gap:4px}
+  #btnPalette kbd,#btnPresent{display:none}
+  .workbench,#app.present .workbench{grid-template-columns:minmax(0,1fr);position:relative}
+  .activity,.explorer{display:none}
+  .center{grid-template-rows:auto 34px 56vh 220px}
+  .btabs{overflow-x:auto}
+  .btab{white-space:nowrap}
+  .agent{border-left:0;border-top:1px solid var(--line);grid-template-rows:auto minmax(260px,50vh) auto auto}
+  .two,.onb-grid{grid-template-columns:minmax(0,1fr)}
+  .sample{grid-template-columns:minmax(0,1fr)}
+  .wave{grid-template-columns:minmax(0,1fr)}
+  .kpis{display:none}
+  .step{min-width:124px}
+  .onb{position:fixed}
+}
+</style>
+</head>
+<body>
+
+
+<div id="app">
+  <header class="titlebar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="var(--accent)"/><path d="M7 17.5V12a5 5 0 0 1 5-5h0M12 7v10.5M12 12a5 5 0 0 0 5-5" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.6" fill="#fff"/></svg>
+      Scionforge
+    </div>
+    <div class="crumbs" id="crumbs"><span>Banco Cordilheira <span class="pill mute" style="padding:0 6px">fictício</span></span><span class="sep">/</span><b>SIGECC</b><span class="sep">/</span><span>Mapeamento AS-IS</span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tb-right">
+      <span class="pill demo" title="Cenário pré-processado e acelerado para apresentação. Uma análise real deste porte leva cerca de 40 minutos.">Dados de demonstração</span>
+      <button class="icon-btn" id="btnPalette" title="Paleta de comandos (Ctrl+K)"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="btnPresent" title="Modo apresentação"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+      <button class="icon-btn" id="btnTheme" title="Alternar tema claro/escuro"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+      <button class="icon-btn" id="btnReset" title="Reiniciar a demonstração"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <div class="avatar" title="Ana Ribeiro · Arquiteta de Soluções">AR</div>
+    </div>
+  </header>
+
+  <div class="workbench">
+    <nav class="activity" aria-label="Navegação">
+      <button class="on" title="Mapeamento" data-act="map"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+      <button title="Explorer" data-act="explorer"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6l2 2h8v13H4z"/></svg></button>
+      <button title="Regras de negócio" data-act="rules"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+      <button title="Roadmap de modernização" data-act="road"><svg class="i" viewBox="0 0 24 24"><path d="M4 19V5M4 7h10l-2 3 2 3H4"/></svg></button>
+      <button title="Paleta de comandos" data-act="palette"><svg class="i" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 17h7"/></svg></button>
+    </nav>
+
+    <aside class="explorer" aria-label="Arquivos do repositório">
+      <div class="pane-h"><span>Explorer · SIGECC</span><span class="pill mute" style="text-transform:none;letter-spacing:0">main</span></div>
+      <div class="repo-sum">
+        <div><b class="tnum">2.031</b> arquivos · <b class="tnum">1,18 M</b> linhas · 5 adaptadores</div>
+        <div style="display:flex;justify-content:space-between"><span>Mapeado</span><b class="tnum" id="covTxt">0%</b></div>
+        <div class="cov"><i id="covBar"></i></div>
+      </div>
+      <div class="tree" id="tree"></div>
+    </aside>
+
+    <main class="center">
+      <div class="stepper-bar">
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="canvas" id="canvas">
+        <aside class="drawer" id="drawer" aria-label="Detalhes do elemento"></aside>
+      </div>
+      <section class="bottom">
+        <div class="btabs" id="btabs">
+          <button class="btab on" data-b="ins">Sugestões de modernização <span class="count" id="cIns">0</span></button>
+          <button class="btab" data-b="unk">O que ainda não sei <span class="count" id="cUnk">0</span></button>
+          <button class="btab" data-b="act">Atividade do agente</button>
+          <button class="btab" data-b="aud">Auditoria <span class="count" id="cAud">0</span></button>
+        </div>
+        <div class="bbody" id="bbody"></div>
+      </section>
+    </main>
+
+    <aside class="agent" aria-label="Agente de mapeamento">
+      <div class="agent-h">
+        <div class="spark"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></div>
+        <div style="display:grid"><span class="t">Agente de mapeamento</span><span class="s">Parser determinístico + LLM · com rastreabilidade</span></div>
+      </div>
+      <div class="stream" id="stream" aria-live="polite"></div>
+      <div class="gate" id="gate" hidden></div>
+      <form class="composer" id="composer">
+        <textarea id="ask" rows="1" placeholder="Pergunte sobre o sistema ou peça um ajuste…"></textarea>
+        <button class="btn pri" type="submit" title="Enviar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+    </aside>
+
+    <section class="onb" id="onb" aria-label="Começar">
+      <div class="onb-in" id="onbIn"></div>
+    </section>
+  </div>
+
+  <footer class="statusbar" id="statusbar"></footer>
+</div>
+
+<div class="palette-bg" id="paletteBg" hidden><div class="palette"><input id="palIn" placeholder="Digite um comando ou o nome de uma regra/arquivo…" aria-label="Comando"><div id="palList"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileIn" accept=".zip,application/zip" hidden>
+
+<script>
+(function(){
+"use strict";
+/* ================= ícones ================= */
+const I = {
+  cap:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/>',
+  prog:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13l-2 2 2 2M15 13l2 2-2 2"/>',
+  tx:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M7 21h10M7 9h6"/>',
+  job:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  table:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',
+  flame:'<path d="M12 21c4 0 7-2.7 7-6.5 0-4-3-6-4-9-1 2.5-2.5 3.5-4 3.5C11 6 10 4 9 3c-1 4-4 6.5-4 11.5C5 18.3 8 21 12 21z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  check:'<path d="M5 12l5 5L20 7"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+  idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  folder:'<path d="M4 5h6l2 2h8v12H4z"/>',
+  file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',
+  zip:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M11 6h1M11 9h1M11 12h1M10 15h3v3h-3z"/>',
+  git:'<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 8v8M18 11c0 4-6 3-11 6"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  diff:'<path d="M6 3v12M18 9v12M3 6h6M15 18h6M18 3v3"/>',
+  dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  zin:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/>',
+  zout:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>',
+  fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
+};
+const ic = (n, cls) => `<svg class="i ${cls||''}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const fmt = n => n.toLocaleString('pt-BR');
+
+/* ================= dados do sistema-exemplo (fictício) ================= */
+const DOM = {rel:'var(--d-rel)', trn:'var(--d-trn)', pre:'var(--d-pre)', reg:'var(--d-reg)', trb:'var(--d-trb)'};
+
+const CODE = {
+ 'CCTAR01.cbl': {start:1198, path:'cobol/online/CCTAR01.cbl', loc:4812, author:'VALDIR (71%)', src:
+`      *----------------------------------------------------------*
+      * 2100-APURA-ISENCAO                                        *
+      * ALTERADO VALDIR 03/1998 - REGRA SALDO MEDIO               *
+      *----------------------------------------------------------*
+       2100-APURA-ISENCAO.
+           MOVE 'N' TO WS-ISENTO
+           PERFORM 2110-CALC-SALDO-MEDIO
+           IF WS-SALDO-MEDIO >= CT-LIM-ISENCAO
+              MOVE 'S' TO WS-ISENTO
+              MOVE 'ISENCAO SALDO MEDIO' TO WS-MOTIVO
+           END-IF
+           IF CTA-TIPO = 'SL'
+              MOVE 'S' TO WS-ISENTO
+              MOVE 'CONTA SALARIO' TO WS-MOTIVO
+           END-IF.
+
+       2200-CALC-TARIFA-MANUT.
+           IF WS-ISENTO = 'S'
+              MOVE ZEROS TO WS-VLR-TARIFA
+           ELSE
+              EVALUATE CTA-PACOTE
+                 WHEN 'ESS'  MOVE CT-TAR-ESS TO WS-VLR-TARIFA
+                 WHEN 'PLS'  MOVE CT-TAR-PLS TO WS-VLR-TARIFA
+                 WHEN OTHER  MOVE 24.00      TO WS-VLR-TARIFA
+              END-EVALUATE
+           END-IF.
+
+       2300-VERIFICA-BLOQUEIO.
+           EXEC SQL
+              SELECT COUNT(*) INTO :WS-QTD-BLOQ
+                FROM TB_BLOQUEIO_JUD
+               WHERE NR_CONTA    = :CTA-NUMERO
+                 AND ST_BLOQUEIO = 'A'
+           END-EXEC
+           IF WS-QTD-BLOQ > 0
+              MOVE ZEROS TO WS-VLR-TARIFA
+              MOVE 'SUSPENSA BLOQ JUD' TO WS-MOTIVO
+           END-IF.
+
+       2400-GRAVA-COBRANCA.
+           EXEC SQL
+              INSERT INTO TB_TARIFA_COBRADA
+                 (NR_CONTA, CD_TARIFA, VL_TARIFA, DT_COBRANCA)
+              VALUES (:CTA-NUMERO, 'MANUT', :WS-VLR-TARIFA,
+                      CURRENT DATE)
+           END-EXEC.`},
+ 'CCEXT07.cbl': {start:636, path:'cobol/batch/CCEXT07.cbl', loc:3104, author:'J.MORAES (2004) · VALDIR', src:
+`      * REPROCESSAMENTO NOTURNO - EXTRATO CONSOLIDADO
+      * MANUTENCAO EMERGENCIAL 11/2004 (CHAMADO 88213)
+       3500-REPROC-TARIFA.
+           IF EXT-COBRAR-MANUT = 'S'
+              IF CTA-PACOTE = 'ESS'
+                 MOVE 19.40 TO WS-TARIFA-REPROC
+              ELSE
+                 MOVE 24.00 TO WS-TARIFA-REPROC
+              END-IF
+              EXEC SQL
+                 INSERT INTO TB_TARIFA_COBRADA
+                    (NR_CONTA, CD_TARIFA, VL_TARIFA, DT_COBRANCA)
+                 VALUES (:CTA-NUMERO, 'MANUT', :WS-TARIFA-REPROC,
+                         :WS-DT-PROC)
+              END-EXEC
+           END-IF.
+
+       3600-TARIFA-EXTRATO-AVULSO.
+           IF EXT-QTD-IMPRESSO-MES > 1
+              ADD 1 TO WS-QTD-AVULSO
+              MOVE 3.90 TO WS-VLR-AVULSO
+              PERFORM 3610-GRAVA-AVULSO
+           END-IF.`},
+ 'CCJUR03.cbl': {start:84, path:'cobol/batch/CCJUR03.cbl', loc:2287, author:'VALDIR (100%)', src:
+`      *--------------------------------------------------------*
+      * CALCULO JUROS CH ESPECIAL - NAO MEXER (VALDIR)          *
+      *--------------------------------------------------------*
+       4000-CALC-JUROS-DIA.
+           IF CTA-SALDO-FIM-DIA < ZEROS
+              COMPUTE WS-SALDO-DEV = CTA-SALDO-FIM-DIA * -1
+              DIVIDE CT-TAXA-MES BY WS-FATOR-DIAS
+                 GIVING WS-TAXA-DIA ROUNDED
+              COMPUTE WS-JUROS-DIA ROUNDED =
+                      WS-SALDO-DEV * WS-TAXA-DIA
+              ADD WS-JUROS-DIA TO CTA-JUROS-ACUM
+           END-IF.
+      * WS-FATOR-DIAS: VER CADERNO. 30 OU DU CONFORME PARAM
+       4010-DEFINE-FATOR.
+           IF PRM-BASE-JUROS = 'C'
+              MOVE 30 TO WS-FATOR-DIAS
+           ELSE
+              CALL WS-PGM-CALEND USING WS-FATOR-DIAS
+           END-IF.
+
+       4100-CARENCIA-PLUS.
+           IF CTA-PACOTE = 'PLS'
+              AND WS-DIAS-NEGATIVO <= 10
+              MOVE ZEROS TO WS-JUROS-DIA
+           END-IF.`},
+ 'CCJUR05.cbl': {start:55, path:'cobol/batch/CCJUR05.cbl', loc:940, author:'VALDIR (88%)', src:
+`       5000-CALC-IOF.
+           COMPUTE WS-IOF-DIA ROUNDED =
+                   WS-SALDO-DEV * 0.000082
+           IF WS-PRIMEIRO-DIA-DEVEDOR = 'S'
+              COMPUTE WS-IOF-ADIC ROUNDED =
+                      WS-SALDO-DEV * 0.0038
+           END-IF
+           ADD WS-IOF-DIA WS-IOF-ADIC TO CTA-IOF-ACUM.`},
+ 'CCMOV10.cbl': {start:400, path:'cobol/online/CCMOV10.cbl', loc:6310, author:'5 autores', src:
+`       2000-VALIDA-DEBITO.
+           COMPUTE WS-DISPONIVEL = CTA-SALDO + CTA-LIMITE-CHESP
+           IF LANC-VALOR > WS-DISPONIVEL
+              MOVE '51' TO LANC-COD-RETORNO
+              MOVE 'SALDO INSUFICIENTE' TO LANC-MSG
+              GO TO 2000-EXIT
+           END-IF.
+
+       2100-DATA-CONTABIL.
+           IF LANC-HORA > 200000
+              PERFORM 2110-PROX-DIA-UTIL
+              MOVE WS-PROX-DU TO LANC-DT-CONTABIL
+           ELSE
+              MOVE WS-DT-HOJE TO LANC-DT-CONTABIL
+           END-IF.`},
+ 'CCCPMF01.cbl': {start:26, path:'cobol/batch/CCCPMF01.cbl', loc:612, author:'R.TAVARES (1997)', src:
+`      * CPMF - LEI 9311/96  ALIQ 0,38%
+       1000-RETEM-CPMF.
+           IF LANC-TIPO = 'D'
+              COMPUTE WS-CPMF ROUNDED = LANC-VALOR * 0.0038
+              PERFORM 1100-GRAVA-RETENCAO
+           END-IF.
+       1100-GRAVA-RETENCAO.
+           IF PRM-CPMF-ATIVA = 'N'
+              GO TO 1100-EXIT
+           END-IF
+           EXEC SQL
+              INSERT INTO TB_RETENCAO_CPMF
+                 VALUES (:LANC-ID, :WS-CPMF, CURRENT DATE)
+           END-EXEC.`},
+ 'CPTARIF.cpy': {start:10, path:'copy/CPTARIF.cpy', loc:64, author:'VALDIR', src:
+`       01 CT-PARAM-TARIFA.
+          05 CT-LIM-ISENCAO     PIC 9(7)V99 VALUE 5000.00.
+          05 CT-TAR-ESS         PIC 9(3)V99 VALUE 18.90.
+          05 CT-TAR-PLS         PIC 9(3)V99 VALUE 32.50.
+          05 CT-TAR-AVULSO-EXT  PIC 9(3)V99 VALUE 3.90.`},
+ 'JBNOT045.jcl': {start:1, path:'jcl/JBNOT045.jcl', loc:38, author:'OPERACAO', src:
+`//JBNOT045 JOB (CC,0450),'EXTRATO NOTURNO',CLASS=A,MSGCLASS=X
+//* PASSO 1 - RETENCAO CPMF
+//STEP010  EXEC PGM=CCCPMF01
+//STEPLIB  DD DSN=SIGECC.PROD.LOADLIB,DISP=SHR
+//LANCTOS  DD DSN=SIGECC.LANC.DIARIO,DISP=SHR
+//* PASSO 2 - EXTRATO CONSOLIDADO + REPROC TARIFA
+//STEP020  EXEC PGM=CCEXT07
+//SYSIN    DD *
+  DB2SSID=DBP1 USER=SIGBATCH PASSWORD=[SEGREDO-03]
+/*
+//* PASSO 3 - ARQUIVO REGULATORIO
+//STEP030  EXEC PGM=CCRELBC1`}
+};
+
+const TREE = [
+ {d:'cobol/online', files:[['CCTAR01.cbl','pre',1],['CCTAR02.cbl','pre'],['CCMOV10.cbl','trn'],['CCCLI01.cbl','rel'],['CCABR01.cbl','rel']], more:409},
+ {d:'cobol/batch', files:[['CCEXT07.cbl','trn',1],['CCJUR03.cbl','pre',1],['CCJUR05.cbl','trb'],['CCCPMF01.cbl','trb'],['CCRELBC1.cbl','reg']], more:423},
+ {d:'copy', files:[['CPTARIF.cpy','pre'],['CPCONTA.cpy','rel'],['CPLANC.cpy','trn']], more:612},
+ {d:'jcl', files:[['JBNOT040.jcl','pre'],['JBNOT045.jcl','trn',0,1],['JBNOT050.jcl','reg']], more:315},
+ {d:'ddl', files:[['TB_TARIFA_COBRADA.sql','pre'],['TB_LANCAMENTO.sql','trn'],['TB_EXTRATO.sql','trn']], more:143},
+ {d:'bms', files:[['TR21.bms','pre'],['TR10.bms','trn']], more:90},
+ {d:'docs', files:[['LEIAME.txt','reg']], more:0}
+];
+
+/* fase 1: mapa de capacidades */
+const CAP = {
+ CLI:{label:'Cadastro de Clientes', d:'rel', prog:74, loc:'96 mil', risk:2, desc:'Inclusão, alteração e consulta de correntistas PF e PJ.', files:['CCCLI01.cbl','CPCONTA.cpy']},
+ ABR:{label:'Abertura e Encerramento', d:'rel', prog:58, loc:'71 mil', risk:2, desc:'Ciclo de vida da conta: abertura, migração de pacote e encerramento.', files:['CCABR01.cbl']},
+ BLQ:{label:'Bloqueios Judiciais', d:'rel', prog:31, loc:'38 mil', risk:3, desc:'Recebe ordens judiciais e bloqueia saldo e cobranças.', files:['CCTAR01.cbl']},
+ MOV:{label:'Movimentação e Lançamentos', d:'trn', prog:126, loc:'188 mil', risk:3, desc:'Núcleo transacional: débitos, créditos, data contábil, validação de saldo.', files:['CCMOV10.cbl','CPLANC.cpy'], rules:['RN-150','RN-151']},
+ CMP:{label:'Compensação de Cheques', d:'trn', prog:88, loc:'121 mil', risk:3, desc:'Troca de arquivos com a câmara de compensação e devoluções.', files:[]},
+ EXT:{label:'Extrato', d:'trn', prog:69, loc:'102 mil', risk:4, hot:'danger', hotTxt:'Recalcula tarifa por conta própria', desc:'Extrato online e consolidado noturno. Também reprocessa tarifas no batch, o que não deveria fazer.', files:['CCEXT07.cbl','JBNOT045.jcl'], rules:['RN-118','RN-160']},
+ TAR:{label:'Tarifas', d:'pre', prog:47, loc:'61 mil', risk:2, desc:'Cálculo, isenção e cobrança de tarifas de pacote e avulsas. Poucos chamadores e mudanças frequentes.', files:['CCTAR01.cbl','CCTAR02.cbl','CPTARIF.cpy'], rules:['RN-031','RN-032','RN-040','RN-044']},
+ JUR:{label:'Cheque Especial', d:'pre', prog:52, loc:'84 mil', risk:5, hot:'danger', hotTxt:'Bus factor 1: um único autor', desc:'Juros diários, carência e limite. 37 programas têm um único autor desde 1998.', files:['CCJUR03.cbl','JBNOT040.jcl'], rules:['RN-207','RN-208']},
+ TRB:{label:'Tributos', d:'trb', prog:23, loc:'19 mil', risk:2, hot:'warn', hotTxt:'Mistura imposto ativo e extinto', desc:'IOF sobre saldo devedor e retenção de CPMF.', files:['CCJUR05.cbl','CCCPMF01.cbl'], rules:['RN-212','RN-301']},
+ IOF:{label:'IOF', d:'trb', prog:9, loc:'8 mil', risk:2, desc:'IOF diário e adicional sobre saldo devedor do cheque especial.', files:['CCJUR05.cbl'], rules:['RN-212']},
+ CPMF:{label:'CPMF (extinta em 2007)', d:'trb', prog:14, loc:'11 mil', risk:1, dead:true, desc:'Retenção de CPMF. O imposto acabou em 2007, mas o passo ainda roda toda noite.', files:['CCCPMF01.cbl','JBNOT045.jcl'], rules:['RN-301']},
+ REL:{label:'Relatórios Regulatórios', d:'reg', prog:96, loc:'131 mil', risk:3, desc:'Arquivos para o regulador e relatórios gerenciais.', files:['CCRELBC1.cbl','JBNOT050.jcl']},
+ SPB:{label:'Integração SPB', d:'reg', prog:61, loc:'74 mil', risk:3, desc:'Mensageria com o sistema de pagamentos (TED e afins).', files:[]}
+};
+const GRP_NAMES = {rel:'Relacionamento', trn:'Transacional', pre:'Precificação e Crédito', reg:'Regulatório e Integrações'};
+
+function graphP1(ver){
+  const gx=[16,312,608,904], gw=268, nw=236, nh=72, gap=16, top=44;
+  const cols = [['rel',['CLI','ABR','BLQ']],['trn',['MOV','CMP','EXT']],['pre', ver===2?['TAR','JUR','IOF','CPMF']:['TAR','JUR','TRB']],['reg',['REL','SPB']]];
+  const groups=[], nodes=[];
+  cols.forEach(([d,ids],ci)=>{
+    const h = top + ids.length*(nh+gap) + 4;
+    groups.push({id:'g-'+d, label:GRP_NAMES[d], x:gx[ci], y:20, w:gw, h, color:DOM[d==='pre'?'pre':d]});
+    ids.forEach((id,i)=>{
+      const c = CAP[id];
+      nodes.push({id, label:c.label, sub:`${c.prog} programas · ${c.loc} linhas`, kind:'cap', x:gx[ci]+16, y:20+top+i*(nh+gap), w:nw, h:nh, color:DOM[c.d], hot:c.hot, hotTxt:c.hotTxt, dead:c.dead});
+    });
+  });
+  const e = [['CLI','ABR'],['ABR','MOV'],['BLQ','MOV'],['CMP','MOV'],['MOV','TAR',''],['EXT','TAR','duplica cálculo','danger'],['MOV','JUR'],['BLQ','TAR'],['MOV','REL'],['SPB','MOV','','batch']];
+  if(ver===2){ e.push(['JUR','IOF']); e.push(['EXT','CPMF','batch','dead']); } else { e.push(['JUR','TRB']); e.push(['MOV','TRB','','batch']); }
+  return {w:1188, h:Math.max(...groups.map(g=>g.y+g.h))+20, groups, nodes, edges:e.map(([from,to,label,style])=>({from,to,label,style}))};
+}
+
+/* fase 2: componentes */
+const CMPN = {
+ TR10:{label:'TR10 · Lançamento online', kind:'tx', d:'trn', sub:'Transação CICS · 41 mil/dia', cap:'MOV', files:['TR10.bms']},
+ CCMOV10:{label:'CCMOV10', kind:'prog', d:'trn', sub:'Programa · 6.310 linhas', cap:'MOV', files:['CCMOV10.cbl'], rules:['RN-150','RN-151']},
+ TB_LANCAMENTO:{label:'TB_LANCAMENTO', kind:'table', d:'trn', sub:'Tabela DB2 · 1,9 bi linhas', cap:'MOV', files:['TB_LANCAMENTO.sql']},
+ TR21:{label:'TR21 · Tarifas', kind:'tx', d:'pre', sub:'Transação CICS', cap:'TAR', files:['TR21.bms']},
+ CCTAR01:{label:'CCTAR01', kind:'prog', d:'pre', sub:'Programa · 4.812 linhas', cap:'TAR', files:['CCTAR01.cbl'], rules:['RN-031','RN-032','RN-040','RN-044']},
+ CCTAR02:{label:'CCTAR02', kind:'prog', d:'pre', sub:'Programa · 2.140 linhas', cap:'TAR', files:['CCTAR02.cbl']},
+ CPTARIF:{label:'CPTARIF', kind:'copy', d:'pre', sub:'Copybook · parâmetros', cap:'TAR', files:['CPTARIF.cpy']},
+ TB_PACOTE:{label:'TB_PACOTE', kind:'table', d:'pre', sub:'Tabela DB2', cap:'TAR', files:[]},
+ TB_TARIFA_COBRADA:{label:'TB_TARIFA_COBRADA', kind:'table', d:'pre', sub:'Tabela DB2 · 2 escritores', cap:'TAR', files:['TB_TARIFA_COBRADA.sql'], hot:'danger', hotTxt:'Escrita por duas capacidades'},
+ JBNOT045:{label:'JBNOT045', kind:'job', d:'trn', sub:'Job noturno · 00h40', cap:'EXT', files:['JBNOT045.jcl']},
+ CCEXT07:{label:'CCEXT07', kind:'prog', d:'trn', sub:'Programa · 3.104 linhas', cap:'EXT', files:['CCEXT07.cbl'], rules:['RN-118','RN-160'], hot:'danger', hotTxt:'Grava tarifa fora da capacidade Tarifas'},
+ TB_EXTRATO:{label:'TB_EXTRATO', kind:'table', d:'trn', sub:'Tabela DB2 · só batch escreve', cap:'EXT', files:['TB_EXTRATO.sql']},
+ JBNOT040:{label:'JBNOT040', kind:'job', d:'pre', sub:'Job noturno · 23h10', cap:'JUR', files:['JBNOT040.jcl']},
+ CCJUR03:{label:'CCJUR03', kind:'prog', d:'pre', sub:'Programa · 2.287 linhas · 1 autor', cap:'JUR', files:['CCJUR03.cbl'], rules:['RN-207','RN-208'], hot:'danger', hotTxt:'Bus factor 1'},
+ CCJUR01:{label:'CCJUR01', kind:'prog', d:'pre', sub:'Programa · limite', cap:'JUR', files:[]},
+ CCJUR05:{label:'CCJUR05', kind:'prog', d:'trb', sub:'Programa · 940 linhas', cap:'IOF', files:['CCJUR05.cbl'], rules:['RN-212']},
+ CCCPMF01:{label:'CCCPMF01', kind:'prog', d:'trb', sub:'Programa · 612 linhas', cap:'CPMF', files:['CCCPMF01.cbl','JBNOT045.jcl'], rules:['RN-301'], hot:'warn', hotTxt:'Roda toda noite sem gravar nada'}
+};
+const KIND_NAME = {cap:'Capacidade de negócio', prog:'Programa (unidade de código)', tx:'Ponto de entrada online', job:'Job batch', table:'Armazenamento (tabela)', copy:'Estrutura compartilhada (copybook)'};
+
+function graphP2(ver, f1ver){
+  const nh=56, step=66, top=44;
+  const groups=[], nodes=[];
+  const place=(gid,label,color,cap,x,y,w,items,cols=1)=>{
+    const rows = Math.ceil(items.length/cols);
+    const h = top + rows*step + 2;
+    groups.push({id:gid,label,x,y,w,h,color,chip:`F1 ✓ v${f1ver}`, cap});
+    const nw = cols===1 ? w-28 : (w-28-10)/2;
+    items.forEach((id,i)=>{
+      const c = CMPN[id]; const col=i%cols, row=Math.floor(i/cols);
+      nodes.push({id, label:c.label, sub:c.sub, kind:c.kind, x:x+14+col*(nw+10), y:y+top+row*step, w:nw, h:nh, color:DOM[c.d], hot:c.hot, hotTxt:c.hotTxt, dead: (id==='CCCPMF01' && ver===2)});
+    });
+    return y+h;
+  };
+  place('g-MOV','Movimentação e Lançamentos',DOM.trn,'MOV',16,20,262,['TR10','CCMOV10','TB_LANCAMENTO']);
+  place('g-TAR','Tarifas',DOM.pre,'TAR',298,20,300,['TR21','CCTAR01','TB_TARIFA_COBRADA','CPTARIF','CCTAR02','TB_PACOTE']);
+  const yEx = place('g-EXT','Extrato',DOM.trn,'EXT',626,20,270,['JBNOT045','CCEXT07','TB_EXTRATO']);
+  const yJ = place('g-JUR','Cheque Especial',DOM.pre,'JUR',924,20,270,['JBNOT040','CCJUR03','CCJUR01']);
+  if(f1ver===2){
+    place('g-CPMF','CPMF (extinta)',DOM.trb,'CPMF',626,yEx+18,270,['CCCPMF01']);
+    place('g-IOF','IOF',DOM.trb,'IOF',924,yJ+18,270,['CCJUR05']);
+  } else {
+    place('g-TRB','Tributos',DOM.trb,'TRB',626,yEx+18,270,['CCCPMF01','CCJUR05']);
+  }
+  const E = [['TR10','CCMOV10'],['CCMOV10','TB_LANCAMENTO','UPDATE'],['CCMOV10','CCTAR01','CALL'],['TR21','CCTAR01'],['CCTAR01','CPTARIF','COPY'],['CCTAR02','CPTARIF','COPY'],['CCTAR01','TB_TARIFA_COBRADA','INSERT'],['CCTAR02','TB_PACOTE','SELECT'],['JBNOT045','CCEXT07','STEP020','batch'],['JBNOT045','CCCPMF01','STEP010', ver===2?'dead':'batch'],['CCEXT07','TB_TARIFA_COBRADA','INSERT fora do dono','danger'],['CCEXT07','TB_EXTRATO','INSERT'],['JBNOT040','CCJUR03','','batch'],['CCJUR03','CCJUR01','CALL'],['CCJUR03','CCJUR05','CALL']];
+  return {w:1210, h:Math.max(...groups.map(g=>g.y+g.h))+24, groups, nodes, edges:E.map(([from,to,label,style])=>({from,to,label,style}))};
+}
+
+/* regras (fase 4) */
+const RULES = [
+ {id:'RN-031', cap:'TAR', txt:'Isenta a tarifa de manutenção quando o saldo médio do mês é de pelo menos R$ 5.000,00.', f:'CCTAR01.cbl', a:1202, b:1208, extra:'CPTARIF.cpy:11', conf:.94},
+ {id:'RN-032', cap:'TAR', txt:'Tarifa mensal de manutenção do pacote Essencial: R$ 18,90 (online).', f:'CCTAR01.cbl', a:1214, b:1223, extra:'CPTARIF.cpy:12', conf:.91, conflict:true},
+ {id:'RN-118', cap:'EXT', txt:'O reprocessamento noturno cobra a manutenção do Essencial a R$ 19,40, valor fixo no código.', f:'CCEXT07.cbl', a:638, b:651, conf:.89, conflict:true},
+ {id:'RN-040', cap:'TAR', txt:'Conta-salário é sempre isenta de tarifa de manutenção.', f:'CCTAR01.cbl', a:1209, b:1212, conf:.92},
+ {id:'RN-044', cap:'TAR', txt:'A cobrança de tarifa é suspensa enquanto houver bloqueio judicial ativo na conta.', f:'CCTAR01.cbl', a:1225, b:1235, conf:.87},
+ {id:'RN-150', cap:'MOV', txt:'Débito é recusado (código 51) quando o valor supera saldo + limite do cheque especial.', f:'CCMOV10.cbl', a:400, b:406, conf:.95},
+ {id:'RN-151', cap:'MOV', txt:'Lançamentos após 20h00 recebem a data contábil do próximo dia útil.', f:'CCMOV10.cbl', a:408, b:414, conf:.88},
+ {id:'RN-207', cap:'JUR', txt:'Juros diários do cheque especial = taxa mensal ÷ fator de dias, sobre o saldo devedor de fim de dia. O fator (30 corridos ou dias úteis) depende de parâmetro.', f:'CCJUR03.cbl', a:87, b:102, conf:.62, review:true},
+ {id:'RN-208', cap:'JUR', txt:'Clientes do pacote Plus não pagam juros nos 10 primeiros dias de saldo negativo.', f:'CCJUR03.cbl', a:104, b:108, conf:.81},
+ {id:'RN-212', cap:'IOF', txt:'IOF de 0,0082% ao dia sobre o saldo devedor, mais adicional de 0,38% no primeiro dia.', f:'CCJUR05.cbl', a:55, b:62, conf:.90},
+ {id:'RN-160', cap:'EXT', txt:'A partir do segundo extrato impresso no mês, cobra tarifa avulsa de R$ 3,90.', f:'CCEXT07.cbl', a:653, b:658, conf:.84},
+ {id:'RN-301', cap:'CPMF', txt:'Retém 0,38% de CPMF sobre débitos. O parâmetro PRM-CPMF-ATIVA está "N" desde 2008: calcula, mas não grava.', f:'CCCPMF01.cbl', a:27, b:39, conf:.93, dead:true}
+];
+const ruleById = id => RULES.find(r=>r.id===id);
+
+/* sugestões de modernização */
+const INS = {
+ S1:{ph:1, ty:'Estrangular', t:'Tarifas é a melhor primeira fatia', b:'Só 2 capacidades chamam Tarifas e o código muda em média 9 vezes por ano. Baixo acoplamento e alto valor.', ref:'TAR', risk:2, eff:'M'},
+ S2:{ph:1, ty:'Aposentar', t:'Tributos ainda carrega a CPMF', b:'A CPMF foi extinta em 2007, mas 14 programas continuam no fluxo noturno.', ref:'TRB', risk:1, eff:'P'},
+ S3:{ph:2, ty:'Extrair', t:'Centralizar o cálculo de tarifa em um serviço', b:'CCEXT07 grava em TB_TARIFA_COBRADA com valor próprio. Um serviço único elimina a divergência.', ref:'CCEXT07', risk:2, eff:'M'},
+ S4:{ph:2, ty:'Manter', t:'Cheque Especial: documentar antes de mover', b:'37 programas têm um único autor (Valdir, 63 anos). Prioridade é capturar o conhecimento, não migrar.', ref:'CCJUR03', risk:5, eff:'G'},
+ S5:{ph:3, ty:'Replicar', t:'Servir o extrato a partir de réplica (CDC)', b:'TB_EXTRATO só é escrita pelo batch. Dá para publicar leitura moderna sem tocar no legado.', ref:'TB_EXTRATO', risk:2, eff:'M'},
+ S6:{ph:3, ty:'Aposentar', t:'Remover o STEP010 do JBNOT045', b:'O passo roda cerca de 40 minutos por noite e não grava nenhuma linha desde 2008.', ref:'JBNOT045', risk:1, eff:'P'},
+ S7:{ph:4, ty:'Extrair', t:'Tarifas como tabela de parâmetros', b:'As 4 regras de tarifa variam só por pacote e valor. Cabem em uma tabela versionada, sem código.', ref:'RN-032', risk:2, eff:'P'}
+};
+
+/* incertezas por fase */
+const UNK = {
+ 0:['3 load modules sem fonte (CCRELX9, CCRELX12, CCAUX77)','41 arquivos binários ignorados'],
+ 1:['117 programas ainda sem capacidade atribuída (provável código morto)','A fronteira entre Compensação e Movimentação foi inferida pelo prefixo dos nomes'],
+ 2:['CALL dinâmico em CCJUR03, linha 101: o destino depende de parâmetro','A transação TR77 não tem mapa BMS no repositório'],
+ 3:['A ordem real dos jobs depende do agendador, que não veio no repositório'],
+ 4:['RN-032 × RN-118: qual valor está vigente? É decisão de negócio','RN-207: o fator de dias depende de PRM-BASE-JUROS'],
+ 5:['Volume real da TR21 em produção, para dimensionar o shadowing']
+};
+
+/* ================= estado ================= */
+const PH = [
+ {n:0, short:'Inventário', name:'Inventário e ingestão', q:'O que existe aqui?', tab:'Inventário.table'},
+ {n:1, short:'Capacidades', name:'Mapa macro de capacidades', q:'O que o sistema faz para o negócio?', tab:'F1 · Capacidades.diagram'},
+ {n:2, short:'Componentes', name:'Componentes e estrutura', q:'Quais peças implementam cada capacidade?', tab:'F2 · Componentes.diagram'},
+ {n:3, short:'Fluxos e dados', name:'Fluxos e dados', q:'Por onde passam os dados, e em que ordem?', tab:'F3 · Fluxos.matrix'},
+ {n:4, short:'Regras', name:'Regras de negócio', q:'Quais regras estão enterradas no código?', tab:'F4 · Regras.table'},
+ {n:5, short:'Roadmap', name:'Roadmap Strangler Fig', q:'O que modernizar primeiro, e como conviver?', tab:'F5 · Roadmap.plan'}
+];
+let S;
+function freshState(){
+  return {started:false, live:-1, view:-1, approved:{}, ver:{1:1,2:1,3:1}, diff:{}, gateMode:'wait', running:false,
+    rules:Object.fromEntries(RULES.map(r=>[r.id, r.dead?'dead':'pend'])), edits:{},
+    insights:[], insState:{}, unk:[], audit:[], log:[], tabs:[], active:null, sel:null, zoom:{}, speed:+(store('speed')||1),
+    kpi:{mapped:0, rules:0, approved:0}, clock:new Date(2026,11,3,14,2), finished:false, btab:'ins', newIns:0, modB:false};
+}
+function store(k,v){try{ if(v===undefined) return localStorage.getItem('sf-'+k); localStorage.setItem('sf-'+k,v);}catch(e){return null}}
+
+/* ================= utilitários de tempo ================= */
+let epoch = 0;
+const sleep = ms => new Promise((res,rej)=>{ const my=epoch; setTimeout(()=> my===epoch?res():rej('reset'), ms/(S.speed||1)); });
+function tick(min){ S.clock = new Date(S.clock.getTime()+min*60000); }
+const hhmm = d => d.toTimeString().slice(0,5);
+
+/* ================= render: stepper/kpis/status ================= */
+function rings(n, state){
+  const c = state==='done'?'var(--good)':state==='current'?'var(--accent)':'var(--faint)';
+  let s='';
+  for(let i=0;i<6;i++){ const r=12-i*2; s+=`<circle cx="13" cy="13" r="${r}" fill="none" stroke="${c}" stroke-width="${i<=n?1.6:.8}" opacity="${i<=n?1:.35}"/>`; }
+  if(state==='done') s+=`<circle cx="13" cy="13" r="5.5" fill="var(--good)"/><path d="M10.5 13l1.8 1.8 3.4-3.6" stroke="#fff" stroke-width="1.6" fill="none"/>`;
+  return `<svg class="rings" viewBox="0 0 26 26" aria-hidden="true">${s}</svg>`;
+}
+function stepState(n){
+  if(S.approved[n]) return 'done';
+  if(n===S.live) return S.running?'current':'current review';
+  return 'locked';
+}
+function renderSteps(){
+  $('#steps').innerHTML = PH.map(p=>{
+    const st = stepState(p.n);
+    let line = 'Bloqueada';
+    if(S.approved[p.n]) line = `Aprovada · ${S.approved[p.n].when}`;
+    else if(p.n===S.live) line = S.running ? 'Analisando…' : (S.gateMode==='adjust'?'Ajuste em andamento':'Aguardando sua revisão');
+    const cls = `step ${st} ${S.view===p.n?'viewing':''}`;
+    return `<button class="${cls}" data-step="${p.n}" ${st==='locked'?'aria-disabled="true"':''} title="${esc(p.q)}">${rings(p.n, st.split(' ')[0])}<span class="t"><span class="n">Camada ${p.n}</span><span class="nm">${p.short}</span><span class="st">${line}</span></span></button>`;
+  }).join('');
+}
+function renderKpis(){
+  const k=S.kpi;
+  $('#kpis').innerHTML = `
+   <div class="kpi" title="Percentual das linhas de código atribuídas a uma capacidade aprovada. Nunca chega a 100%: o restante fica visível como não resolvido."><span class="v">${k.mapped}%</span><span class="l">mapeado</span></div>
+   <div class="kpi" title="Regras extraídas / aprovadas por humano"><span class="v">${k.rules?fmt(k.rules):'—'}</span><span class="l">regras · ${k.approved} aprovadas</span></div>
+   <div class="kpi" title="Sugestões guardadas no backlog de modernização"><span class="v">${Object.values(S.insState).filter(v=>v==='kept').length}</span><span class="l">no backlog</span></div>`;
+  $('#covTxt').textContent = k.mapped+'%';
+  $('#covBar').style.width = k.mapped+'%';
+}
+function renderStatus(){
+  const p = PH[Math.max(0,S.live)];
+  $('#statusbar').innerHTML = `
+   <span>${ic('git')} main</span>
+   <span>${S.started? (S.finished?'Mapeamento concluído':`Camada ${p.n} · ${p.short}`) : 'Aguardando repositório'}</span>
+   <span title="Nada foi enviado ao modelo antes da redação">${ic('shield')} ${S.started?'7 segredos · 2.314 dados pessoais mascarados · 0 enviados ao modelo':'Redação ativa'}</span>
+   <span class="sp"></span>
+   <span title="Uma análise real deste porte leva cerca de 40 minutos">Processamento real ≈ 40 min · acelerado para a demo</span>
+   <span><label for="speed">Velocidade</label> <select id="speed">${[1,2,4].map(v=>`<option value="${v}" ${S.speed==v?'selected':''}>${v}×</option>`).join('')}</select></span>
+   <span>Ana Ribeiro · Arquiteta</span>`;
+  $('#speed').onchange = e => { S.speed=+e.target.value; store('speed',S.speed); };
+}
+
+/* ================= explorer ================= */
+function renderTree(hl){
+  hl = hl || [];
+  const out=[];
+  out.push(`<div class="row dir">${ic('folder')}<span class="nm">SIGECC</span></div>`);
+  TREE.forEach(f=>{
+    out.push(`<div class="row dir ind1">${ic('folder')}<span class="nm">${f.d}</span></div>`);
+    f.files.forEach(([nm,d,hot,red])=>{
+      const ext = nm.split('.').pop().toUpperCase();
+      const on = S.tabs.find(t=>t.id==='code:'+nm && t.id===S.active);
+      out.push(`<div class="row ind2 ${hl.includes(nm)?'hl':''} ${on?'open':''}" data-file="${nm}" tabindex="0"><span class="dot" style="background:${DOM[d]}"></span><span class="nm">${nm}</span><span class="tag">${red?`<span title="Contém segredo mascarado" style="color:var(--muted)">${ic('lock')}</span>`:''}${hot&&S.live>=2?`<span title="Hotspot de risco" style="color:var(--danger)">${ic('flame')}</span>`:''}<span class="lang">${ext}</span></span></div>`);
+    });
+    if(f.more) out.push(`<div class="row ind2"><span class="nm more">+ ${fmt(f.more)} arquivos</span></div>`);
+  });
+  $('#tree').innerHTML = out.join('');
+}
+
+/* ================= abas e painéis do canvas ================= */
+function paneEl(id){
+  let el = document.getElementById('pane-'+id.replace(/[^a-z0-9]/gi,'_'));
+  if(!el){ el=document.createElement('div'); el.className='pane'; el.id='pane-'+id.replace(/[^a-z0-9]/gi,'_'); $('#canvas').insertBefore(el, $('#drawer')); }
+  return el;
+}
+function openTab(id, title, kind, closable){
+  if(!S.tabs.find(t=>t.id===id)) S.tabs.push({id,title,kind,closable});
+  S.active=id;
+  if(id.startsWith('phase:')) S.view = +id.split(':')[1];
+  renderTabs();
+}
+function renderTabs(){
+  $('#tabs').innerHTML = S.tabs.map(t=>`<button class="tab ${t.id===S.active?'on':''}" role="tab" data-tab="${esc(t.id)}">${ic(t.kind==='code'?'file':t.kind==='sum'?'check':'cap')}<span>${esc(t.title)}</span>${t.closable?`<span class="x" data-close="${esc(t.id)}" title="Fechar">×</span>`:''}</button>`).join('');
+  $$('#canvas > .pane').forEach(p=>p.hidden=true);
+  if(S.active){ const ap=paneEl(S.active); ap.hidden=false; $$('.gwrap',ap).forEach(h=>h._applyZoom&&h._applyZoom()); }
+  renderSteps();
+}
+
+/* ================= grafo ================= */
+function renderGraph(host, g, opts){
+  opts=opts||{};
+  const key = opts.key;
+  const z = S.zoom[key] || 'fit';
+  host.innerHTML = `<div class="gscroll"><div class="world" style="width:${g.w}px;height:${g.h}px"></div></div>`;
+  const world = $('.world', host), scroller=$('.gscroll',host);
+  const nodeById = {};
+  g.groups.forEach(gr=>{
+    const d=document.createElement('div'); d.className='grp'; d.style.cssText=`left:${gr.x}px;top:${gr.y}px;width:${gr.w}px;height:${gr.h}px;--gc:${gr.color}`;
+    d.innerHTML=`<div class="gh">${esc(gr.label)}${gr.chip?`<span class="chip inh" title="Herdado da camada 1, aprovada por Ana Ribeiro">${ic('check')} ${esc(gr.chip)}</span>`:''}</div>`;
+    world.appendChild(d);
+  });
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg'); svg.setAttribute('class','edges'); svg.setAttribute('width',g.w); svg.setAttribute('height',g.h);
+  svg.innerHTML=`<defs><marker id="ar-${key}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker><marker id="ard-${key}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--danger)"/></marker></defs>`;
+  world.appendChild(svg);
+  g.nodes.forEach(n=>nodeById[n.id]=n);
+  (opts.ghosts||[]).forEach(gh=>{
+    const d=document.createElement('div'); d.className='ghost-del'; d.style.cssText=`left:${gh.x}px;top:${gh.y}px;width:${gh.w}px;height:${gh.h}px`; d.textContent=gh.label+' (removido)'; world.appendChild(d);
+  });
+  g.edges.forEach((e,i)=>{
+    const a=nodeById[e.from], b=nodeById[e.to]; if(!a||!b) return;
+    const ac={x:a.x+a.w/2,y:a.y+a.h/2}, bc={x:b.x+b.w/2,y:b.y+b.h/2};
+    const dx=bc.x-ac.x, dy=bc.y-ac.y;
+    let p1,p2,c1,c2;
+    if(Math.abs(dx) > Math.max(a.w,b.w)/2){
+      const sx = dx>0?1:-1;
+      p1={x:sx>0?a.x+a.w:a.x, y:ac.y}; p2={x:sx>0?b.x:b.x+b.w, y:bc.y};
+      const k=Math.max(40,Math.abs(p2.x-p1.x)*.45); c1={x:p1.x+sx*k,y:p1.y}; c2={x:p2.x-sx*k,y:p2.y};
+    } else if(Math.abs(dy) > (a.h+b.h)*0.5+20 && Math.abs(dx) < 4){
+      p1={x:a.x+a.w, y:ac.y}; p2={x:b.x+b.w, y:bc.y};
+      c1={x:p1.x+34,y:p1.y}; c2={x:p2.x+34,y:p2.y};
+    } else {
+      const sy = dy>0?1:-1;
+      p1={x:ac.x+ (dx?Math.sign(dx)*8:0), y:sy>0?a.y+a.h:a.y}; p2={x:bc.x, y:sy>0?b.y:b.y+b.h};
+      const k=Math.max(18,Math.abs(p2.y-p1.y)*.5); c1={x:p1.x,y:p1.y+sy*k}; c2={x:p2.x,y:p2.y-sy*k};
+    }
+    const path=document.createElementNS(svgNS,'path');
+    path.setAttribute('d',`M${p1.x},${p1.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${p2.x},${p2.y}`);
+    path.setAttribute('class','edge '+(e.style||''));
+    path.setAttribute('marker-end',`url(#${e.style==='danger'?'ard':'ar'}-${key})`);
+    path.dataset.from=e.from; path.dataset.to=e.to;
+    svg.appendChild(path);
+    if(e.label){
+      const mx=(p1.x+3*c1.x+3*c2.x+p2.x)/8, my=(p1.y+3*c1.y+3*c2.y+p2.y)/8;
+      const w=e.label.length*6.3+10;
+      const bg=document.createElementNS(svgNS,'rect'); bg.setAttribute('x',mx-w/2); bg.setAttribute('y',my-8); bg.setAttribute('width',w); bg.setAttribute('height',16); bg.setAttribute('rx',4); bg.setAttribute('class','edge-lbg');
+      const t=document.createElementNS(svgNS,'text'); t.setAttribute('x',mx); t.setAttribute('y',my+4); t.setAttribute('text-anchor','middle'); t.setAttribute('class','edge-l '+(e.style==='danger'?'danger':'')); t.textContent=e.label;
+      svg.appendChild(bg); svg.appendChild(t);
+    }
+  });
+  g.nodes.forEach((n,i)=>{
+    const b=document.createElement('button');
+    const diffc = opts.diff && opts.diff[n.id] ? ' d-'+opts.diff[n.id] : '';
+    b.className=`node ${opts.animate?'appear':''} ${n.dead?'dead':''} ${(n.hot||n.dead||diffc)?'has-bd':''}${diffc} ${S.sel===n.id?'sel':''}`;
+    b.style.cssText=`left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--nc:${n.color};${opts.animate?`animation-delay:${i*45}ms`:''}`;
+    b.dataset.node=n.id;
+    const flame = n.hot ? `<span class="flame ${n.hot==='warn'?'w':''} ${opts.animate?'pulse':''}" title="${esc(n.hotTxt||'')}">${ic('flame')}</span>` : '';
+    const dl = n.dead ? `<span class="chip mute">código morto</span>` : '';
+    const nw = opts.diff && opts.diff[n.id]==='new' ? `<span class="chip">novo</span>` : '';
+    b.innerHTML=`<span class="ic">${ic(n.kind)}</span><span class="tx"><span class="tt">${esc(n.label)}</span><span class="sb">${esc(n.sub)}</span></span><span class="bd">${nw}${dl}${flame}</span>`;
+    world.appendChild(b);
+  });
+  const applyZoom = () => {
+    const zz = S.zoom[key] || 'fit';
+    const avail = Math.max(320, host.clientWidth - 40);
+    const sc = zz==='fit' ? Math.min(1.15, avail/g.w) : zz;
+    world.style.transform=`scale(${sc})`;
+    world.parentElement.style.height = (g.h*sc)+'px';
+    world.parentElement.style.width = (g.w*sc)+'px';
+  };
+  applyZoom();
+  host._applyZoom = applyZoom;
+}
+function highlightEdges(id){
+  $$('.edge').forEach(p=>p.classList.toggle('hi', !!id && (p.dataset.from===id || p.dataset.to===id) && !p.classList.contains('danger')));
+}
+
+/* ================= render das fases ================= */
+function toolsBar(n, extra){
+  const p=PH[n];
+  const ver = S.ver[n];
+  const verUi = ver===2 ? `<div class="seg" role="group" aria-label="Versão"><button data-ver="${n}:1" class="${S.diff[n]==='v1'?'on':''}">v1</button><button data-ver="${n}:2" class="${S.diff[n]!=='v1'?'on':''}">v2</button></div><button class="btn sm ${S.diff[n]==='diff'?'pri':''}" data-diff="${n}">${ic('diff')} Diferenças</button>` : '';
+  const ro = S.approved[n] ? `<span class="pill good">${ic('check')} Aprovada · somente leitura</span>` : `<span class="pill ${S.running&&S.live===n?'acc':'demo'}">${S.running&&S.live===n?'Gerando…':'Pendente de aprovação'}</span>`;
+  return `<div class="canvas-tools"><h2>Camada ${n} · ${p.name}</h2><span class="q">${esc(p.q)}</span><span class="sp"></span>${extra||''}${verUi}${ro}</div>`;
+}
+function zoomBtns(key){
+  return `<div class="seg" role="group" aria-label="Zoom"><button data-zoom="${key}:out" title="Reduzir">${ic('zout')}</button><button data-zoom="${key}:fit" title="Ajustar à tela">${ic('fit')}</button><button data-zoom="${key}:in" title="Ampliar">${ic('zin')}</button></div>`;
+}
+
+function renderPhase(n, opts){
+  opts=opts||{};
+  const el = paneEl('phase:'+n);
+  el.classList.toggle('dotgrid', n===1||n===2);
+  if(opts.zoom){ el.classList.remove('zoomin'); void el.offsetWidth; el.classList.add('zoomin'); }
+  [r0,r1,r2,r3,r4,r5][n](el, opts);
+}
+
+function r0(el){
+  el.innerHTML = toolsBar(0) + `<div class="inv">
+   <div class="cards">
+    <div class="card"><div class="v">842</div><div class="l">programas COBOL</div></div>
+    <div class="card"><div class="v">615</div><div class="l">copybooks</div></div>
+    <div class="card"><div class="v">318</div><div class="l">jobs JCL</div></div>
+    <div class="card"><div class="v">146</div><div class="l">tabelas DB2</div></div>
+    <div class="card"><div class="v">92</div><div class="l">transações CICS</div></div>
+    <div class="card hl"><div class="v">0</div><div class="l">itens sensíveis enviados ao modelo</div></div>
+   </div>
+   <div class="two">
+    <div class="box"><h3>${ic('cap')} Adaptadores detectados</h3><table class="t">
+      <tr><th>Adaptador</th><th class="num">Arquivos</th><th class="num">Linhas</th><th>Situação</th></tr>
+      <tr><td>COBOL (programas)</td><td class="num">842</td><td class="num">1.024.300</td><td><span class="status ok">Suportado</span></td></tr>
+      <tr><td>COBOL (copybooks)</td><td class="num">615</td><td class="num">98.410</td><td><span class="status ok">Suportado</span></td></tr>
+      <tr><td>JCL</td><td class="num">318</td><td class="num">41.877</td><td><span class="status ok">Suportado</span></td></tr>
+      <tr><td>DB2 DDL</td><td class="num">146</td><td class="num">9.214</td><td><span class="status ok">Suportado</span></td></tr>
+      <tr><td>CICS BMS</td><td class="num">92</td><td class="num">6.199</td><td><span class="status ok">Suportado</span></td></tr>
+      <tr><td>Load modules sem fonte</td><td class="num">3</td><td class="num">—</td><td><span class="status rev">Só estrutura</span></td></tr>
+      <tr><td>Binários diversos</td><td class="num">41</td><td class="num">—</td><td><span class="status pend">Ignorado</span></td></tr>
+      <tr><td><b>Total analisável</b></td><td class="num"><b>2.013</b></td><td class="num"><b>1.180.000</b></td><td></td></tr>
+    </table></div>
+    <div class="box"><h3>${ic('shield')} Relatório de redação</h3><div class="bb" style="display:grid;gap:8px">
+      <div><b>7 segredos</b> mascarados: 5 senhas em SYSIN de JCL e 2 chaves em arquivos de configuração.</div>
+      <div><b>2.314 dados pessoais</b> mascarados: CPFs e nomes em massas de teste.</div>
+      <div class="note">A redação acontece antes de qualquer chamada ao modelo. O valor original nunca é exibido nem exportado.</div>
+      <div class="redact-line">JBNOT045.jcl:9  USER=SIGBATCH PASSWORD=<span class="secret">${ic('lock')} SEGREDO-03</span></div>
+      <button class="btn sm" data-open="JBNOT045.jcl:9:9" style="justify-self:start">Ver no código</button>
+    </div></div>
+   </div>
+   <div class="two">
+    <div class="box"><h3>Idade do código (linhas por década da última alteração)</h3><div class="bb bars">
+      ${[['1989–1999',46],['2000–2009',31],['2010–2019',17],['2020–2024',6]].map(([l,v])=>`<div class="br"><span>${l}</span><i style="width:${v*2}%"></i><span class="num">${v}%</span></div>`).join('')}
+    </div></div>
+    <div class="box"><h3>${ic('user')} Concentração de conhecimento</h3><div class="bb bars">
+      ${[['VALDIR',41,'var(--danger)'],['J.MORAES',14],['R.TAVARES',11],['outros 23',34]].map(([l,v,c])=>`<div class="br"><span class="mono" style="font-size:11.5px">${l}</span><i style="width:${v*2}%;${c?'background:'+c:''}"></i><span class="num">${v}%</span></div>`).join('')}
+      <div class="note">Percentual das linhas cujo último autor é cada pessoa.</div>
+    </div></div>
+   </div>
+  </div>`;
+}
+
+function r1(el, opts){
+  const ver = S.diff[1]==='v1' ? 1 : S.ver[1];
+  const g = graphP1(ver);
+  let diff=null, ghosts=null;
+  if(S.diff[1]==='diff'){ diff={IOF:'new',CPMF:'new'}; const old=graphP1(1).nodes.find(n=>n.id==='TRB'); ghosts=[{...old, x:old.x, y:old.y+ (88*2) - 88*0, label:'Tributos'}]; ghosts[0].y = g.nodes.find(n=>n.id==='CPMF').y + 88; g.h += 96; }
+  el.innerHTML = toolsBar(1, zoomBtns('p1')) + `<div class="legend">${Object.entries(GRP_NAMES).map(([k,v])=>`<span><i class="sw" style="background:${DOM[k]}"></i>${v}</span>`).join('')}<span><i class="sw" style="background:var(--d-trb)"></i>Tributos</span><span style="color:var(--danger)">${ic('flame')} hotspot de risco</span><span>Clique em uma capacidade para ver a evidência</span></div><div class="gwrap" id="g1"></div>`;
+  if(S.diff[1]==='diff') $('.legend',el).insertAdjacentHTML('afterbegin',`<span class="pill good">+ IOF</span><span class="pill good">+ CPMF (extinta)</span><span class="pill danger">− Tributos</span><span>2 regras reatribuídas</span>`);
+  renderGraph($('#g1',el), g, {key:'p1', animate:opts.animate, diff, ghosts});
+}
+function r2(el, opts){
+  const ver = S.diff[2]==='v1' ? 1 : S.ver[2];
+  const g = graphP2(ver, S.ver[1]);
+  const diff = S.diff[2]==='diff' ? {CCCPMF01:'mov'} : null;
+  el.innerHTML = toolsBar(2, zoomBtns('p2')) + `<div class="legend"><span>${ic('tx')} ponto de entrada</span><span>${ic('prog')} programa</span><span>${ic('job')} job batch</span><span>${ic('table')} tabela</span><span>${ic('copy')} copybook</span><span style="color:var(--danger)">— — escrita indevida</span><span>Mostrando 4 de 11 capacidades, priorizadas por risco × valor</span></div><div class="gwrap" id="g2"></div>`;
+  renderGraph($('#g2',el), g, {key:'p2', animate:opts.animate, diff});
+}
+function r3(el){
+  const ver = S.diff[3]==='v1' ? 1 : S.ver[3];
+  const cols=['TB_TARIFA_COBRADA','TB_PACOTE','TB_LANCAMENTO','TB_EXTRATO','TB_BLOQUEIO_JUD','TB_RETENCAO_CPMF'];
+  const rows=[
+   ['CCTAR01','Tarifas',{0:'C',1:'R',4:'R'}],
+   ['CCTAR02','Tarifas',{1:'R'}],
+   ['CCEXT07','Extrato',{0:'Cx',2:'R',3:'C'}],
+   ['CCMOV10','Movimentação',{2:'CU'}],
+   ['CCJUR03','Cheque Especial',{2:'CR'}],
+   ['CCJUR05','IOF',{2:'U'}],
+   ['CCCPMF01','CPMF',{2:'R',5:'C*'}],
+   ['CCRELBC1','Regulatório',{0:'R',2:'R',3:'R'}]
+  ];
+  const cell = v => !v?'':v==='Cx'?`<span class="x" title="Escrita fora da capacidade dona da tabela">C</span>`:v==='C*'?`<span class="r" title="Código existe, mas não executa desde 2008">C*</span>`:/[CUD]/.test(v)?`<span class="w">${v}</span>`:`<span class="r">${v}</span>`;
+  el.innerHTML = toolsBar(3) + `
+   <div class="banner"><span class="bi">${ic('alert')}</span><div><b>Ponto de acoplamento: TB_TARIFA_COBRADA</b><span class="m">É escrita por Tarifas (online) e por Extrato (batch noturno), cada uma com o seu próprio valor de tarifa. ${ver===2?'<b style="display:inline;color:var(--ink)">Dono confirmado: Tarifas.</b> A escrita do CCEXT07 passa a ser tratada como indevida.':'O dono da tabela ainda não foi confirmado.'}</span></div></div>
+   <div class="tbl-wrap"><table class="t crud"><thead><tr><th>Programa</th><th>Capacidade (F1 ✓)</th>${cols.map((c,i)=>`<th class="${i===0?'hot':''}" style="text-align:center">${c}${i===0&&ver===2?'<br><span class="chip inh" style="margin-top:3px">dono: Tarifas</span>':''}</th>`).join('')}</tr></thead>
+   <tbody>${rows.map(([p,cap,m])=>`<tr><td class="mono"><button class="cite" data-open="${p}.cbl">${p}</button></td><td>${cap}</td>${cols.map((c,i)=>`<td class="c ${i===0?'hot':''}">${cell(m[i])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+   <div class="note" style="margin-top:6px">C = cria · R = lê · U = atualiza · D = remove. Linhas e colunas seguem as capacidades aprovadas na camada 1.</div></div>
+   <div class="pane-h" style="padding:6px 18px 0">Janela batch noturna (22h00–06h00)</div>
+   <div class="gantt">
+    ${[['JBNOT040 · juros',70,60,''],['JBNOT045 · STEP010 CPMF',160,40,'waste'],['JBNOT045 · STEP020 extrato',200,95,''],['JBNOT045 · STEP030',295,20,''],['JBNOT050 · regulatório',330,75,'']].map(([l,s,d,c])=>`<div class="gr"><span class="gl">${l}</span><div class="track"><div class="bar ${c}" style="left:${s/480*100}%;width:${d/480*100}%" title="${d} min">${c?'40 min sem gravar nada':d+' min'}</div></div></div>`).join('')}
+    <div class="axis"><span></span><div class="ticks"><span>22h</span><span>00h</span><span>02h</span><span>04h</span><span>06h</span></div></div>
+   </div>`;
+}
+function r4(el){
+  const st = S.rules;
+  const lbl = {pend:['pend','Pendente'],ok:['ok','Aprovada'],adj:['adj','Ajustada por humano'],rev:['rev','Requer revisão'],dead:['dead','Inativa']};
+  const hi = RULES.filter(r=>r.conf>=.9 && st[r.id]==='pend').length;
+  el.innerHTML = toolsBar(4, `<button class="btn sm" data-bulk="1" ${hi?'':'disabled'}>${ic('check')} Aprovar ${hi} com confiança ≥ 0,90</button>`) + `
+   <div class="banner"><span class="bi">${ic('alert')}</span><div><b>Regra duplicada com valores divergentes: RN-032 × RN-118</b><span class="m">A manutenção do pacote Essencial custa R$ 18,90 no online e R$ 19,40 no reprocessamento noturno. Exposição estimada: <b style="display:inline;color:var(--ink)">R$ 1,3 milhão por ano</b> <span title="Premissa: cerca de 216 mil cobranças por mês passam pelo reprocessamento × R$ 0,50 de diferença × 12 meses. Valor a validar com a área de produtos." style="text-decoration:underline dotted;cursor:help">(ver premissa)</span>, mais risco de ressarcimento a clientes.</span></div></div>
+   <div class="tbl-wrap"><div class="note" style="margin-bottom:8px">Mostrando 12 de 1.847 regras, filtradas pelas capacidades aprovadas na camada 1 e pelos componentes da camada 2.</div>
+   <table class="t"><thead><tr><th>ID</th><th>Capacidade</th><th style="min-width:300px">Regra em linguagem de negócio</th><th>Origem</th><th>Confiança</th><th>Status</th><th></th></tr></thead><tbody>
+   ${RULES.map(r=>{
+     const s = st[r.id]==='pend' && r.review ? 'rev' : st[r.id];
+     const cc = r.conf>=.9?'var(--good)':r.conf>=.75?'var(--accent)':'var(--warn)';
+     const txt = S.edits[r.id] || r.txt;
+     const human = !!S.edits[r.id];
+     return `<tr class="${r.conflict?'conflict':''} ${s==='rev'?'review':''} ${r._fresh?'fresh':''}" id="row-${r.id}">
+       <td class="mono"><b>${r.id}</b></td><td>${esc(CAP[r.cap].label)}</td>
+       <td>${esc(txt)}${human?`<div style="margin-top:4px"><span class="chip inh">${ic('user')} validado por humano · Ana Ribeiro</span></div>`:''}${r.conflict?`<div style="margin-top:4px"><span class="chip danger">conflita com ${r.id==='RN-032'?'RN-118':'RN-032'}</span></div>`:''}
+       <div class="edit-box" id="edit-${r.id}" hidden><textarea id="ta-${r.id}" aria-label="Texto da regra ${r.id}">${esc(txt)}</textarea>${r.id==='RN-207'?`<div class="sugg"><button type="button" data-fill="${r.id}">Base de 30 dias corridos: PRM-BASE-JUROS = 'C' em produção desde 2009 (confirmado por Valdir)</button></div>`:''}<div style="display:flex;gap:6px"><button class="btn sm good" data-save="${r.id}">Salvar e aprovar</button><button class="btn sm ghost" data-cancel="${r.id}">Cancelar</button></div></div></td>
+       <td><button class="cite" data-open="${r.f}:${r.a}:${r.b}:${r.id}">${r.f.replace('.cbl','')}:${r.a}–${r.b}</button>${r.extra?`<br><button class="cite" style="margin-top:3px" data-open="${r.extra.split(':')[0]}:${r.extra.split(':')[1]}:${r.extra.split(':')[1]}">${r.extra}</button>`:''}</td>
+       <td><span class="confbar" title="${r.conf>=.9?'Alta: parser e modelo concordam':r.conf>=.75?'Média: uma fonte de evidência':'Baixa: depende de parâmetro externo'}"><i style="--cc:${human?'var(--good)':cc}"><b style="width:${human?100:r.conf*100}%"></b></i><span class="tnum">${human?'humano':r.conf.toFixed(2).replace('.',',')}</span></span></td>
+       <td><span class="status ${lbl[s][0]}">${lbl[s][1]}</span></td>
+       <td>${s==='pend'||s==='rev'?`<div style="display:flex;gap:4px"><button class="btn sm" data-approve="${r.id}" title="Aprovar">${ic('check')}</button><button class="btn sm ghost" data-edit="${r.id}">Editar</button></div>`:''}</td></tr>`;
+   }).join('')}</tbody></table></div>`;
+  RULES.forEach(r=>delete r._fresh);
+}
+function r5(el){
+  const risk = n => `<span class="risk" title="Risco ${n} de 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+  const ref = (t,v) => `<span class="chip ref" data-goto="${t}">${v}</span>`;
+  el.innerHTML = toolsBar(5) + `<div class="road">
+   <div class="banner info"><span class="bi">${ic('idea')}</span><div><b>Este é um plano de convivência, não uma migração automática.</b><span class="m">Cada fatia sai do legado por trás de uma fachada, roda em paralelo (shadowing) e só assume o tráfego quando a paridade for comprovada. Ordem sugerida por menor acoplamento × maior valor × menor risco.</span></div></div>
+   <div class="wave"><div class="wl"><b>Onda 0</b><span>Ganho rápido · 2 semanas</span></div>
+    <div class="slice" style="--sc:var(--danger)"><div class="sh"><span class="ty Aposentar">Aposentar</span><b>Desligar a retenção de CPMF</b>${risk(1)}</div>
+     <div class="meta"><span>Ganho <b>~40 min</b> por noite na janela batch</span><span>Esforço <b>P</b></span><span>14 programas</span></div>
+     <div class="flist">${ref('p2','F2 · CCCPMF01')}${ref('p3','F3 · JBNOT045 STEP010')}${ref('p4','F4 · RN-301')}</div></div></div>
+   <div class="wave"><div class="wl"><b>Onda 1</b><span>Primeira fatia · 1 trimestre</span></div>
+    <div class="slice" style="--sc:var(--d-pre)"><div class="sh"><span class="ty Estrangular">Estrangular</span><b>Tarifas</b>${risk(2)}<span class="pill danger">exige decisão: R$ 18,90 ou R$ 19,40</span></div>
+     <div class="meta"><span><b>47</b> programas</span><span><b>3</b> tabelas DB2</span><span><b>5</b> regras</span><span>Paridade em <b>10.000</b> transações de amostra</span></div>
+     <div class="facade"><span class="bx">canais</span>→<span class="bx f">fachada calcular-tarifa</span>→<span class="bx">legado TR21 / CCTAR01</span><span class="note">em paralelo com</span><span class="bx f">tarifas-svc</span></div>
+     <div class="flist">${ref('p1','F1 · Tarifas')}${ref('p2','F2 · CCTAR01, CCEXT07')}${ref('p3','F3 · TB_TARIFA_COBRADA')}${ref('p4','F4 · RN-031, 032, 040, 044, 118')}</div>
+     <div><button class="btn sm pri" data-modb="1">${ic('git')} Gerar configuração de convivência (Módulo B)</button></div>
+     <div id="modb" ${S.modB?'':'hidden'}><div class="yaml">operation: calcular-tarifa
+strategy: shadow            # legado responde; moderno roda em paralelo e é comparado
+legacy:
+  entrypoint: CICS TR21 -> CCTAR01
+modern:
+  service: tarifas-svc v0.1
+parity:
+  sample: 10000             # transações reais, com dados mascarados
+  tolerance: 0.00           # centavo a centavo
+  rules: [RN-031, RN-032, RN-040, RN-044]
+  blocker: RN-032 x RN-118  # decisão de negócio pendente
+cutover:
+  when: paridade >= 99,9% por 14 dias
+  then: canary 5% -> 50% -> modern_only</div></div></div></div>
+   <div class="wave"><div class="wl"><b>Onda 2</b><span>Dados · 1 trimestre</span></div>
+    <div class="slice" style="--sc:var(--d-trn)"><div class="sh"><span class="ty Replicar">Replicar dados</span><b>Extrato a partir de réplica (CDC)</b>${risk(2)}</div>
+     <div class="meta"><span>Leitura nova sem tocar no legado</span><span>Esforço <b>M</b></span></div>
+     <div class="flist">${ref('p3','F3 · TB_EXTRATO')}${ref('p4','F4 · RN-160')}</div></div></div>
+   <div class="wave"><div class="wl"><b>Onda 3</b><span>Conhecimento primeiro</span></div>
+    <div class="slice" style="--sc:var(--d-pre)"><div class="sh"><span class="ty Manter">Manter e documentar</span><b>Cheque Especial</b>${risk(4)}</div>
+     <div class="meta"><span>Bus factor <b>1</b></span><span>37 programas de autor único</span><span>${S.edits['RN-207']?'<b style="color:var(--good)">RN-207 validada por humano</b>':'RN-207 com confiança 0,62'}</span></div>
+     <div class="flist">${ref('p2','F2 · CCJUR03')}${ref('p4','F4 · RN-207, 208, 212')}</div></div></div>
+  </div>`;
+}
+
+/* ================= resumo final ================= */
+function renderSummary(){
+  const el = paneEl('sum');
+  const appr = Object.values(S.rules).filter(v=>v==='ok'||v==='adj').length;
+  el.innerHTML = `<div class="summary">
+   <div><h1>Mapeamento AS-IS do SIGECC concluído</h1></div>
+   <div class="sub">6 camadas aprovadas por Ana Ribeiro · ${Object.keys(S.audit).length ? S.audit.length : 0} registros na trilha de auditoria</div>
+   <div class="cards">
+    <div class="card"><div class="v">87%</div><div class="l">do código mapeado (13% não resolvido, com lista)</div></div>
+    <div class="card"><div class="v">1.847</div><div class="l">regras de negócio encontradas</div></div>
+    <div class="card"><div class="v">0,86</div><div class="l">confiança média das regras</div></div>
+    <div class="card" title="Premissa: leitura manual a cerca de 200 linhas por hora ≈ 5.900 h, contra cerca de 320 h de revisão humana na ferramenta."><div class="v">≈ 5.580 h</div><div class="l">de especialista poupadas (ver premissa)</div></div>
+    <div class="card"><div class="v">R$ 1,3 mi</div><div class="l">por ano de exposição na tarifa divergente</div></div>
+    <div class="card"><div class="v">23%</div><div class="l">de código morto (194 programas)</div></div>
+   </div>
+   <div class="two">
+    <div class="box"><h3>Funil de regras</h3><div class="bb funnel">
+      <div class="fr"><span>Encontradas</span><i style="width:100%"></i><span class="num">1.847</span></div>
+      <div class="fr"><span>Confiança ≥ 0,90</span><i style="width:61%"></i><span class="num">1.127</span></div>
+      <div class="fr"><span>Revisadas nesta sessão</span><i style="width:max(3px, ${(appr/1847*100).toFixed(2)}%)"></i><span class="num">${appr}</span></div>
+      <div class="note">Aprovação em lote só vale para confiança alta. As de confiança baixa exigem revisão individual.</div>
+    </div></div>
+    <div class="box"><h3>${ic('dl')} Pacote gerado</h3><div class="bb exp">
+      ${['Diagramas (SVG, Mermaid, PlantUML)','Catálogo de regras (CSV, JSON, MD)','Matriz CRUD','Backlog de modernização (CSV / Jira)','Relatório executivo (PDF)','Trilha de auditoria (JSON)','Configuração de convivência (Módulo B)'].map(x=>`<div>${ic('file')}${x}</div>`).join('')}
+    </div></div>
+   </div>
+   <div class="note">Os artefatos seguem para o painel de artefatos (Módulo C) e continuam vivos: quando o código mudar, as camadas afetadas voltam para revisão.</div>
+  </div>`;
+}
+
+/* ================= código ================= */
+const KW = new Set('IF ELSE END-IF MOVE TO PERFORM COMPUTE EVALUATE WHEN OTHER END-EVALUATE EXEC SQL END-EXEC SELECT INTO FROM WHERE AND INSERT VALUES ADD DIVIDE BY GIVING ROUNDED CALL USING GO STOP RUN PIC VALUE ZEROS JOB EXEC PGM DD DSN DISP SHR COUNT CURRENT DATE'.split(' '));
+function hlLine(line){
+  const t = line.trim();
+  if(t.startsWith('*') || t.startsWith('//*')) return `<span class="tk-c">${esc(line)}</span>`;
+  return esc(line).replace(/(&#39;[^&]*?&#39;|\[SEGREDO-\d+\]|\bTB_[A-Z_]+\b|\b\d+(?:\.\d+)?\b|\b[A-Z][A-Z0-9-]*\b)/g, m=>{
+    if(m.startsWith('&#39;')) return `<span class="tk-s">${m}</span>`;
+    if(m.startsWith('[SEGREDO')) return `<span class="secret" title="Segredo mascarado antes da análise. O valor original não é exibido.">${ic('lock')} ${m.slice(1,-1)}</span>`;
+    if(m.startsWith('TB_')) return `<span class="tk-t">${m}</span>`;
+    if(/^\d/.test(m)) return `<span class="tk-n">${m}</span>`;
+    if(KW.has(m)) return `<span class="tk-k">${m}</span>`;
+    return m;
+  });
+}
+function openCode(file, a, b, ruleId){
+  const id='code:'+file;
+  const c = CODE[file];
+  const el = paneEl(id);
+  if(!c){
+    el.innerHTML = `<div class="code"><div class="meta">${ic('file')} <b>${esc(file)}</b><span class="pill mute">indexado</span></div><div style="padding:16px;font-family:var(--f-ui);color:var(--muted);max-width:60ch">Arquivo indexado e analisado. No protótipo, só os trechos citados pelas regras e diagramas estão disponíveis para leitura.</div></div>`;
+  } else {
+    const lines = c.src.split('\n');
+    const r = ruleId ? ruleById(ruleId) : null;
+    const out = lines.map((ln,i)=>{
+      const no = c.start+i;
+      const inR = a && no>=a && no<=b;
+      let lens='';
+      if(r && no===a) lens = `<div class="cl"><span></span><span></span><div class="lens"><b>${r.id}</b> · ${esc(r.txt.slice(0,70))}${r.txt.length>70?'…':''} · confiança ${r.conf.toFixed(2).replace('.',',')} · <span class="status ${S.rules[r.id]==='ok'||S.rules[r.id]==='adj'?'ok':'pend'}">${S.rules[r.id]==='ok'||S.rules[r.id]==='adj'?'aprovada':'pendente'}</span></div></div>`;
+      return lens + `<div class="cl ${inR?'hl':''}" ${no===a?'id="hl-start"':''}><span class="ln">${no}</span><span class="gut"></span><span>${hlLine(ln)}</span></div>`;
+    }).join('');
+    el.innerHTML = `<div class="code"><div class="meta">${ic('file')} <b class="mono">${esc(c.path)}</b><span>${fmt(c.loc)} linhas</span><span>Autor dominante: ${esc(c.author)}</span>${a?`<span class="pill acc">linhas ${a}–${b}</span>`:''}<span class="note">Trecho exibido: linhas ${c.start}–${c.start+lines.length-1}</span></div>${c.start>1?`<div class="cl"><span class="ln">⋮</span><span></span><span></span></div>`:''}${out}<div class="cl"><span class="ln">⋮</span><span></span><span></span></div></div>`;
+  }
+  openTab(id, file, 'code', true);
+  renderTree([file]);
+  const hs = $('#hl-start', el); if(hs) setTimeout(()=>hs.scrollIntoView({block:'center'}),30);
+}
+
+/* ================= drawer de nó ================= */
+function openDrawer(id){
+  S.sel=id;
+  const isCap = !!CAP[id];
+  const c = isCap ? CAP[id] : CMPN[id];
+  if(!c) return;
+  $$('.node').forEach(n=>n.classList.toggle('sel', n.dataset.node===id));
+  highlightEdges(id);
+  const files = c.files||[];
+  const rules = c.rules||[];
+  const parent = !isCap && c.cap ? CAP[c.cap] : null;
+  $('#drawer').innerHTML = `<div class="dh"><div style="display:flex;justify-content:space-between;align-items:center"><span class="pill mute">${KIND_NAME[isCap?'cap':c.kind]}</span><button class="icon-btn" data-closedrawer="1" title="Fechar">×</button></div><h3>${esc(c.label)}</h3>
+    ${parent?`<span class="chip inh" style="justify-self:start" title="Capacidade aprovada na camada 1">${ic('check')} herdado de F1 · ${esc(S.ver[1]===1&&(c.cap==='IOF'||c.cap==='CPMF')?'Tributos':parent.label)}</span>`:''}</div>
+   <div class="db">
+    ${c.desc?`<p>${esc(c.desc)}</p>`:''}
+    ${c.hotTxt?`<div class="callout ${c.hot==='warn'?'idea':'danger'}"><span class="h">${ic('flame')} ${esc(c.hotTxt)}</span></div>`:''}
+    ${isCap?`<div><h4>Métricas</h4><dl class="kv"><dt>Programas</dt><dd>${c.prog}</dd><dt>Linhas</dt><dd>${c.loc}</dd><dt>Risco</dt><dd>${c.risk} de 5</dd></dl></div>`:`<div><h4>Métricas</h4><dl class="kv"><dt>Tipo</dt><dd>${KIND_NAME[c.kind]}</dd><dt>Detalhe</dt><dd>${esc(c.sub)}</dd></dl></div>`}
+    <div><h4>Evidência (${files.length} arquivo${files.length===1?'':'s'})</h4><div class="flist">${files.length?files.map(f=>`<button class="cite" data-open="${f}">${f}</button>`).join(''):'<span class="note">Inferido pelo grafo de chamadas. Sem trecho citado no protótipo.</span>'}</div></div>
+    ${rules.length?`<div><h4>Regras ligadas</h4><div class="flist">${rules.map(r=>{const R=ruleById(r);return `<button class="cite" data-open="${R.f}:${R.a}:${R.b}:${R.id}">${r}</button>`}).join('')}</div></div>`:''}
+    <div class="note">Confiança da atribuição: ${isCap?(c.hot?'média, 2 fontes':'alta, 3 fontes concordam'):'alta: chamada estática resolvida pelo parser'}.</div>
+   </div>`;
+  $('#drawer').classList.add('open');
+  renderTree(files);
+}
+function closeDrawer(){ S.sel=null; $('#drawer').classList.remove('open'); $$('.node').forEach(n=>n.classList.remove('sel')); highlightEdges(null); renderTree(); }
+
+/* ================= agente: stream ================= */
+const stream = () => $('#stream');
+function push(html, cls){ const d=document.createElement('div'); d.className='msg '+(cls||'agent'); d.innerHTML=html; stream().appendChild(d); stream().scrollTop=stream().scrollHeight; return d; }
+function logAct(t){ S.log.push([hhmm(new Date()), t]); if(S.btab==='act') renderBottom(); }
+async function think(text, secs){
+  const d = push(`<details class="think"><summary>${ic('idea')} Pensando…</summary><div>${text}</div></details>`);
+  await sleep(700 + secs*90);
+  $('summary', d).innerHTML = `${ic('idea')} Pensou por ${secs}s ›`;
+}
+let toolBox=null;
+function tools(){ toolBox = push('<div class="tools"></div>'); return toolBox; }
+async function tool(name, arg, opt){
+  opt=opt||{};
+  if(!toolBox) tools();
+  const box=$('.tools', toolBox);
+  const row=document.createElement('div'); row.className='tool';
+  row.innerHTML=`<span class="st"><span class="spin"></span></span><span class="nm">${name}</span><span class="ar">${esc(arg)}</span><span class="rs"></span>`;
+  box.appendChild(row); stream().scrollTop=stream().scrollHeight;
+  const rs=$('.rs',row);
+  logAct(`${name} ${arg}`);
+  if(opt.count){
+    const [tot, unit] = opt.count; const steps=12;
+    for(let i=1;i<=steps;i++){ rs.textContent = `${fmt(Math.round(tot*i/steps))}/${fmt(tot)} ${unit||''}`; await sleep((opt.ms||1000)/steps); }
+  } else await sleep(opt.ms||600);
+  $('.st',row).innerHTML='<span class="ok-dot"></span>';
+  rs.textContent = opt.res || rs.textContent;
+}
+function endTools(){ toolBox=null; }
+const cite = (f,a,b,r) => `<button class="cite" data-open="${f}:${a||''}:${b||''}:${r||''}">${f.replace(/\.(cbl|jcl|cpy)$/,'')}${a?':'+a:''}</button>`;
+
+function addInsight(id){
+  if(S.insights.includes(id)) return;
+  S.insights.push(id); S.newIns++;
+  const s=INS[id];
+  push(`<div class="callout idea"><span class="h">${ic('idea')} Oportunidade de modernização · <span class="ty ${s.ty}">${s.ty==='Replicar'?'Replicar dados':s.ty}</span></span><span>${esc(s.t)}</span><span class="note">Adicionada ao painel de sugestões.</span></div>`);
+  renderBottom(true);
+}
+function addUnk(n){ (UNK[n]||[]).forEach(u=>S.unk.push([n,u])); renderBottom(); }
+
+/* ================= roteiro de cada camada ================= */
+async function runPhase(n){
+  S.live=n; S.running=true; S.gateMode='wait';
+  $('#gate').hidden=true;
+  renderSteps(); renderStatus();
+  push(`Camada ${n} · ${PH[n].short}`, 'phase-div');
+  const el = paneEl('phase:'+n);
+  openTab('phase:'+n, PH[n].tab, 'phase', false);
+  el.innerHTML = toolsBar(n) + `<div class="gwrap"><div class="note" style="display:flex;gap:8px;align-items:center"><span class="spin"></span> Gerando o artefato da camada ${n}…</div></div>`;
+  await SCRIPT[n]();
+  endTools();
+  S.running=false;
+  renderPhase(n, {animate:true, zoom:n>0});
+  renderSteps(); renderKpis(); renderStatus(); renderTree();
+  showGate(n);
+}
+
+const SCRIPT = {
+ 0: async()=>{
+   push(`<p>Recebi o repositório <b>SIGECC</b>. Começo pelo inventário: o que existe, em que linguagem e o que é sensível.</p>`);
+   tools();
+   await tool('Detect','adaptadores de linguagem',{ms:700,res:'COBOL · JCL · DB2 · CICS BMS'});
+   await tool('Redact','segredos e dados pessoais',{count:[2321,'itens'],ms:1300,res:'7 segredos · 2.314 PII'});
+   await tool('Index','símbolos e parágrafos',{count:[48912,''],ms:1100,res:'48.912 símbolos'});
+   endTools();
+   push(`<div class="callout good"><span class="h">${ic('shield')} Redação concluída antes de qualquer IA</span><span>7 segredos e 2.314 dados pessoais foram mascarados. Nenhum foi enviado ao modelo. Exemplo: a senha do ${cite('JBNOT045.jcl',9,9)} virou <span class="secret">${ic('lock')} SEGREDO-03</span>.</span></div>`);
+   push(`<p>São <b>1,18 milhão de linhas</b> em 2.013 arquivos analisáveis. Chama atenção que <b>41% das linhas</b> têm o mesmo último autor (VALDIR) e que existe um único documento no repositório, de 1994.</p>`);
+   addUnk(0); S.kpi.mapped=0;
+ },
+ 1: async()=>{
+   await think('Agrupando programas por prefixo (CCTAR*, CCJUR*, CCMOV*), pelas transações CICS que os chamam e pelas tabelas que gravam. Prefixo sozinho engana; cruzo com o grafo de chamadas.', 9);
+   tools();
+   await tool('Graph','grafo de chamadas estáticas',{count:[6104,'arestas'],ms:1100});
+   await tool('Cluster','agrupamento por coesão',{ms:900,res:'11 capacidades'});
+   await tool('Read','JBNOT045.jcl, CCEXT07.cbl',{ms:600,res:'2 arquivos'});
+   endTools();
+   push(`<p>Encontrei <b>11 capacidades de negócio</b>, organizadas em 4 domínios. Duas acendem alerta:</p><ul><li><b>Extrato</b> recalcula tarifa por conta própria no batch noturno (${cite('CCEXT07.cbl',638,651,'RN-118')}).</li><li><b>Cheque Especial</b> tem 37 programas escritos por uma única pessoa.</li></ul>`);
+   addInsight('S1'); await sleep(300); addInsight('S2');
+   addUnk(1); S.kpi.mapped=61;
+ },
+ 2: async()=>{
+   push(`<p>Vou aprofundar a partir do que você aprovou. As <b>capacidades da camada 1 viram contêineres fixos</b>; agora descubro as peças dentro de cada uma. Começo pelas 4 de maior risco × valor.</p>`);
+   await think(`Usando a versão v${S.ver[1]} do mapa de capacidades${S.ver[1]===2?' (com IOF e CPMF separados)':''}. Para cada programa: quem chama, que copybooks usa, que tabelas lê e grava.`, 12);
+   tools();
+   await tool('Read','copybooks referenciados',{count:[180,'copybooks'],ms:1200});
+   await tool('Parse','EXEC SQL em 47 programas',{count:[312,'comandos'],ms:900});
+   await tool('Resolve','CALLs estáticos e dinâmicos',{ms:700,res:'1 dinâmico não resolvido'});
+   endTools();
+   push(`<p>Achado importante: <b>CCEXT07 pertence a Extrato, mas grava em TB_TARIFA_COBRADA</b>, que é da capacidade Tarifas. São dois lugares calculando a mesma cobrança.</p>`);
+   addInsight('S3'); await sleep(300); addInsight('S4');
+   addUnk(2); S.kpi.mapped=74;
+ },
+ 3: async()=>{
+   await think('Montando a matriz programa × tabela e a cadeia de jobs da janela noturna. Ordeno pelas capacidades aprovadas para que o acoplamento entre elas apareça.', 8);
+   tools();
+   await tool('Parse','JCL da janela noturna',{count:[318,'jobs'],ms:1000});
+   await tool('Trace','fluxo de TB_TARIFA_COBRADA',{ms:700,res:'2 escritores'});
+   await tool('Measure','tempo dos passos (SMF de amostra)',{ms:700,res:'STEP010 ≈ 40 min'});
+   endTools();
+   push(`<p>Confirmei o acoplamento: <b>TB_TARIFA_COBRADA tem dois escritores</b>. E encontrei <b>40 minutos por noite</b> gastos no ${cite('JBNOT045.jcl',3,3)}, que roda a CPMF sem gravar nada desde 2008 (${cite('CCCPMF01.cbl',33,35,'RN-301')}).</p>`);
+   addInsight('S5'); await sleep(300); addInsight('S6');
+   addUnk(3); S.kpi.mapped=82;
+ },
+ 4: async()=>{
+   await think('Extraindo regras só dos componentes aprovados. Cada regra precisa de arquivo e linhas; se o parser e o modelo discordarem, a confiança cai e a regra vai para revisão humana.', 14);
+   tools();
+   await tool('Extract','regras de negócio',{count:[1847,'regras'],ms:1500});
+   await tool('Cross-check','regras equivalentes entre capacidades',{ms:800,res:'1 conflito'});
+   endTools();
+   S.kpi.rules=1847;
+   push(`<div class="callout danger"><span class="h">${ic('alert')} Regra duplicada com valores divergentes</span><span>A tarifa de manutenção do Essencial é <b>R$ 18,90</b> no online (${cite('CCTAR01.cbl',1214,1223,'RN-032')}) e <b>R$ 19,40</b> no reprocessamento noturno (${cite('CCEXT07.cbl',638,651,'RN-118')}). Exposição estimada de <b>R$ 1,3 milhão por ano</b>.</span></div>`);
+   push(`<p>A ${cite('CCJUR03.cbl',87,102,'RN-207')} ficou com confiança <b>0,62</b>: o fator de dias depende de um parâmetro e de um CALL dinâmico. Preciso que alguém confirme antes de aprovar esta camada.</p>`);
+   addInsight('S7');
+   addUnk(4); S.kpi.mapped=87;
+ },
+ 5: async()=>{
+   await think('Consolidando as sugestões guardadas em ondas. Critério: menor acoplamento × maior valor × menor risco. Cada fatia carrega as regras, tabelas e componentes que vieram das camadas anteriores.', 10);
+   tools();
+   const cons = S.insights.filter(id=>S.insState[id]!=='dropped'); cons.forEach(id=>S.insState[id]='kept');
+   await tool('Consolidate',`${cons.length} sugestões não descartadas`,{ms:700,res:'backlog'});
+   await tool('Plan','ondas Strangler Fig',{ms:900,res:'4 ondas'});
+   await tool('Estimate','risco e esforço por fatia',{ms:700});
+   endTools();
+   push(`<p>Proposta: começar <b>aposentando a CPMF</b> (ganho rápido, risco mínimo) e fazer de <b>Tarifas a primeira fatia</b> estrangulada. A fatia já sai com a configuração de convivência pronta para o Módulo B.</p><p>Antes disso, a área de produtos precisa decidir qual valor de tarifa está correto.</p>`);
+   addUnk(5);
+ }
+};
+
+/* ================= gate ================= */
+const GATE = {
+ 0:{t:'Inventário pronto para revisão', b:['2.013 arquivos analisáveis em 5 adaptadores','7 segredos e 2.314 dados pessoais mascarados','3 load modules sem fonte: só estrutura'], conf:.97, cta:'Confirmar escopo e mapear capacidades'},
+ 1:{t:'Mapa de capacidades pronto para revisão', b:['11 capacidades em 4 domínios','725 de 842 programas atribuídos','2 hotspots: Extrato e Cheque Especial'], conf:.84, cta:'Aprovar e aprofundar em componentes',
+    adj:['Separe Tributos em IOF (ativo) e CPMF (extinta)','Junte Compensação e Movimentação'], adjMain:0},
+ 2:{t:'Componentes prontos para revisão', b:['18 componentes nas 4 capacidades priorizadas','1 escrita fora do dono (CCEXT07)','1 CALL dinâmico não resolvido'], conf:.81, cta:'Aprovar e mapear fluxos e dados',
+    adj:['Marque CCCPMF01 como código morto','Mova CCEXT07 para Tarifas'], adjMain:0},
+ 3:{t:'Fluxos e dados prontos para revisão', b:['Matriz CRUD de 8 programas × 6 tabelas','1 ponto de acoplamento: TB_TARIFA_COBRADA','40 min/noite desperdiçados no JBNOT045'], conf:.86, cta:'Aprovar e extrair regras',
+    adj:['Confirme Tarifas como dona de TB_TARIFA_COBRADA'], adjMain:0},
+ 4:{t:'Regras prontas para revisão', b:['1.847 regras encontradas, 12 exibidas pelo filtro','1 conflito: RN-032 × RN-118','1 regra de confiança baixa (RN-207)'], conf:.86, cta:'Aprovar regras e montar o roadmap'},
+ 5:{t:'Roadmap pronto para revisão', b:['4 ondas, da CPMF ao Cheque Especial','Primeira fatia: Tarifas, com shadowing','1 decisão de negócio pendente'], conf:.8, cta:'Aprovar roadmap e concluir'}
+};
+function showGate(n){
+  const g=GATE[n]; const el=$('#gate');
+  el.hidden=false;
+  const blocked = n===4 && !S.edits['RN-207'];
+  let body = '';
+  if(S.gateMode==='adjust'){
+    body = `<label for="adjTxt" style="font-size:12px;font-weight:600">O que devo ajustar? Use @ para citar um elemento.</label>
+      <div class="sugg">${(g.adj||[]).map((a,i)=>`<button type="button" data-adjfill="${i}">${esc(a)}</button>`).join('')}</div>
+      <textarea id="adjTxt" placeholder="Ex.: ${esc((g.adj||[''])[0])}"></textarea>
+      <div class="acts"><button class="btn pri" data-adjsend="1">Aplicar ajuste</button><button class="btn ghost" data-adjcancel="1">Cancelar</button></div>`;
+  } else if(S.gateMode==='regen'){
+    body = `<div class="unk" style="background:var(--danger-soft)"><span>Gerar de novo descarta a versão atual desta camada. As aprovações anteriores ficam como estão.</span></div><div class="acts"><button class="btn" style="border-color:var(--danger);color:var(--danger)" data-regenok="1">Gerar de novo</button><button class="btn ghost" data-adjcancel="1">Cancelar</button></div>`;
+  } else {
+    body = `<div class="acts"><button class="btn good" data-approve-phase="${n}" ${blocked?'disabled':''} title="Ctrl+Enter">${ic('check')} ${g.cta}</button>
+      ${n===4?`<button class="btn" data-edit="RN-207">Revisar RN-207</button>`:g.adj?`<button class="btn" data-adjust="1">Ajustar</button>`:''}
+      ${n>0&&n<4?`<button class="btn ghost" data-regen="1">Gerar de novo</button>`:''}</div>
+      ${blocked?`<div class="note" style="color:var(--warn)">Revise a RN-207 (confiança 0,62) antes de aprovar. Aprovação em lote só vale para confiança alta.</div>`:''}`;
+  }
+  el.innerHTML = `<div class="gt">${ic('eye')} Camada ${n} · ${g.t} ${S.ver[n]===2?'<span class="pill acc">v2</span>':''}</div>
+    <ul>${g.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span>Confiança do agente</span><span class="confbar"><i style="--cc:var(--accent)"><b style="width:${g.conf*100}%"></b></i><b class="tnum">${Math.round(g.conf*100)}%</b></span></div>
+    ${UNK[n]?`<div class="unk"><b>O que ainda não sei</b>${UNK[n].map(u=>`<span>· ${esc(u)}</span>`).join('')}</div>`:''}
+    ${body}`;
+  renderSteps();
+}
+async function approvePhase(n){
+  if(S.running || S.approved[n] || n!==S.live) return;
+  if(n===4 && !S.edits['RN-207']){ toast('Revise a RN-207 antes de aprovar esta camada.'); return; }
+  tick(n===0?1:3);
+  const hash = Math.random().toString(16).slice(2,8);
+  S.approved[n] = {when:hhmm(S.clock), hash};
+  S.audit.push({who:'Ana Ribeiro', when:hhmm(S.clock), what:`Aprovou a camada ${n} · ${PH[n].name}${S.ver[n]===2?' (v2)':''}`, hash});
+  $('#gate').innerHTML = `<div class="done-line">${ic('check')} Camada ${n} aprovada por Ana Ribeiro às ${hhmm(S.clock)} · #${hash}</div>`;
+  push(`${ic('check')} Aprovada por você às ${hhmm(S.clock)}.`, 'user');
+  if(n===4){ RULES.forEach(r=>{ if(S.rules[r.id]==='pend') S.rules[r.id]='ok'; }); S.kpi.approved = Object.values(S.rules).filter(v=>v==='ok'||v==='adj').length; renderPhase(4,{}); }
+  renderSteps(); renderBottom(); renderKpis();
+  renderPhase(n,{});
+  if(n<5){ await sleep(500); runPhase(n+1).catch(()=>{}); }
+  else finish();
+}
+function finish(){
+  S.finished=true; S.live=6;
+  $('#gate').hidden=true;
+  push(`<p><b>Mapeamento concluído.</b> As 6 camadas foram aprovadas e o resumo está aberto no canvas. O pacote inclui diagramas, catálogo de regras, backlog e a configuração de convivência para o Módulo B.</p>`);
+  renderSummary(); openTab('sum','Resumo do mapeamento','sum',false);
+  renderStatus(); renderSteps();
+}
+
+async function applyAdjust(n, text){
+  S.gateMode='working'; S.running=true;
+  push(esc(text), 'user');
+  $('#gate').innerHTML = `<div class="note" style="display:flex;gap:8px;align-items:center"><span class="spin"></span> Incorporando o ajuste e regenerando só o que foi afetado…</div>`;
+  renderSteps();
+  tools();
+  if(n===1){
+    await tool('Split','Tributos → IOF + CPMF',{ms:900,res:'2 capacidades'});
+    await tool('Reassign','programas e regras afetados',{ms:700,res:'23 programas · 2 regras'});
+    endTools();
+    push(`<p>Feito. Na <b>v2</b>, Tributos virou <b>IOF</b> (ativo) e <b>CPMF (extinta em 2007)</b>, marcada como código morto. Use o botão Diferenças para comparar com a v1. Quando você aprovar, a camada 2 usa estes nomes.</p>`);
+  } else if(n===2){
+    await tool('Mark','CCCPMF01 como código morto',{ms:800});
+    await tool('Propagate','dependentes de CCCPMF01',{ms:700,res:'JBNOT045 STEP010'});
+    endTools();
+    push(`<p>Marquei o <b>CCCPMF01</b> como código morto na v2. O STEP010 do JBNOT045 vai aparecer na camada 3 como candidato a desligamento.</p>`);
+  } else if(n===3){
+    await tool('Set owner','TB_TARIFA_COBRADA → Tarifas',{ms:800});
+    endTools();
+    push(`<p>Registrei <b>Tarifas como dona</b> da TB_TARIFA_COBRADA. A escrita do CCEXT07 agora aparece como indevida e entra no plano da primeira fatia.</p>`);
+  }
+  S.ver[n]=2; S.diff[n]='diff'; S.running=false; S.gateMode='wait';
+  S.audit.push({who:'Ana Ribeiro', when:hhmm(S.clock), what:`Ajustou a camada ${n}: "${text.slice(0,60)}"`, hash:Math.random().toString(16).slice(2,8)});
+  renderPhase(n,{animate:true}); renderBottom(); showGate(n);
+}
+async function regen(n){
+  S.gateMode='working'; S.running=true; renderSteps();
+  $('#gate').innerHTML = `<div class="note" style="display:flex;gap:8px;align-items:center"><span class="spin"></span> Gerando de novo com outra semente…</div>`;
+  tools(); await tool('Regenerate',`camada ${n}`,{ms:1200,res:'sem mudança estrutural'}); endTools();
+  push(`<p>Gerei de novo e o resultado foi <b>estruturalmente igual</b>. É um bom sinal de estabilidade: a estrutura vem do parser, e o modelo só nomeia e explica.</p>`);
+  S.running=false; S.gateMode='wait'; renderPhase(n,{animate:true}); showGate(n);
+}
+
+/* ================= painel inferior ================= */
+function renderBottom(flagNew){
+  $('#cIns').textContent = S.insights.length; $('#cIns').classList.toggle('new', S.newIns>0 && S.btab!=='ins');
+  $('#cUnk').textContent = S.unk.length; $('#cAud').textContent = S.audit.length;
+  $$('.btab').forEach(b=>b.classList.toggle('on', b.dataset.b===S.btab));
+  const B = $('#bbody');
+  if(S.btab==='ins'){
+    S.newIns=0; $('#cIns').classList.remove('new');
+    if(!S.insights.length){ B.innerHTML='<div class="empty">As sugestões de modernização aparecem aqui conforme a análise avança, desde a primeira camada.</div>'; return; }
+    B.innerHTML = `<div class="ins-list">${S.insights.slice().reverse().map((id,i)=>{const s=INS[id];const st=S.insState[id];
+      return `<div class="ins ${flagNew&&i===0?'newin':''} ${st||''}"><div class="top"><span class="ty ${s.ty}">${s.ty==='Replicar'?'Replicar dados':s.ty}</span><span class="pill mute">camada ${s.ph}</span><span class="risk" title="Risco ${s.risk} de 5" style="margin-left:auto">${[1,2,3,4,5].map(k=>`<i class="${k<=s.risk?'on':''}"></i>`).join('')}</span><span class="pill mute">esforço ${s.eff}</span></div><b>${esc(s.t)}</b><span style="color:var(--muted)">${esc(s.b)}</span>
+      <div class="acts">${st==='kept'?`<span class="chip inh">${ic('check')} no backlog</span>`:st==='dropped'?`<span class="chip mute">descartada</span>`:`<button class="btn sm" data-keep="${id}">Guardar no backlog</button><button class="btn sm ghost" data-drop="${id}">Descartar</button>`}</div></div>`;}).join('')}</div>`;
+  } else if(S.btab==='unk'){
+    B.innerHTML = S.unk.length ? `<div class="audit">${S.unk.map(([n,u])=>`<div class="a"><span class="pill demo">camada ${n}</span><span>${esc(u)}</span><button class="btn sm ghost" data-ask="${esc(u)}">Perguntar a um especialista</button></div>`).join('')}</div>` : '<div class="empty">O agente lista aqui o que não conseguiu resolver sozinho. Nada fica escondido.</div>';
+  } else if(S.btab==='act'){
+    B.innerHTML = S.log.length ? `<div class="log">${S.log.slice(-200).reverse().map(([t,x])=>`<div><span class="ts">${t}</span>  ${esc(x)}</div>`).join('')}</div>` : '<div class="empty">Nenhuma ação ainda.</div>';
+  } else {
+    B.innerHTML = S.audit.length ? `<div class="audit">${S.audit.slice().reverse().map(a=>`<div class="a"><span class="avatar" style="width:22px;height:22px;font-size:9.5px">AR</span><span>${esc(a.what)} <span class="note">· ${a.who} · Arquiteta de Soluções</span></span><span class="mono note">${a.when} · #${a.hash}</span></div>`).join('')}</div>` : '<div class="empty">Cada aprovação e ajuste fica registrado aqui, com autor, hora e versão do artefato.</div>';
+  }
+  renderKpis();
+}
+
+/* ================= onboarding ================= */
+function renderOnb(){
+  $('#onb').hidden=false;
+  $('#onbIn').innerHTML = `
+   <div><h1>Mapeie seu legado em camadas</h1><p class="lede">Envie o código. O agente devolve o sistema em 6 camadas, do mapa de negócio até as regras e o plano de modernização. Você aprova cada camada antes de a análise se aprofundar, e segredos e dados pessoais são mascarados antes de qualquer IA.</p></div>
+   <div class="sample">
+     <div><span class="pill acc">Repositório de exemplo · fictício</span>
+      <h2 style="margin-top:8px">SIGECC · conta corrente do Banco Cordilheira</h2>
+      <p>Escrito em 1989, passou por três fusões. Uma reescrita completa foi abandonada em 2019. Só uma pessoa entende o sistema inteiro, e ela se aposenta em 14 meses.</p>
+      <div class="facts"><div class="fact"><div class="v">1,18 M</div><div class="l">linhas de código</div></div><div class="fact"><div class="v">37 anos</div><div class="l">em produção</div></div><div class="fact"><div class="v">1</div><div class="l">especialista</div></div><div class="fact"><div class="v">0</div><div class="l">documentos atualizados</div></div></div></div>
+     <button class="btn pri" style="height:42px;padding:0 18px;font-size:14px" id="useSample">Analisar o exemplo</button>
+   </div>
+   <div class="onb-grid">
+     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Enviar arquivo .zip"><div>${ic('zip')}<div class="big">Arraste um .zip ou clique para escolher</div><div class="small">Até 2 GB. O código fica no seu perímetro na versão Enterprise.</div></div></div>
+     <form class="git" id="gitForm"><label for="gitUrl">Repositório git</label><div class="inrow"><input id="gitUrl" placeholder="https://git.suaempresa.com.br/core/sigecc.git" autocomplete="off"><select id="gitBranch" aria-label="Branch"><option>main</option><option>release/2026.11</option></select></div>
+       <div class="vault">${ic('lock')} A credencial vem do cofre de segredos da empresa. Nunca pedimos senha aqui.</div>
+       <button class="btn" type="submit" style="justify-self:start">${ic('git')} Conectar repositório</button></form>
+   </div>
+   <div class="adapters"><span>Adaptadores:</span>${['COBOL','JCL','DB2 DDL','CICS BMS'].map(a=>`<span class="pill good">${a}</span>`).join('')}${['PL/I','Natural','RPG','Delphi','VB6'].map(a=>`<span class="pill mute" title="Planejado">${a} · em breve</span>`).join('')}<span class="note">O núcleo não depende de linguagem: cada linguagem entra como um adaptador.</span></div>`;
+  $('#useSample').onclick = ()=>startIngest('SIGECC (exemplo)');
+  const drop=$('#drop');
+  drop.onclick = ()=>$('#fileIn').click();
+  drop.onkeydown = e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('#fileIn').click(); } };
+  drop.ondragover = e=>{ e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = ()=>drop.classList.remove('over');
+  drop.ondrop = e=>{ e.preventDefault(); drop.classList.remove('over'); const f=e.dataTransfer.files[0]; startIngest(f?f.name:'arquivo', !!f); };
+  $('#fileIn').onchange = e=>{ const f=e.target.files[0]; if(f) startIngest(f.name, true); };
+  $('#gitForm').onsubmit = e=>{ e.preventDefault(); const u=$('#gitUrl').value.trim(); startIngest(u||'repositório git', !!u); };
+}
+async function startIngest(name, external){
+  epoch++;
+  if(external) toast(`Protótipo: "${name}" não sai do seu navegador. A jornada segue com o repositório de exemplo.`);
+  const steps=[['Extraindo arquivos','2.031 arquivos'],['Detectando linguagens','COBOL · JCL · DB2 · CICS'],['Mascarando segredos e dados pessoais','7 · 2.314'],['Indexando símbolos','48.912'],['Construindo grafo de chamadas','6.104 arestas']];
+  $('#onbIn').innerHTML = `<div class="ingest"><h2>Preparando ${esc(name)}</h2><div class="note">Processamento real de um sistema deste porte: cerca de 40 minutos. Aqui está acelerado.</div>${steps.map((s,i)=>`<div class="irow" id="ir${i}"><span class="st"><span class="dot" style="background:var(--line)"></span></span><span>${s[0]}</span><span class="rs"></span></div>`).join('')}</div>`;
+  try{
+    for(let i=0;i<steps.length;i++){
+      const r=$('#ir'+i); $('.st',r).innerHTML='<span class="spin"></span>';
+      await sleep(650);
+      r.classList.add('done'); $('.st',r).innerHTML=`<span style="color:var(--good)">${ic('check')}</span>`; $('.rs',r).textContent=steps[i][1];
+    }
+    await sleep(400);
+  }catch(e){return;}
+  $('#onb').hidden=true;
+  S.started=true;
+  renderStatus(); renderTree();
+  runPhase(0).catch(()=>{});
+}
+
+/* ================= paleta ================= */
+function commands(){
+  const c=[
+    ['Aprovar a camada atual','Ctrl+Enter',()=>approvePhase(S.live)],
+    ['Alternar tema claro/escuro','',toggleTheme],
+    ['Modo apresentação','',togglePresent],
+    ['Reiniciar a demonstração','',reset]
+  ];
+  Object.keys(CODE).forEach(f=>c.push([`Abrir ${f}`,'arquivo',()=>openCode(f)]));
+  if(S.live>=4) RULES.forEach(r=>c.push([`Ir para ${r.id} · ${r.txt.slice(0,48)}…`,'regra',()=>openCode(r.f,r.a,r.b,r.id)]));
+  PH.forEach(p=>{ if(S.approved[p.n]||p.n===S.live) c.push([`Ver camada ${p.n} · ${p.name}`,'camada',()=>openTab('phase:'+p.n,p.tab,'phase',false)]); });
+  return c;
+}
+let palSel=0, palItems=[];
+function openPalette(){ $('#paletteBg').hidden=false; $('#palIn').value=''; filterPal(); $('#palIn').focus(); }
+function closePalette(){ $('#paletteBg').hidden=true; }
+function filterPal(){
+  const q=$('#palIn').value.toLowerCase();
+  palItems = commands().filter(c=>c[0].toLowerCase().includes(q)).slice(0,10); palSel=0; drawPal();
+}
+function drawPal(){ $('#palList').innerHTML = palItems.map((c,i)=>`<div class="it ${i===palSel?'on':''}" data-pi="${i}">${esc(c[0])}<span>${esc(c[1])}</span></div>`).join('') || '<div class="it">Nenhum comando</div>'; }
+
+/* ================= tema, apresentação, reset, toast ================= */
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  const nx = cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme', nx); store('theme',nx);
+}
+function togglePresent(){
+  $('#app').classList.toggle('present');
+  const on=$('#app').classList.contains('present');
+  document.documentElement.style.setProperty('--scale', on?1.1:1);
+  $('#btnPresent').classList.toggle('on',on);
+  setTimeout(()=>$$('.gwrap').forEach(h=>h._applyZoom&&h._applyZoom()),50);
+}
+let toastT;
+function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true, 4200); }
+function reset(){
+  epoch++;
+  S=freshState(); toolBox=null;
+  $$('#canvas > .pane').forEach(p=>p.remove());
+  $('#stream').innerHTML=''; $('#gate').hidden=true; closeDrawer();
+  push(`<p>Olá, Ana. Envie um repositório ou use o exemplo para começar. Vou analisar em camadas e parar em cada uma para você revisar.</p>`);
+  renderTabs(); renderSteps(); renderKpis(); renderStatus(); renderBottom(); renderTree(); renderOnb();
+}
+
+/* ================= eventos ================= */
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-step],[data-tab],[data-close],[data-node],[data-open],[data-closedrawer],[data-approve-phase],[data-adjust],[data-regen],[data-regenok],[data-adjfill],[data-adjsend],[data-adjcancel],[data-ver],[data-diff],[data-zoom],[data-keep],[data-drop],[data-approve],[data-edit],[data-save],[data-cancel],[data-fill],[data-bulk],[data-modb],[data-goto],[data-file],[data-act],[data-b],[data-pi],[data-ask]');
+  if(!t) return;
+  const d=t.dataset;
+  if(d.close){ e.stopPropagation(); S.tabs=S.tabs.filter(x=>x.id!==d.close); const p=paneEl(d.close); p.remove(); if(S.active===d.close) S.active = S.tabs.length?S.tabs[S.tabs.length-1].id:null; if(S.active&&S.active.startsWith('phase:')) S.view=+S.active.split(':')[1]; renderTabs(); renderTree(); return; }
+  if(d.step!==undefined){ const n=+d.step; if(S.approved[n]||n===S.live){ closeDrawer(); openTab('phase:'+n, PH[n].tab,'phase',false); renderPhase(n,{zoom:true}); } else toast(`A camada ${n} abre quando a camada ${n-1} for aprovada.`); return; }
+  if(d.tab){ S.active=d.tab; if(d.tab.startsWith('phase:')) S.view=+d.tab.split(':')[1]; renderTabs(); renderTree(); return; }
+  if(d.node){ openDrawer(d.node); return; }
+  if(d.closedrawer){ closeDrawer(); return; }
+  if(d.open!==undefined){ const [f,a,b,r]=d.open.split(':'); openCode(f, a?+a:0, b?+b:(a?+a:0), r||null); return; }
+  if(d.file){ openCode(d.file); return; }
+  if(d.approvePhase!==undefined){ approvePhase(+d.approvePhase); return; }
+  if(d.adjust){ S.gateMode='adjust'; showGate(S.live); setTimeout(()=>$('#adjTxt')&&$('#adjTxt').focus(),30); return; }
+  if(d.regen){ S.gateMode='regen'; showGate(S.live); return; }
+  if(d.regenok){ regen(S.live).catch(()=>{}); return; }
+  if(d.adjfill!==undefined){ $('#adjTxt').value = GATE[S.live].adj[+d.adjfill]; $('#adjTxt').focus(); return; }
+  if(d.adjsend){ const v=$('#adjTxt').value.trim() || GATE[S.live].adj[0]; applyAdjust(S.live, v).catch(()=>{}); return; }
+  if(d.adjcancel){ S.gateMode='wait'; showGate(S.live); return; }
+  if(d.ver){ const [n,v]=d.ver.split(':').map(Number); S.diff[n]= v===1?'v1':null; renderPhase(n,{}); return; }
+  if(d.diff!==undefined){ const n=+d.diff; S.diff[n] = S.diff[n]==='diff'?null:'diff'; renderPhase(n,{}); return; }
+  if(d.zoom){ const [k,a]=d.zoom.split(':'); const host = k==='p1'?$('#g1'):$('#g2'); const cur = S.zoom[k]||'fit'; let base = cur==='fit' ? (parseFloat(host.querySelector('.world').style.transform.replace(/[^0-9.]/g,''))||1) : cur; S.zoom[k] = a==='fit'?'fit': Math.min(2, Math.max(.4, base*(a==='in'?1.2:1/1.2))); host._applyZoom(); return; }
+  if(d.keep){ S.insState[d.keep]='kept'; renderBottom(); return; }
+  if(d.drop){ S.insState[d.drop]='dropped'; renderBottom(); return; }
+  if(d.approve){ S.rules[d.approve]='ok'; S.kpi.approved++; renderPhase(4,{}); renderKpis(); S.audit.push({who:'Ana Ribeiro',when:hhmm(S.clock),what:`Aprovou ${d.approve}`,hash:Math.random().toString(16).slice(2,8)}); renderBottom(); return; }
+  if(d.edit){ if(S.view!==4){ openTab('phase:4',PH[4].tab,'phase',false); } const box=$('#edit-'+d.edit); if(box){ box.hidden=false; $('#row-'+d.edit).scrollIntoView({block:'center'}); $('#ta-'+d.edit).focus(); } return; }
+  if(d.cancel){ $('#edit-'+d.cancel).hidden=true; return; }
+  if(d.fill){ $('#ta-'+d.fill).value = d.fill==='RN-207' ? "Juros diários do cheque especial = taxa mensal ÷ 30 (dias corridos), sobre o saldo devedor de fim de dia. PRM-BASE-JUROS = 'C' em produção desde 2009, confirmado por Valdir." : $('#ta-'+d.fill).value; return; }
+  if(d.save){ saveRule(d.save).catch(()=>{}); return; }
+  if(d.bulk){ const ids=RULES.filter(r=>r.conf>=.9&&S.rules[r.id]==='pend').map(r=>r.id); ids.forEach(id=>{S.rules[id]='ok'; ruleById(id)._fresh=true;}); S.kpi.approved+=ids.length; S.audit.push({who:'Ana Ribeiro',when:hhmm(S.clock),what:`Aprovou em lote ${ids.length} regras com confiança ≥ 0,90 (amostra de 2 conferida)`,hash:Math.random().toString(16).slice(2,8)}); renderPhase(4,{}); renderBottom(); return; }
+  if(d.modb){ S.modB=true; $('#modb').hidden=false; push(`<p>Gerei a configuração de convivência da operação <b>calcular-tarifa</b> para o Módulo B: o legado continua respondendo, o serviço novo roda em paralelo e a troca só acontece com paridade comprovada.</p>`); return; }
+  if(d.goto){ const n=+d.goto.slice(1); openTab('phase:'+n,PH[n].tab,'phase',false); renderPhase(n,{zoom:true}); return; }
+  if(d.act){ if(d.act==='palette') openPalette(); else if(d.act==='rules'&&(S.approved[4]||S.live===4)) openTab('phase:4',PH[4].tab,'phase',false); else if(d.act==='road'&&(S.approved[5]||S.live===5)) openTab('phase:5',PH[5].tab,'phase',false); else if(d.act==='explorer') $('#app').classList.remove('present'); else if(d.act!=='map') toast('Disponível quando a análise chegar a essa camada.'); return; }
+  if(d.b){ S.btab=d.b; renderBottom(); return; }
+  if(d.pi!==undefined){ const c=palItems[+d.pi]; closePalette(); c&&c[2](); return; }
+  if(d.ask){ toast('Pergunta enviada ao especialista do domínio. A resposta vira evidência citada.'); return; }
+});
+async function saveRule(id){
+  const v=$('#ta-'+id).value.trim(); if(!v) return;
+  S.edits[id] = v; S.rules[id]='adj'; S.kpi.approved++; ruleById(id)._fresh=true;
+  S.audit.push({who:'Ana Ribeiro',when:hhmm(S.clock),what:`Corrigiu e aprovou ${id}`,hash:Math.random().toString(16).slice(2,8)});
+  renderPhase(4,{}); renderBottom();
+  push(`Corrigi a ${id}: ${esc(v)}`,'user');
+  const is207 = id==='RN-207';
+  tools(); await tool('Propagate',`dependentes de ${id}`,{ms:900,res:is207?'2 fluxos · 1 sugestão':'1 fluxo'}); endTools();
+  push(is207 ? `<p>Obrigado. A ${id} agora conta como <b>validada por humano</b>. Atualizei os 2 fluxos que dependiam dela (JBNOT040 e CCJUR03) e a sugestão sobre Cheque Especial. A camada 4 já pode ser aprovada.</p>` : `<p>Obrigado. A ${id} agora conta como <b>validada por humano</b> e o fluxo que depende dela foi atualizado.</p>`);
+  if(S.live===4 && !S.approved[4]) showGate(4);
+}
+$('#tabs').addEventListener('keydown', e=>{ if(e.key==='Enter') e.target.click(); });
+$('#tree').addEventListener('keydown', e=>{ if(e.key==='Enter'&&e.target.dataset.file) openCode(e.target.dataset.file); });
+$('#btnTheme').onclick=toggleTheme; $('#btnPresent').onclick=togglePresent; $('#btnReset').onclick=reset; $('#btnPalette').onclick=openPalette;
+$('#paletteBg').addEventListener('click', e=>{ if(e.target.id==='paletteBg') closePalette(); });
+$('#palIn').addEventListener('input', filterPal);
+$('#palIn').addEventListener('keydown', e=>{
+  if(e.key==='ArrowDown'){ palSel=Math.min(palItems.length-1,palSel+1); drawPal(); e.preventDefault(); }
+  else if(e.key==='ArrowUp'){ palSel=Math.max(0,palSel-1); drawPal(); e.preventDefault(); }
+  else if(e.key==='Enter'){ const c=palItems[palSel]; closePalette(); c&&c[2](); }
+  else if(e.key==='Escape') closePalette();
+});
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openPalette(); }
+  else if((e.ctrlKey||e.metaKey) && e.key==='Enter' && S.started && !S.running){ e.preventDefault(); approvePhase(S.live); }
+  else if(e.key==='Escape'){ closePalette(); closeDrawer(); }
+});
+$('#composer').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const v=$('#ask').value.trim(); if(!v) return; $('#ask').value='';
+  if(S.gateMode==='adjust' && GATE[S.live] && GATE[S.live].adj){ applyAdjust(S.live, v).catch(()=>{}); return; }
+  push(esc(v),'user');
+  try{
+    tools(); await tool('Search','grafo de conhecimento do SIGECC',{ms:700,res:'3 evidências'}); endTools();
+    if(/tarifa/i.test(v)) push(`<p>Tarifas aparecem em dois lugares: ${cite('CCTAR01.cbl',1214,1223,'RN-032')} (online, R$ 18,90) e ${cite('CCEXT07.cbl',638,651,'RN-118')} (batch, R$ 19,40). Por isso a tabela TB_TARIFA_COBRADA tem dois escritores.</p>`);
+    else if(/juros|cheque/i.test(v)) push(`<p>O cálculo de juros está em ${cite('CCJUR03.cbl',87,102,'RN-207')}. O fator de dias depende de PRM-BASE-JUROS e de um CALL dinâmico, por isso a confiança é baixa.</p>`);
+    else if(/cpmf|morto|batch/i.test(v)) push(`<p>O ${cite('JBNOT045.jcl',3,3)} executa o CCCPMF01 toda noite. O parâmetro PRM-CPMF-ATIVA está "N" desde 2008, então ele calcula e não grava (${cite('CCCPMF01.cbl',33,35,'RN-301')}).</p>`);
+    else push(`<p>Não encontrei evidência suficiente para responder sem inventar. Neste protótipo as respostas são roteirizadas; pergunte sobre tarifas, juros ou CPMF. Registrei a pergunta em "O que ainda não sei".</p>`), S.unk.push([Math.max(0,S.live),v]), renderBottom();
+  }catch(_){}
+});
+$('#ask').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); $('#composer').requestSubmit(); } });
+window.addEventListener('resize', ()=>$$('.gwrap').forEach(h=>h._applyZoom&&h._applyZoom()));
+
+/* ================= boot ================= */
+const th = store('theme'); if(th) document.documentElement.setAttribute('data-theme', th);
+reset();
+})();
+</script>
+
+</body>
+</html>
