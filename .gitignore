@@ -6,6 +6,7 @@ __pycache__/
 build/
 .ruff_cache/
 .env
+*.db
 
 # Documentos de pesquisa do TCC (drafts acadêmicos — dados simulados).
 # Deixados fora do repositório público por padrão. Remova estas linhas para incluí-los.

@@ -123,6 +123,11 @@ PYTHONPATH=src ./.venv/Scripts/python.exe -m uvicorn legacyaas.adapters.inbound.
 - **Dashboard unificado (Módulo C):** `http://127.0.0.1:8055/`
 - **Swagger (API A + B):** `http://127.0.0.1:8055/docs`
 
+**Aplicar as migrações do banco** (SQLite local, se `DATABASE_URL` não estiver definida):
+```bash
+./.venv/Scripts/python.exe -m alembic upgrade head
+```
+
 Localmente, nenhuma configuração é necessária. As variáveis de produção, incluindo a senha de acesso, estão em `.env.example`.
 
 ---

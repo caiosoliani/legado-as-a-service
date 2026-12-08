@@ -26,6 +26,7 @@ from legacyaas.adapters.inbound.api.dto import (
     ReviewRequestDTO,
     RuleDTO,
 )
+from legacyaas.adapters.outbound.persistence.database import create_database, is_available
 from legacyaas.application.errors import ProjectNotFound, UnsupportedLanguage
 from legacyaas.config.coexistence_container import CoexistenceContainer
 from legacyaas.config.container import Container
@@ -48,6 +49,7 @@ def create_app(
     settings: Settings | None = None,
 ) -> FastAPI:
     settings = settings or Settings()
+    database = create_database(settings.database_url)
     container = container or Container()
     coexistence = coexistence or CoexistenceContainer()
     if seed_demo:
@@ -65,6 +67,13 @@ def create_app(
     @app.get("/health", tags=["meta"])
     def health() -> dict[str, str]:
         return {"service": "legacyaas", "status": "ok", "versao": settings.version, "docs": "/docs"}
+
+    @app.get("/health/banco", tags=["meta"])
+    def database_health(response: Response) -> dict[str, str]:
+        if is_available(database):
+            return {"status": "ok"}
+        response.status_code = 503
+        return {"status": "indisponivel"}
 
     @app.post("/api/v1/projects", status_code=201, response_model=ProjectDTO, tags=["projects"])
     async def create_project(
