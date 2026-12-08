@@ -4,8 +4,11 @@ version = "0.1.0"
 description = "Legado as-a-Service — Módulo A: Motor de Extração de Regras (IA)"
 requires-python = ">=3.11"
 dependencies = [
+    "alembic>=1.16,<2",
     "fastapi>=0.141,<1",
+    "psycopg[binary]>=3.2.11,<4",
     "python-multipart>=0.0.32",  # upload de arquivos no FastAPI
+    "sqlalchemy>=2.0.44,<3",
     "uvicorn>=0.52,<1",
 ]
 
