@@ -12,8 +12,6 @@ contrato foi relaxado para invariantes que valem para qualquer linguagem.
 
 from __future__ import annotations
 
-import pytest
-
 from legacyaas.domain.model.ir import CanonicalModel
 from legacyaas.domain.model.project import SourceFile, SourceProject
 from legacyaas.domain.ports import LanguageProvider

@@ -80,7 +80,7 @@ def _kpis(projects: int, rules: int, approved: int, cutover_ready: int) -> str:
         (approved, "Regras aprovadas"),
         (cutover_ready, "Operações prontas p/ cutover"),
     ]
-    return "".join(f"<div class='kpi'><div class='n'>{n}</div><div class='l'>{escape(l)}</div></div>" for n, l in cards)
+    return "".join(f"<div class='kpi'><div class='n'>{n}</div><div class='l'>{escape(rotulo)}</div></div>" for n, rotulo in cards)
 
 
 def _project_section(container: Container, project) -> str:
