@@ -1,0 +1,7 @@
+# Só o necessário entra na imagem; documentos do TCC e segredos locais ficam fora.
+*
+!pyproject.toml
+!requirements.txt
+!src
+**/__pycache__
+**/*.egg-info

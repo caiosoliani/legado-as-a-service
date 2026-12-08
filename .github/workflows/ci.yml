@@ -77,3 +77,35 @@ jobs:
           echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check
           tar -xzf gitleaks.tar.gz gitleaks
       - run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner .'
+
+  conteiner:
+    name: Contêiner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t scionforge .
+      - name: Sem configuração, não liga
+        run: |
+          if timeout 60 docker run --name sem-config scionforge > saida.txt 2>&1; then
+            echo "O contêiner ligou sem senha"; exit 1
+          fi
+          grep "Variáveis obrigatórias ausentes" saida.txt
+      - name: Configurado, liga sem privilégios e responde
+        run: |
+          # Mesma memória do plano gratuito do Render. O banco não existe: /health não depende dele.
+          docker run -d --name app --memory 512m -p 8080:8080 \
+            -e PORT=8080 \
+            -e DATABASE_URL=postgresql://localhost/inexistente \
+            -e ACESSO_USUARIO=ci \
+            -e ACESSO_SENHA="$(openssl rand -hex 12)" \
+            -e RENDER_GIT_COMMIT="$GITHUB_SHA" \
+            scionforge
+          curl -sSf --retry 15 --retry-delay 1 --retry-all-errors localhost:8080/health | tee saude.json
+          grep -q "$GITHUB_SHA" saude.json
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/)" = 401
+          test "$(docker exec app id -u)" != 0
+      - if: failure()
+        run: docker logs app
