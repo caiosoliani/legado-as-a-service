@@ -1,0 +1,2 @@
+# Chave fictícia usada para testar a redação. Liberar só achados individuais, nunca pastas.
+cd5ed7da8838f234254408ded84225bf82debe56:tests/adapters/test_regex_redactor.py:generic-api-key:40
