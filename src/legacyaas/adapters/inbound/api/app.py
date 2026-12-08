@@ -10,10 +10,12 @@ A versão assíncrona por job (202 + job_id) prevista na spec é evolução futu
 
 from __future__ import annotations
 
+import os
 from uuid import UUID
 
 from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 
+from legacyaas.adapters.inbound.api.access import BasicAccessMiddleware
 from legacyaas.adapters.inbound.api.coexistence_router import create_coexistence_router
 from legacyaas.adapters.inbound.dashboard.dashboard_router import create_dashboard_router
 from legacyaas.adapters.inbound.api.dto import (
@@ -28,6 +30,7 @@ from legacyaas.application.errors import ProjectNotFound, UnsupportedLanguage
 from legacyaas.config.coexistence_container import CoexistenceContainer
 from legacyaas.config.container import Container
 from legacyaas.config.seed import seed_demo_project
+from legacyaas.config.settings import Settings
 from legacyaas.domain.model.artifact import ArtifactFormat
 from legacyaas.domain.model.project import SourceFile, SourceProject
 
@@ -42,7 +45,9 @@ def create_app(
     container: Container | None = None,
     coexistence: CoexistenceContainer | None = None,
     seed_demo: bool = False,
+    settings: Settings | None = None,
 ) -> FastAPI:
+    settings = settings or Settings()
     container = container or Container()
     coexistence = coexistence or CoexistenceContainer()
     if seed_demo:
@@ -53,9 +58,13 @@ def create_app(
         description="PoC gratuita: motor de extração COBOL (A), fachada Strangler Fig com shadow/paridade (B) e dashboard unificado (C).",
     )
 
+    if settings.credentials:
+        app.add_middleware(BasicAccessMiddleware, credentials=settings.credentials)
+
+    # Público e sem consulta ao banco: as verificações do Render não podem manter o Neon acordado.
     @app.get("/health", tags=["meta"])
     def health() -> dict[str, str]:
-        return {"service": "legacyaas", "status": "ok", "docs": "/docs"}
+        return {"service": "legacyaas", "status": "ok", "versao": settings.version, "docs": "/docs"}
 
     @app.post("/api/v1/projects", status_code=201, response_model=ProjectDTO, tags=["projects"])
     async def create_project(
@@ -153,4 +162,4 @@ def create_app(
 
 # Entrada ASGI para `uvicorn legacyaas.adapters.inbound.api.app:app`
 # seed_demo=True para o dashboard abrir já com conteúdo de demonstração.
-app = create_app(seed_demo=True)
+app = create_app(seed_demo=True, settings=Settings.from_env(os.environ))
