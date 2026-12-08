@@ -1,0 +1,18 @@
+# Serviço no Render. Quem publica é o GitHub Actions, depois do CI e da migração.
+# Passo a passo em planejamento/operacao.md.
+services:
+  - type: web
+    name: scionforge
+    runtime: docker
+    plan: free
+    region: virginia # mesma região do banco no Neon
+    branch: main
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    envVars: # valores digitados no site do Render, nunca aqui
+      - key: DATABASE_URL
+        sync: false
+      - key: ACESSO_USUARIO
+        sync: false
+      - key: ACESSO_SENHA
+        sync: false

@@ -108,10 +108,12 @@ Os PRs 1 a 4 não dependem de nenhuma conta nova.
 
 ## 7. O que só você pode fazer
 
+Passo a passo completo em [operacao.md](operacao.md).
+
 1. **Neon:** criar um projeto em US East (N. Virginia) e copiar a URL de conexão direta, sem *pooler*.
 2. **Render:** criar a conta, ligar ao repositório e criar o serviço pelo `render.yaml`, também em Virginia.
 3. **Segredos no Render:** `DATABASE_URL`, `ACESSO_USUARIO` e `ACESSO_SENHA`.
-4. **Segredos no GitHub:** `DATABASE_URL` e `RENDER_DEPLOY_HOOK`.
+4. **No GitHub:** segredos `DATABASE_URL` e `RENDER_DEPLOY_HOOK`, e a variável `APP_URL`.
 5. **Proteção da `main`:** exigir PR e CI verde, inclusive para administradores, com **zero aprovações obrigatórias**. O GitHub não deixa aprovar o próprio PR, e você ficaria travado.
 
 Cadastre os segredos direto nos sites. Não cole nenhum deles no chat nem em arquivos. Sem cartão cadastrado, o Render [suspende o serviço](https://render.com/docs/free) se a cota acabar, em vez de cobrar.
