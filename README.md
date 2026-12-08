@@ -130,6 +130,8 @@ PYTHONPATH=src ./.venv/Scripts/python.exe -m uvicorn legacyaas.adapters.inbound.
 
 Localmente, nenhuma configuração é necessária. As variáveis de produção, incluindo a senha de acesso, estão em `.env.example`.
 
+Em produção, o app roda no contêiner do `Dockerfile`. O CI monta a imagem e confere se ela liga; não é preciso ter Docker no notebook.
+
 ---
 
 ## Referência da API (v1)
