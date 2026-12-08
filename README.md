@@ -95,12 +95,20 @@ Pré-requisito: **Python ≥ 3.11**. Um ambiente virtual `.venv` já é usado no
 **Instalar dependências:**
 ```bash
 python -m venv .venv
-./.venv/Scripts/python.exe -m pip install -e ".[dev]" fastapi uvicorn httpx python-multipart
+./.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
+./.venv/Scripts/python.exe -m pip install --no-deps -e .
 ```
 
-**Rodar os testes (75 testes):**
+As versões ficam travadas em `requirements.txt` (execução) e `requirements-dev.txt` (execução + testes). Ao mudar dependências no `pyproject.toml`, gere os dois de novo com [uv](https://docs.astral.sh/uv/):
+```bash
+uv pip compile pyproject.toml --universal -o requirements.txt
+uv pip compile pyproject.toml --universal --extra dev -c requirements.txt -o requirements-dev.txt
+```
+
+**Rodar os testes e o lint (os mesmos do CI):**
 ```bash
 ./.venv/Scripts/python.exe -m pytest -q
+./.venv/Scripts/python.exe -m ruff check .
 ```
 
 **Demo CLI (mostra as regras e artefatos gerados, custo zero):**
