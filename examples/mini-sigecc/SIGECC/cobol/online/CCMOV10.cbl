@@ -1,0 +1,480 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CCMOV10.
+       AUTHOR. R.TAVARES.
+       INSTALLATION. SIGECC - CONTA CORRENTE.
+       DATE-WRITTEN. 02/1990.
+       DATE-COMPILED.
+      *----------------------------------------------------------
+      * CCMOV10 - LANCAMENTO ONLINE DE DEBITOS E CREDITOS
+      * TRANSACAO TR10 (ONLINE CICS)
+      *
+      * HISTORICO
+      * 02/1990 R.TAVARES VERSAO INICIAL
+      * 07/1996 VALDIR    TARIFA POR LANCAMENTO
+      * 05/2001 J.MORAES  ESTORNO
+      * 03/2005 P.ALVES   CORTE DAS 20H
+      * 10/2018 A.SOUZA   CANAL DIGITAL
+      *----------------------------------------------------------
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-MOVIMENTO.
+          05 WS-DISPONIVEL        PIC S9(11)V99 COMP-3.
+          05 WS-DT-HOJE           PIC X(10).
+          05 WS-PROX-DU           PIC X(10).
+       COPY CPCONTA.
+       COPY CPLANC.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01 WS-CONTROLE.
+          05 WS-PROGRAMA          PIC X(8)   VALUE 'CCMOV10'.
+          05 WS-ERRO              PIC X      VALUE 'N'.
+          05 WS-MSG               PIC X(40)  VALUE SPACES.
+          05 WS-DESCRICAO         PIC X(30)  VALUE SPACES.
+          05 WS-MODO-DEBUG        PIC X      VALUE 'N'.
+          05 WS-DATA-HOJE         PIC 9(8)   VALUE ZEROS.
+       01 WS-DATA-AUX.
+          05 WS-DATA-AUX-ANO      PIC 9(4).
+          05 WS-DATA-AUX-MES      PIC 9(2).
+          05 WS-DATA-AUX-DIA      PIC 9(2).
+       01 WS-CONTADORES.
+          05 WS-CONT-DEBITO       PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-DEBITO        PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-CREDITO      PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-CREDITO       PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-ESTORNO      PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-ESTORNO       PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-TERMINAL     PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-TERMINAL      PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-CANAL        PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-CANAL         PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-HORARIO      PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-HORARIO       PIC S9(11)V99 COMP-3 VALUE ZEROS.
+       LINKAGE SECTION.
+       01 DFHCOMMAREA             PIC X(10).
+       PROCEDURE DIVISION.
+       0000-PRINCIPAL.
+           IF EIBCALEN = ZEROS
+              EXEC CICS SEND MAP('TR10M01') MAPSET('TR10')
+                   ERASE
+              END-EXEC
+           ELSE
+              PERFORM 1000-RECEBE-TELA
+              PERFORM 1100-LE-CONTA
+              PERFORM 2000-VALIDA-DEBITO THRU 2000-EXIT
+              IF LANC-COD-RETORNO = '00'
+                 PERFORM 2100-DATA-CONTABIL
+                 PERFORM 3000-GRAVA-LANCAMENTO
+                 PERFORM 3100-COBRA-TARIFA
+              END-IF
+              PERFORM 1200-MOSTRA-RETORNO
+           END-IF
+           EXEC CICS RETURN TRANSID('TR10') END-EXEC.
+
+       1000-RECEBE-TELA.
+           EXEC CICS RECEIVE MAP('TR10M01') MAPSET('TR10')
+           END-EXEC
+           MOVE NUMCTAI  TO CTA-NUMERO LANC-CONTA
+           MOVE VALORI   TO LANC-VALOR
+           MOVE TIPOI    TO LANC-TIPO
+           MOVE '00'     TO LANC-COD-RETORNO
+           MOVE EIBTIME  TO LANC-HORA.
+
+       1100-LE-CONTA.
+           EXEC SQL
+              SELECT VL_SALDO, VL_LIMITE_CHESP
+                INTO :CTA-SALDO, :CTA-LIMITE-CHESP
+                FROM TB_CONTA
+               WHERE NR_CONTA = :CTA-NUMERO
+           END-EXEC.
+
+       1200-MOSTRA-RETORNO.
+           MOVE LANC-COD-RETORNO TO CODRETO
+           MOVE LANC-MSG         TO MSGO
+           EXEC CICS SEND MAP('TR10M01') MAPSET('TR10')
+                DATAONLY
+           END-EXEC.
+
+      *----------------------------------------------------------
+      * ROTINAS AUXILIARES
+      *----------------------------------------------------------
+
+       1520-CONFERE-DATA-DEBITO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       1560-ACUMULA-CREDITO.
+           ADD 1 TO WS-CONT-CREDITO
+           ADD CTA-LIMITE-CHESP TO WS-TOT-CREDITO
+           IF WS-CONT-CREDITO > 999990
+              MOVE ZEROS TO WS-CONT-CREDITO
+           END-IF.
+
+       1620-CONFERE-DATA-ESTORNO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       1690-DESCREVE-TERMINAL.
+           EVALUATE LANC-COD-RETORNO
+              WHEN '01' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '02' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       1720-CONFERE-DATA-CANAL.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       1750-VALIDA-HORARIO.
+           IF LANC-TIPO = SPACES OR LANC-TIPO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       1800-VALIDA-DEBITO.
+           IF CTA-TIPO = SPACES OR CTA-TIPO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'OPERACAO NAO PERMITIDA' TO WS-MSG
+           END-IF.
+
+       1880-LOG-CREDITO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV10 CREDITO: ' WS-CONT-CREDITO
+           END-IF.
+
+       1910-ACUMULA-ESTORNO.
+           ADD 1 TO WS-CONT-ESTORNO
+           ADD CTA-SALDO TO WS-TOT-ESTORNO
+           IF WS-CONT-ESTORNO > 999990
+              MOVE ZEROS TO WS-CONT-ESTORNO
+           END-IF.
+
+       1970-CONFERE-DATA-TERMINAL.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       2030-LOG-CANAL.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV10 CANAL: ' WS-CONT-CANAL
+           END-IF.
+
+       2080-LOG-HORARIO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV10 HORARIO: ' WS-CONT-HORARIO
+           END-IF.
+
+       2110-ACUMULA-DEBITO.
+           ADD 1 TO WS-CONT-DEBITO
+           ADD LANC-VALOR TO WS-TOT-DEBITO
+           IF WS-CONT-DEBITO > 999990
+              MOVE ZEROS TO WS-CONT-DEBITO
+           END-IF.
+
+       2180-LOG-CREDITO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV10 CREDITO: ' WS-CONT-CREDITO
+           END-IF.
+
+       2200-VALIDA-ESTORNO.
+           IF CTA-PACOTE = SPACES OR CTA-PACOTE = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CODIGO NAO CADASTRADO' TO WS-MSG
+           END-IF.
+
+       2250-INICIALIZA-TERMINAL.
+           MOVE ZEROS TO WS-CONT-TERMINAL
+           MOVE ZEROS TO WS-TOT-TERMINAL
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO.
+      *----------------------------------------------------------
+      * ALTERADO VALDIR 07/1996 - CONFERENCIAS DE CANAL
+      *----------------------------------------------------------
+
+       2300-DESCREVE-CANAL.
+           EVALUATE CTA-AGENCIA
+              WHEN '01' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '03' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '04' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '06' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       2350-DESCREVE-HORARIO.
+           EVALUATE LANC-HISTORICO
+              WHEN '01' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '03' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '04' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       2400-DESCREVE-DEBITO.
+           EVALUATE LANC-COD-RETORNO
+              WHEN '01' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       2450-DESCREVE-CREDITO.
+           EVALUATE CTA-TIPO
+              WHEN '01' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       2500-DESCREVE-ESTORNO.
+           EVALUATE LANC-COD-RETORNO
+              WHEN '01' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '02' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       2550-DESCREVE-TERMINAL.
+           EVALUATE LANC-HISTORICO
+              WHEN '01' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '03' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       2600-DESCREVE-CANAL.
+           EVALUATE LANC-HISTORICO
+              WHEN '01' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '05' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '06' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       2620-ACUMULA-HORARIO.
+           ADD 1 TO WS-CONT-HORARIO
+           ADD CTA-JUROS-ACUM TO WS-TOT-HORARIO
+           IF WS-CONT-HORARIO > 999990
+              MOVE ZEROS TO WS-CONT-HORARIO
+           END-IF.
+
+       2690-LOG-DEBITO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV10 DEBITO: ' WS-CONT-DEBITO
+           END-IF.
+
+       2740-LOG-CREDITO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV10 CREDITO: ' WS-CONT-CREDITO
+           END-IF.
+
+       2760-INICIALIZA-ESTORNO.
+           MOVE ZEROS TO WS-CONT-ESTORNO
+           MOVE ZEROS TO WS-TOT-ESTORNO
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX
+           MOVE ZEROS TO WS-CONT-CREDITO.
+      *----------------------------------------------------------
+      * ALTERADO J.MORAES 05/2001 - ESTORNO
+      *----------------------------------------------------------
+
+       2770-VALIDA-TERMINAL.
+           IF CTA-AGENCIA = SPACES OR CTA-AGENCIA = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CODIGO NAO CADASTRADO' TO WS-MSG
+           END-IF.
+
+       2820-VALIDA-CANAL.
+           IF LANC-HISTORICO = SPACES OR LANC-HISTORICO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CONTA INEXISTENTE' TO WS-MSG
+           END-IF.
+
+       2880-ACUMULA-HORARIO.
+           ADD 1 TO WS-CONT-HORARIO
+           ADD CTA-SALDO TO WS-TOT-HORARIO
+           IF WS-CONT-HORARIO > 999990
+              MOVE ZEROS TO WS-CONT-HORARIO
+           END-IF.
+
+       2960-DESCREVE-DEBITO.
+           EVALUATE LANC-HISTORICO
+              WHEN '01' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '06' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       2990-CONFERE-DATA-CREDITO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3020-VALIDA-ESTORNO.
+           IF LANC-COD-RETORNO = SPACES OR LANC-COD-RETORNO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CODIGO NAO CADASTRADO' TO WS-MSG
+           END-IF.
+
+       3080-ACUMULA-TERMINAL.
+           ADD 1 TO WS-CONT-TERMINAL
+           ADD CTA-SALDO TO WS-TOT-TERMINAL
+           IF WS-CONT-TERMINAL > 999990
+              MOVE ZEROS TO WS-CONT-TERMINAL
+           END-IF.
+
+       3150-LOG-CANAL.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV10 CANAL: ' WS-CONT-CANAL
+           END-IF.
+
+       3190-CONFERE-DATA-HORARIO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3230-ACUMULA-DEBITO.
+           ADD 1 TO WS-CONT-DEBITO
+           ADD CTA-JUROS-ACUM TO WS-TOT-DEBITO
+           IF WS-CONT-DEBITO > 999990
+              MOVE ZEROS TO WS-CONT-DEBITO
+           END-IF.
+
+       3290-CONFERE-DATA-CREDITO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3350-LOG-ESTORNO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV10 ESTORNO: ' WS-CONT-ESTORNO
+           END-IF.
+
+       3370-INICIALIZA-TERMINAL.
+           MOVE ZEROS TO WS-CONT-TERMINAL
+           MOVE ZEROS TO WS-TOT-TERMINAL
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX.
+      *----------------------------------------------------------
+      * ALTERADO P.ALVES 03/2005 - CORTE DAS 20H
+      *----------------------------------------------------------
+
+       3380-INICIALIZA-CANAL.
+           MOVE ZEROS TO WS-CONT-CANAL.
+
+       2000-VALIDA-DEBITO.
+           COMPUTE WS-DISPONIVEL = CTA-SALDO + CTA-LIMITE-CHESP
+           IF LANC-VALOR > WS-DISPONIVEL
+              MOVE '51' TO LANC-COD-RETORNO
+              MOVE 'SALDO INSUFICIENTE' TO LANC-MSG
+              GO TO 2000-EXIT
+           END-IF.
+
+       2100-DATA-CONTABIL.
+           IF LANC-HORA > 200000
+              PERFORM 2110-PROX-DIA-UTIL
+              MOVE WS-PROX-DU TO LANC-DT-CONTABIL
+           ELSE
+              MOVE WS-DT-HOJE TO LANC-DT-CONTABIL
+           END-IF.
+       2000-EXIT.
+           EXIT.
+
+       2110-PROX-DIA-UTIL.
+           CALL 'CCCAL01' USING WS-DT-HOJE WS-PROX-DU.
+
+       3000-GRAVA-LANCAMENTO.
+           EXEC SQL
+              INSERT INTO TB_LANCAMENTO
+                 (NR_CONTA, TP_LANCAMENTO, VL_LANCAMENTO,
+                  DT_CONTABIL, HR_LANCAMENTO)
+              VALUES (:LANC-CONTA, :LANC-TIPO, :LANC-VALOR,
+                      :LANC-DT-CONTABIL, :LANC-HORA)
+           END-EXEC.
+
+       3050-ESTORNA-LANCAMENTO.
+           EXEC SQL
+              UPDATE TB_LANCAMENTO
+                 SET ST_LANCAMENTO = 'E'
+               WHERE ID_LANCAMENTO = :LANC-ID
+           END-EXEC.
+
+       3100-COBRA-TARIFA.
+           EXEC CICS LINK PROGRAM('CCTAR01')
+                COMMAREA(CTA-NUMERO)
+                LENGTH(10)
+           END-EXEC.
+      *----------------------------------------------------------
+      * ALTERADO A.SOUZA 10/2018 - CANAL DIGITAL
+      *----------------------------------------------------------
+
+       3420-LOG-HORARIO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV10 HORARIO: ' WS-CONT-HORARIO
+           END-IF.
+
+       3480-DESCREVE-DEBITO.
+           EVALUATE CTA-SITUACAO
+              WHEN '01' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '05' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3490-VALIDA-CREDITO.
+           IF LANC-COD-RETORNO = SPACES OR LANC-COD-RETORNO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CAMPO OBRIGATORIO' TO WS-MSG
+           END-IF.
+
+       3580-DESCREVE-ESTORNO.
+           EVALUATE LANC-HISTORICO
+              WHEN '01' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3590-INICIALIZA-TERMINAL.
+           MOVE ZEROS TO WS-CONT-TERMINAL
+           MOVE ZEROS TO WS-TOT-TERMINAL
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO.

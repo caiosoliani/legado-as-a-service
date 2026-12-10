@@ -1,0 +1,260 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CCCLI01.
+       AUTHOR. R.TAVARES.
+       INSTALLATION. SIGECC - CONTA CORRENTE.
+       DATE-WRITTEN. 10/1989.
+       DATE-COMPILED.
+      *----------------------------------------------------------
+      * CCCLI01 - CADASTRO DE CLIENTES PF E PJ
+      * TRANSACAO TR01 (ONLINE CICS)
+      *
+      * HISTORICO
+      * 10/1989 R.TAVARES VERSAO INICIAL
+      * 05/2011 M.LIMA    ENDERECO ESTRUTURADO
+      * 08/2020 A.SOUZA   LGPD - MASCARA DE DOCUMENTO
+      *----------------------------------------------------------
+      *
+      * CASOS DE TESTE DA HOMOLOGACAO (MASSA FICTICIA)
+      *   CASO 1 - PF COM DOCUMENTO 786.579.303-08
+      *   CASO 2 - PF COM DOCUMENTO 219.540.831-66
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-OPCAO                PIC X.
+       COPY CPCLI.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01 WS-CONTROLE.
+          05 WS-PROGRAMA          PIC X(8)   VALUE 'CCCLI01'.
+          05 WS-ERRO              PIC X      VALUE 'N'.
+          05 WS-MSG               PIC X(40)  VALUE SPACES.
+          05 WS-DESCRICAO         PIC X(30)  VALUE SPACES.
+          05 WS-MODO-DEBUG        PIC X      VALUE 'N'.
+          05 WS-DATA-HOJE         PIC 9(8)   VALUE ZEROS.
+       01 WS-DATA-AUX.
+          05 WS-DATA-AUX-ANO      PIC 9(4).
+          05 WS-DATA-AUX-MES      PIC 9(2).
+          05 WS-DATA-AUX-DIA      PIC 9(2).
+       01 WS-CONTADORES.
+          05 WS-CONT-INCLUSAO     PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-INCLUSAO      PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-ALTERACAO    PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-ALTERACAO     PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-EXCLUSAO     PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-EXCLUSAO      PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-CONSULTA     PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-CONSULTA      PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-ENDERECO     PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-ENDERECO      PIC S9(11)V99 COMP-3 VALUE ZEROS.
+       LINKAGE SECTION.
+       01 DFHCOMMAREA             PIC X(10).
+       PROCEDURE DIVISION.
+       0000-PRINCIPAL.
+           IF EIBCALEN = ZEROS
+              EXEC CICS SEND MAP('TR01M01') MAPSET('TR01')
+                   ERASE
+              END-EXEC
+           ELSE
+              EXEC CICS RECEIVE MAP('TR01M01') MAPSET('TR01')
+              END-EXEC
+              MOVE OPCAOI  TO WS-OPCAO
+              MOVE CODCLII TO CLI-CODIGO
+              EVALUATE WS-OPCAO
+                 WHEN 'I' PERFORM 1000-INCLUI
+                 WHEN 'A' PERFORM 2000-ALTERA
+                 WHEN 'E' PERFORM 3000-EXCLUI
+                 WHEN OTHER PERFORM 4000-CONSULTA
+              END-EVALUATE
+              EXEC CICS SEND MAP('TR01M01') MAPSET('TR01')
+                   DATAONLY
+              END-EXEC
+           END-IF
+           EXEC CICS RETURN TRANSID('TR01') END-EXEC.
+
+       1000-INCLUI.
+           MOVE NOMEI TO CLI-NOME
+           EXEC SQL
+              INSERT INTO TB_CLIENTE
+                 (CD_CLIENTE, NM_CLIENTE, TP_PESSOA, ST_CLIENTE)
+              VALUES (:CLI-CODIGO, :CLI-NOME, :CLI-TIPO-PESSOA, 'A')
+           END-EXEC.
+
+       2000-ALTERA.
+           MOVE NOMEI TO CLI-NOME
+           EXEC SQL
+              UPDATE TB_CLIENTE
+                 SET NM_CLIENTE = :CLI-NOME
+               WHERE CD_CLIENTE = :CLI-CODIGO
+           END-EXEC.
+
+       3000-EXCLUI.
+           EXEC SQL
+              DELETE FROM TB_CLIENTE
+               WHERE CD_CLIENTE = :CLI-CODIGO
+           END-EXEC.
+
+       4000-CONSULTA.
+           EXEC SQL
+              SELECT NM_CLIENTE, TP_PESSOA, ST_CLIENTE
+                INTO :CLI-NOME, :CLI-TIPO-PESSOA, :CLI-SITUACAO
+                FROM TB_CLIENTE
+               WHERE CD_CLIENTE = :CLI-CODIGO
+           END-EXEC
+           MOVE CLI-NOME TO NOMEO.
+
+       3050-DESCREVE-INCLUSAO.
+           EVALUATE CLI-SITUACAO
+              WHEN '01' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '02' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3100-DESCREVE-ALTERACAO.
+           EVALUATE CLI-SITUACAO
+              WHEN '01' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '03' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3130-CONFERE-DATA-EXCLUSAO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3190-LOG-CONSULTA.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCCLI01 CONSULTA: ' WS-CONT-CONSULTA
+           END-IF.
+
+       3220-ACUMULA-ENDERECO.
+           ADD 1 TO WS-CONT-ENDERECO
+           ADD CLI-CODIGO TO WS-TOT-ENDERECO
+           IF WS-CONT-ENDERECO > 999990
+              MOVE ZEROS TO WS-CONT-ENDERECO
+           END-IF.
+
+       3300-DESCREVE-INCLUSAO.
+           EVALUATE CLI-TIPO-PESSOA
+              WHEN '01' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3310-INICIALIZA-ALTERACAO.
+           MOVE ZEROS TO WS-CONT-ALTERACAO
+           MOVE ZEROS TO WS-TOT-ALTERACAO
+           MOVE SPACES TO WS-MSG.
+      *----------------------------------------------------------
+      * ALTERADO M.LIMA 05/2011 - ENDERECO ESTRUTURADO
+      *----------------------------------------------------------
+
+       3330-ACUMULA-EXCLUSAO.
+           ADD 1 TO WS-CONT-EXCLUSAO
+           ADD CLI-CODIGO TO WS-TOT-EXCLUSAO
+           IF WS-CONT-EXCLUSAO > 999990
+              MOVE ZEROS TO WS-CONT-EXCLUSAO
+           END-IF.
+
+       3390-CONFERE-DATA-CONSULTA.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3450-LOG-ENDERECO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCCLI01 ENDERECO: ' WS-CONT-ENDERECO
+           END-IF.
+
+       3510-DESCREVE-INCLUSAO.
+           EVALUATE CLI-NOME
+              WHEN '01' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '02' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3550-LOG-ALTERACAO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCCLI01 ALTERACAO: ' WS-CONT-ALTERACAO
+           END-IF.
+
+       3580-ACUMULA-EXCLUSAO.
+           ADD 1 TO WS-CONT-EXCLUSAO
+           ADD CLI-CODIGO TO WS-TOT-EXCLUSAO
+           IF WS-CONT-EXCLUSAO > 999990
+              MOVE ZEROS TO WS-CONT-EXCLUSAO
+           END-IF.
+
+       3640-CONFERE-DATA-CONSULTA.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3690-CONFERE-DATA-ENDERECO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3760-DESCREVE-INCLUSAO.
+           EVALUATE CLI-TIPO-PESSOA
+              WHEN '01' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '03' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '04' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3770-INICIALIZA-ALTERACAO.
+           MOVE ZEROS TO WS-CONT-ALTERACAO
+           MOVE ZEROS TO WS-TOT-ALTERACAO.
+      *----------------------------------------------------------
+      * ALTERADO A.SOUZA 08/2020 - LGPD - MASCARA DE DOCUMENTO
+      *----------------------------------------------------------
+
+       3820-DESCREVE-EXCLUSAO.
+           EVALUATE CLI-NOME
+              WHEN '01' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3840-ACUMULA-CONSULTA.
+           ADD 1 TO WS-CONT-CONSULTA
+           ADD CLI-CODIGO TO WS-TOT-CONSULTA
+           IF WS-CONT-CONSULTA > 999990
+              MOVE ZEROS TO WS-CONT-CONSULTA
+           END-IF.
+
+       3900-CONFERE-DATA-ENDERECO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3940-ACUMULA-INCLUSAO.
+           ADD 1 TO WS-CONT-INCLUSAO
+           ADD CLI-CODIGO TO WS-TOT-INCLUSAO
+           IF WS-CONT-INCLUSAO > 999990
+              MOVE ZEROS TO WS-CONT-INCLUSAO
+           END-IF.
+
+       3980-INICIALIZA-ALTERACAO.
+           MOVE ZEROS TO WS-CONT-ALTERACAO
+           MOVE ZEROS TO WS-TOT-ALTERACAO
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX.

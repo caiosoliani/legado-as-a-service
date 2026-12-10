@@ -1,6 +1,6 @@
 # Fase 2 (parte A): mini-SIGECC e gabarito
 
-Versão 1, 09/12/2026. Fase SDD: **1 (especificação), aprovada em 09/12/2026**: as 13 decisões da seção 10 foram aceitas como recomendadas. Passo 3 (testes) em andamento: schemas e testes em `tests/examples/`, que falham até o passo 4 escrever os arquivos. Detalha o "SIGECC de exemplo" da seção 4 do [plano de desenvolvimento](plano-desenvolvimento.md). Nenhum arquivo do mini-SIGECC é escrito antes do seu ok.
+Versão 1, 09/12/2026. Fase SDD: **1 (especificação), aprovada em 09/12/2026**: as 13 decisões da seção 10 foram aceitas como recomendadas. Passos 3 (testes) e 4 (arquivos) concluídos em 09/12/2026: os 48 testes de `tests/examples/` passam. Resultado na seção 1.1. Detalha o "SIGECC de exemplo" da seção 4 do [plano de desenvolvimento](plano-desenvolvimento.md). Nenhum arquivo do mini-SIGECC é escrito antes do seu ok.
 
 > **Em que ponto do SDD estamos.** O SDD tem quatro passos: (1) especificar, (2) você revisar, (3) escrever os testes, (4) implementar. Este documento é o passo 1. Ele diz **o que** será escrito e **como saberemos que está certo**, sem escrever o código. Depois do seu ok, o passo 3 cria testes que conferem o próprio mini-SIGECC (seção 9), e só então o passo 4 escreve os arquivos COBOL, JCL etc.
 
@@ -20,6 +20,24 @@ O mini-SIGECC tem três usos:
 2. Os oito trechos do croqui aparecem **literalmente** nas mesmas linhas citadas pelo croqui (seção 4).
 3. `gabarito.yaml` e `evidencias.yaml` existem, passam na validação de formato e batem com os arquivos (seção 9).
 4. A busca de segredos do CI continua verde, sem liberar a pasta inteira.
+
+### 1.1 Situação em 09/12/2026
+
+| # | Critério | Resultado |
+|---|---|---|
+| 1 | 49 arquivos, ~6,2 mil linhas analisáveis | Cumprido em parte: 49 arquivos; **5.724 linhas analisáveis** (5.826 com texto e configuração) |
+| 2 | Oito trechos nas linhas do croqui | Cumprido: conferido byte a byte pelo teste |
+| 3 | Gabarito e evidências validados | Cumprido: schema, citações e leitores independentes batem |
+| 4 | Busca de segredos verde sem liberar a pasta | A confirmar no CI do PR |
+
+Medido por adaptador: programas 17 arquivos e 5.029 linhas; copybooks 6 e 151; JCL 6 e 162; DDL 9 e 174; CICS 6 e 208. Autoria: VALDIR com 43,2% das linhas; autor único em `CCCPMF01`, `CCJUR01` e `CCJUR03`. Redação: 7 segredos, 42 CPFs e 40 e-mails.
+
+Desvios:
+
+- **Menos linhas que o estimado.** Copybooks, JCL, DDL e telas saíram mais curtos que as estimativas da seção 3, e o `CCCPMF01` tem 69 linhas em vez de ~110: o trecho do croqui começa na linha 26 e não deixa espaço para a área de trabalho comum. Os testes aceitam de 5,5 mil a 7 mil linhas.
+- **69% das linhas de programa são rotinas auxiliares geradas** (validação, contadores, log, descrição de códigos). São COBOL plausível, mas sem regra de negócio. Elas existem para pôr os trechos nas mesmas linhas do croqui (decisão D2): o `CCTAR01` precisa de 1.197 linhas antes do trecho. A lógica que importa para os achados (SQL, chamadas, telas, as 12 regras) foi escrita à mão.
+- **`TB_LANCAMENTO` sem dono exclusivo** (seção 3.4) e exemplo do gabarito alinhado ao schema (seção 6.3), feitos no passo 3.
+- **Gerador versionado.** `examples/mini-sigecc/gerador/` recria os arquivos e o gabarito. Ver o `LEIAME.md` da pasta.
 
 **Fora do escopo:** o motor, os adaptadores e a tela. O mini-SIGECC não depende de nada da Fase 1 e pode ser escrito em paralelo a ela.
 
@@ -80,7 +98,7 @@ Linhas são **estimadas**; o gabarito registra as exatas depois que os arquivos 
 |---|---|---|---|---|
 | `CPTARIF.cpy` | Parâmetros de tarifa | CCTAR01, CCTAR02 | ~30 | Trecho nas linhas 10–14; **R$ 18,90** na linha 12; R$ 5.000,00 na linha 11 |
 | `CPCONTA.cpy` | Registro de conta (`CTA-*`) | quase todos | ~60 | — |
-| `CPLANC.cpy` | Registro de lançamento (`LANC-*`) | CCMOV10, CCMOV20, CCCPMF01, CCJUR03, CCJUR05 | ~50 | — |
+| `CPLANC.cpy` | Registro de lançamento (`LANC-*`) | CCMOV10, CCMOV20, CCCPMF01, CCJUR03, CCJUR05, CCCMP01, CCRELBC1, CCSPB01 | ~50 | — |
 | `CPCLI.cpy` | Registro de cliente | CCCLI01, CCABR01 | ~45 | — |
 | `CPEXT.cpy` | Controle de extrato (`EXT-*`) | CCEXT07, CCEXT03 | ~35 | — |
 | `CPPARM.cpy` | Parâmetros gerais (`PRM-*`, `CT-TAXA-MES`) | CCJUR03, CCJUR01, CCCPMF01 | ~40 | Declara `PRM-CPMF-ATIVA` e `PRM-BASE-JUROS`, sem valor: o valor vem de `TB_PARAMETRO` |

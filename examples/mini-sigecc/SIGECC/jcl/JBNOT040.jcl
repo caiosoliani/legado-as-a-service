@@ -1,0 +1,27 @@
+//JBNOT040 JOB (CC,0400),'JUROS CH ESPECIAL',CLASS=A,MSGCLASS=X,
+//             NOTIFY=&SYSUID
+//*------------------------------------------------------------
+//* JBNOT040 - CALCULO DIARIO DE JUROS DO CHEQUE ESPECIAL
+//* EXECUTA A PROC PRJUROS
+//* NAO ALTERAR SEM FALAR COM VALDIR
+//*------------------------------------------------------------
+//PROCLIB  JCLLIB ORDER=(SIGECC.PROD.PROCLIB)
+//STEP010  EXEC PRJUROS,DTPROC=&LYYMMDD
+//J010.RELJUR DD SYSOUT=*
+//*
+//* SE O STEP010 TERMINAR COM RC > 4, ACIONAR O PLANTAO
+//*
+//STEP020  EXEC PGM=IEBGENER,COND=(4,LT)
+//SYSUT1   DD DSN=SIGECC.JUROS.RESUMO,DISP=SHR
+//SYSUT2   DD SYSOUT=*
+//SYSPRINT DD SYSOUT=*
+//SYSIN    DD DUMMY
+//*
+//*------------------------------------------------------------
+//* HISTORICO
+//* 06/1998 VALDIR    CRIACAO DO JOB
+//* 02/2009 VALDIR    BASE DE JUROS POR PARAMETRO
+//* 07/2013 OPERACAO  RESUMO EM SYSOUT
+//*------------------------------------------------------------
+//*
+//* FIM DO JBNOT040

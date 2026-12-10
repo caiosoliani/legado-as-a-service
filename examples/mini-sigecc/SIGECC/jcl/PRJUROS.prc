@@ -1,0 +1,19 @@
+//PRJUROS  PROC DTPROC=
+//*------------------------------------------------------------
+//* PRJUROS - PROC CATALOGADA DO CALCULO DE JUROS
+//* USADA PELO JBNOT040
+//*------------------------------------------------------------
+//J010     EXEC PGM=CCJUR03,PARM='&DTPROC'
+//STEPLIB  DD DSN=SIGECC.PROD.LOADLIB,DISP=SHR
+//RELJUR   DD DSN=SIGECC.JUROS.RESUMO,DISP=(NEW,CATLG,DELETE),
+//            SPACE=(TRK,(5,5),RLSE)
+//SYSOUT   DD SYSOUT=*
+//SYSIN    DD *
+  DB2SSID=DBP1 USER=SIGJUROS PASSWORD=SGCFICT02
+/*
+//*
+//* HISTORICO
+//* 06/1998 VALDIR    CRIACAO DA PROC
+//* 02/2009 VALDIR    PARAMETRO DE DATA
+//*
+//         PEND

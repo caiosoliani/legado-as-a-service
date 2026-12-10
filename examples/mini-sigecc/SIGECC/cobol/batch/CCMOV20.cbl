@@ -1,0 +1,200 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CCMOV20.
+       AUTHOR. J.MORAES.
+       INSTALLATION. SIGECC - CONTA CORRENTE.
+       DATE-WRITTEN. 06/2002.
+       DATE-COMPILED.
+      *----------------------------------------------------------
+      * CCMOV20 - LANCAMENTO EM LOTE
+      * CHAMADO PELA COMPENSACAO E PELO SPB
+      *
+      * HISTORICO
+      * 06/2002 J.MORAES  VERSAO INICIAL
+      * 09/2014 E.COSTA   REJEITOS POR ORIGEM
+      *----------------------------------------------------------
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY CPCONTA.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01 WS-CONTROLE.
+          05 WS-PROGRAMA          PIC X(8)   VALUE 'CCMOV20'.
+          05 WS-ERRO              PIC X      VALUE 'N'.
+          05 WS-MSG               PIC X(40)  VALUE SPACES.
+          05 WS-DESCRICAO         PIC X(30)  VALUE SPACES.
+          05 WS-MODO-DEBUG        PIC X      VALUE 'N'.
+          05 WS-DATA-HOJE         PIC 9(8)   VALUE ZEROS.
+       01 WS-DATA-AUX.
+          05 WS-DATA-AUX-ANO      PIC 9(4).
+          05 WS-DATA-AUX-MES      PIC 9(2).
+          05 WS-DATA-AUX-DIA      PIC 9(2).
+       01 WS-CONTADORES.
+          05 WS-CONT-LOTE         PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-LOTE          PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-ORIGEM       PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-ORIGEM        PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-REJEITO      PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-REJEITO       PIC S9(11)V99 COMP-3 VALUE ZEROS.
+       LINKAGE SECTION.
+       COPY CPLANC.
+       PROCEDURE DIVISION USING REG-LANCAMENTO.
+       0000-PRINCIPAL.
+           MOVE '00' TO LANC-COD-RETORNO
+           PERFORM 1000-CONFERE-CONTA
+           IF LANC-COD-RETORNO = '00'
+              PERFORM 2000-GRAVA
+           END-IF
+           GOBACK.
+
+       1000-CONFERE-CONTA.
+           EXEC SQL
+              SELECT ST_CONTA INTO :CTA-SITUACAO
+                FROM TB_CONTA
+               WHERE NR_CONTA = :LANC-CONTA
+           END-EXEC
+           IF SQLCODE NOT = ZEROS OR CTA-SITUACAO NOT = 'A'
+              MOVE '14' TO LANC-COD-RETORNO
+              MOVE 'CONTA INEXISTENTE OU INATIVA' TO LANC-MSG
+           END-IF.
+
+       2000-GRAVA.
+           EXEC SQL
+              INSERT INTO TB_LANCAMENTO
+                 (NR_CONTA, TP_LANCAMENTO, VL_LANCAMENTO,
+                  DT_CONTABIL, CD_HISTORICO)
+              VALUES (:LANC-CONTA, :LANC-TIPO, :LANC-VALOR,
+                      :LANC-DT-CONTABIL, :LANC-HISTORICO)
+           END-EXEC.
+
+       3020-ACUMULA-LOTE.
+           ADD 1 TO WS-CONT-LOTE
+           ADD LANC-VALOR TO WS-TOT-LOTE
+           IF WS-CONT-LOTE > 999990
+              MOVE ZEROS TO WS-CONT-LOTE
+           END-IF.
+
+       3090-LOG-ORIGEM.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV20 ORIGEM: ' WS-CONT-ORIGEM
+           END-IF.
+
+       3120-ACUMULA-REJEITO.
+           ADD 1 TO WS-CONT-REJEITO
+           ADD CTA-SALDO TO WS-TOT-REJEITO
+           IF WS-CONT-REJEITO > 999990
+              MOVE ZEROS TO WS-CONT-REJEITO
+           END-IF.
+
+       3160-VALIDA-LOTE.
+           IF CTA-PACOTE = SPACES OR CTA-PACOTE = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CONTA INEXISTENTE' TO WS-MSG
+           END-IF.
+
+       3210-VALIDA-ORIGEM.
+           IF LANC-HISTORICO = SPACES OR LANC-HISTORICO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CONTA INEXISTENTE' TO WS-MSG
+           END-IF.
+
+       3280-CONFERE-DATA-REJEITO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3340-LOG-LOTE.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV20 LOTE: ' WS-CONT-LOTE
+           END-IF.
+
+       3380-CONFERE-DATA-ORIGEM.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3440-LOG-REJEITO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV20 REJEITO: ' WS-CONT-REJEITO
+           END-IF.
+
+       3480-CONFERE-DATA-LOTE.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3530-CONFERE-DATA-ORIGEM.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3560-INICIALIZA-REJEITO.
+           MOVE ZEROS TO WS-CONT-REJEITO
+           MOVE ZEROS TO WS-TOT-REJEITO.
+      *----------------------------------------------------------
+      * ALTERADO E.COSTA 09/2014 - REJEITOS POR ORIGEM
+      *----------------------------------------------------------
+
+       3580-ACUMULA-LOTE.
+           ADD 1 TO WS-CONT-LOTE
+           ADD CTA-LIMITE-CHESP TO WS-TOT-LOTE
+           IF WS-CONT-LOTE > 999990
+              MOVE ZEROS TO WS-CONT-LOTE
+           END-IF.
+
+       3620-VALIDA-ORIGEM.
+           IF LANC-TIPO = SPACES OR LANC-TIPO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'VALOR FORA DA FAIXA' TO WS-MSG
+           END-IF.
+
+       3700-LOG-REJEITO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCMOV20 REJEITO: ' WS-CONT-REJEITO
+           END-IF.
+
+       3740-CONFERE-DATA-LOTE.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3810-DESCREVE-ORIGEM.
+           EVALUATE LANC-HISTORICO
+              WHEN '01' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '06' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3860-DESCREVE-REJEITO.
+           EVALUATE LANC-COD-RETORNO
+              WHEN '01' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '04' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '05' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '06' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3870-INICIALIZA-LOTE.
+           MOVE ZEROS TO WS-CONT-LOTE
+           MOVE ZEROS TO WS-TOT-LOTE
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX
+           MOVE ZEROS TO WS-CONT-ORIGEM
+           MOVE ZEROS TO WS-TOT-ORIGEM.

@@ -1,0 +1,150 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CCJUR01.
+       AUTHOR. VALDIR.
+       INSTALLATION. SIGECC - CONTA CORRENTE.
+       DATE-WRITTEN. 07/1998.
+       DATE-COMPILED.
+      *----------------------------------------------------------
+      * CCJUR01 - VERIFICACAO DE LIMITE DO CHEQUE ESPECIAL
+      * CHAMADO PELO CCJUR03
+      *
+      * HISTORICO
+      * 07/1998 VALDIR    VERSAO INICIAL
+      * 03/2001 VALDIR    EXCESSO DE LIMITE
+      *----------------------------------------------------------
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY CPCONTA.
+       COPY CPPARM.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01 WS-CONTROLE.
+          05 WS-PROGRAMA          PIC X(8)   VALUE 'CCJUR01'.
+          05 WS-ERRO              PIC X      VALUE 'N'.
+          05 WS-MSG               PIC X(40)  VALUE SPACES.
+          05 WS-DESCRICAO         PIC X(30)  VALUE SPACES.
+          05 WS-MODO-DEBUG        PIC X      VALUE 'N'.
+          05 WS-DATA-HOJE         PIC 9(8)   VALUE ZEROS.
+       01 WS-DATA-AUX.
+          05 WS-DATA-AUX-ANO      PIC 9(4).
+          05 WS-DATA-AUX-MES      PIC 9(2).
+          05 WS-DATA-AUX-DIA      PIC 9(2).
+       01 WS-CONTADORES.
+          05 WS-CONT-LIMITE       PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-LIMITE        PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-EXCESSO      PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-EXCESSO       PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-RENOVA       PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-RENOVA        PIC S9(11)V99 COMP-3 VALUE ZEROS.
+       LINKAGE SECTION.
+       01 LK-CONTA                PIC 9(10).
+       01 LK-SALDO-DEV            PIC S9(11)V99 COMP-3.
+       PROCEDURE DIVISION USING LK-CONTA LK-SALDO-DEV.
+       0000-PRINCIPAL.
+           EXEC SQL
+              SELECT VL_LIMITE_CHESP, VL_SALDO
+                INTO :CTA-LIMITE-CHESP, :CTA-SALDO
+                FROM TB_CONTA
+               WHERE NR_CONTA = :LK-CONTA
+           END-EXEC
+           IF CTA-SALDO < ZEROS
+              COMPUTE LK-SALDO-DEV = CTA-SALDO * -1
+           ELSE
+              MOVE ZEROS TO LK-SALDO-DEV
+           END-IF
+           IF LK-SALDO-DEV > CTA-LIMITE-CHESP
+              DISPLAY 'CCJUR01 EXCESSO DE LIMITE ' LK-CONTA
+           END-IF
+           GOBACK.
+
+       3020-ACUMULA-LIMITE.
+           ADD 1 TO WS-CONT-LIMITE
+           ADD CTA-LIMITE-CHESP TO WS-TOT-LIMITE
+           IF WS-CONT-LIMITE > 999990
+              MOVE ZEROS TO WS-CONT-LIMITE
+           END-IF.
+
+       3070-ACUMULA-EXCESSO.
+           ADD 1 TO WS-CONT-EXCESSO
+           ADD CTA-LIMITE-CHESP TO WS-TOT-EXCESSO
+           IF WS-CONT-EXCESSO > 999990
+              MOVE ZEROS TO WS-CONT-EXCESSO
+           END-IF.
+
+       3150-DESCREVE-RENOVA.
+           EVALUATE CTA-SITUACAO
+              WHEN '01' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '02' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '06' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3190-LOG-LIMITE.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCJUR01 LIMITE: ' WS-CONT-LIMITE
+           END-IF.
+
+       3240-LOG-EXCESSO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCJUR01 EXCESSO: ' WS-CONT-EXCESSO
+           END-IF.
+
+       3260-INICIALIZA-RENOVA.
+           MOVE ZEROS TO WS-CONT-RENOVA
+           MOVE ZEROS TO WS-TOT-RENOVA
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO.
+      *----------------------------------------------------------
+      * ALTERADO VALDIR 03/2001 - EXCESSO DE LIMITE
+      *----------------------------------------------------------
+
+       3300-LOG-LIMITE.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCJUR01 LIMITE: ' WS-CONT-LIMITE
+           END-IF.
+
+       3320-VALIDA-EXCESSO.
+           IF CTA-SITUACAO = SPACES OR CTA-SITUACAO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'VALOR FORA DA FAIXA' TO WS-MSG
+           END-IF.
+
+       3410-DESCREVE-RENOVA.
+           EVALUATE CTA-AGENCIA
+              WHEN '01' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '06' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3420-VALIDA-LIMITE.
+           IF CTA-SITUACAO = SPACES OR CTA-SITUACAO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3510-DESCREVE-EXCESSO.
+           EVALUATE CTA-AGENCIA
+              WHEN '01' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3520-INICIALIZA-RENOVA.
+           MOVE ZEROS TO WS-CONT-RENOVA
+           MOVE ZEROS TO WS-TOT-RENOVA
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX
+           MOVE ZEROS TO WS-CONT-LIMITE
+           MOVE ZEROS TO WS-TOT-LIMITE.

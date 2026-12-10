@@ -1,0 +1,220 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CCCMP01.
+       AUTHOR. J.MORAES.
+       INSTALLATION. SIGECC - CONTA CORRENTE.
+       DATE-WRITTEN. 04/1993.
+       DATE-COMPILED.
+      *----------------------------------------------------------
+      * CCCMP01 - COMPENSACAO DE CHEQUES
+      * LE O ARQUIVO DA CAMARA (JOB JBDIA020)
+      *
+      * HISTORICO
+      * 04/1993 J.MORAES  VERSAO INICIAL
+      * 10/1996 R.TAVARES MOTIVOS DE DEVOLUCAO
+      *----------------------------------------------------------
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ARQ-CAMARA ASSIGN TO CAMARA.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ARQ-CAMARA RECORDING MODE F.
+       01 REG-CAMARA.
+          05 CAM-CONTA            PIC 9(10).
+          05 CAM-VALOR            PIC 9(11)V99.
+          05 CAM-NR-CHEQUE        PIC 9(6).
+          05 CAM-MOTIVO           PIC X(2).
+       WORKING-STORAGE SECTION.
+       01 WS-FIM-ARQ              PIC X VALUE 'N'.
+       COPY CPCONTA.
+       COPY CPLANC.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01 WS-CONTROLE.
+          05 WS-PROGRAMA          PIC X(8)   VALUE 'CCCMP01'.
+          05 WS-ERRO              PIC X      VALUE 'N'.
+          05 WS-MSG               PIC X(40)  VALUE SPACES.
+          05 WS-DESCRICAO         PIC X(30)  VALUE SPACES.
+          05 WS-MODO-DEBUG        PIC X      VALUE 'N'.
+          05 WS-DATA-HOJE         PIC 9(8)   VALUE ZEROS.
+       01 WS-DATA-AUX.
+          05 WS-DATA-AUX-ANO      PIC 9(4).
+          05 WS-DATA-AUX-MES      PIC 9(2).
+          05 WS-DATA-AUX-DIA      PIC 9(2).
+       01 WS-CONTADORES.
+          05 WS-CONT-CHEQUE       PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-CHEQUE        PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-DEVOLUCAO    PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-DEVOLUCAO     PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-CAMARA       PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-CAMARA        PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-MOTIVO       PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-MOTIVO        PIC S9(11)V99 COMP-3 VALUE ZEROS.
+       PROCEDURE DIVISION.
+       0000-PRINCIPAL.
+           OPEN INPUT ARQ-CAMARA
+           PERFORM 1000-LE-CAMARA
+           PERFORM 2000-PROCESSA UNTIL WS-FIM-ARQ = 'S'
+           CLOSE ARQ-CAMARA
+           GOBACK.
+
+       1000-LE-CAMARA.
+           READ ARQ-CAMARA
+              AT END MOVE 'S' TO WS-FIM-ARQ
+           END-READ.
+
+       2000-PROCESSA.
+           EXEC SQL
+              SELECT ST_CONTA INTO :CTA-SITUACAO
+                FROM TB_CONTA
+               WHERE NR_CONTA = :CAM-CONTA
+           END-EXEC
+           MOVE CAM-CONTA  TO LANC-CONTA
+           MOVE CAM-VALOR  TO LANC-VALOR
+           MOVE 'D'        TO LANC-TIPO
+           MOVE 'CHEQUE'   TO LANC-HISTORICO
+           CALL 'CCMOV20' USING REG-LANCAMENTO
+           PERFORM 1000-LE-CAMARA.
+
+       3050-DESCREVE-CHEQUE.
+           EVALUATE LANC-HISTORICO
+              WHEN '01' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '02' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3070-ACUMULA-DEVOLUCAO.
+           ADD 1 TO WS-CONT-DEVOLUCAO
+           ADD CTA-SALDO-FIM-DIA TO WS-TOT-DEVOLUCAO
+           IF WS-CONT-DEVOLUCAO > 999990
+              MOVE ZEROS TO WS-CONT-DEVOLUCAO
+           END-IF.
+
+       3140-LOG-CAMARA.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCCMP01 CAMARA: ' WS-CONT-CAMARA
+           END-IF.
+
+       3170-ACUMULA-MOTIVO.
+           ADD 1 TO WS-CONT-MOTIVO
+           ADD CTA-SALDO TO WS-TOT-MOTIVO
+           IF WS-CONT-MOTIVO > 999990
+              MOVE ZEROS TO WS-CONT-MOTIVO
+           END-IF.
+
+       3210-VALIDA-CHEQUE.
+           IF CTA-TIPO = SPACES OR CTA-TIPO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CODIGO NAO CADASTRADO' TO WS-MSG
+           END-IF.
+
+       3280-CONFERE-DATA-DEVOLUCAO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3350-DESCREVE-CAMARA.
+           EVALUATE LANC-COD-RETORNO
+              WHEN '01' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '02' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3390-LOG-MOTIVO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCCMP01 MOTIVO: ' WS-CONT-MOTIVO
+           END-IF.
+
+       3440-LOG-CHEQUE.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCCMP01 CHEQUE: ' WS-CONT-CHEQUE
+           END-IF.
+
+       3490-LOG-DEVOLUCAO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCCMP01 DEVOLUCAO: ' WS-CONT-DEVOLUCAO
+           END-IF.
+
+       3510-INICIALIZA-CAMARA.
+           MOVE ZEROS TO WS-CONT-CAMARA
+           MOVE ZEROS TO WS-TOT-CAMARA
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX
+           MOVE ZEROS TO WS-CONT-CHEQUE
+           MOVE ZEROS TO WS-TOT-CHEQUE.
+      *----------------------------------------------------------
+      * ALTERADO R.TAVARES 10/1996 - MOTIVOS DE DEVOLUCAO
+      *----------------------------------------------------------
+
+       3520-VALIDA-MOTIVO.
+           IF CTA-AGENCIA = SPACES OR CTA-AGENCIA = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CODIGO NAO CADASTRADO' TO WS-MSG
+           END-IF.
+
+       3610-DESCREVE-CHEQUE.
+           EVALUATE LANC-TIPO
+              WHEN '01' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '02' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '04' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3630-ACUMULA-DEVOLUCAO.
+           ADD 1 TO WS-CONT-DEVOLUCAO
+           ADD CTA-SALDO TO WS-TOT-DEVOLUCAO
+           IF WS-CONT-DEVOLUCAO > 999990
+              MOVE ZEROS TO WS-CONT-DEVOLUCAO
+           END-IF.
+
+       3670-VALIDA-CAMARA.
+           IF CTA-TIPO = SPACES OR CTA-TIPO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'LIMITE EXCEDIDO' TO WS-MSG
+           END-IF.
+
+       3760-DESCREVE-MOTIVO.
+           EVALUATE LANC-TIPO
+              WHEN '01' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3790-CONFERE-DATA-CHEQUE.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3820-VALIDA-DEVOLUCAO.
+           IF LANC-TIPO = SPACES OR LANC-TIPO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'SITUACAO INVALIDA' TO WS-MSG
+           END-IF.
+
+       3910-DESCREVE-CAMARA.
+           EVALUATE CTA-PACOTE
+              WHEN '01' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '02' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '05' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3920-INICIALIZA-MOTIVO.
+           MOVE ZEROS TO WS-CONT-MOTIVO
+           MOVE ZEROS TO WS-TOT-MOTIVO
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO.

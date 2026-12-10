@@ -1,0 +1,117 @@
+# Evidências informadas: o que o código não diz. Opcional, enviado junto com o .zip.
+# Spec: planejamento/fase-2-mini-sigecc.md, seção 7. Formato: evidencias.schema.json.
+
+versao: 1
+sistema: mini-SIGECC
+aviso: Dados fictícios, para demonstração.
+itens:
+- id: E-01
+  alvo:
+    tipo: passo
+    job: JBNOT045
+    passo: STEP010
+  tipo: duracao
+  valor:
+    inicio: 00:40
+    minutos: 40
+  fonte:
+    origem: amostra SMF de 03/2026
+    informado_por: Operação
+- id: E-02
+  alvo:
+    tipo: parametro
+    nome: PRM-CPMF-ATIVA
+  tipo: valor_em_producao
+  valor:
+    atual: N
+    desde: '2008'
+  fonte:
+    origem: TB_PARAMETRO em produção
+    informado_por: Operação
+- id: E-03
+  alvo:
+    tipo: parametro
+    nome: PRM-BASE-JUROS
+  tipo: valor_em_producao
+  valor:
+    atual: C
+    desde: '2009'
+  fonte:
+    origem: entrevista
+    informado_por: VALDIR
+- id: E-04
+  alvo:
+    tipo: ponto_de_entrada
+    nome: TR10
+  tipo: volume
+  valor:
+    quantidade: 41000
+    por: dia
+  fonte:
+    origem: estatística CICS
+    informado_por: Operação
+- id: E-05
+  alvo:
+    tipo: repositorio_dados
+    nome: TB_LANCAMENTO
+  tipo: tamanho
+  valor:
+    linhas: 1900000000
+  fonte:
+    origem: catálogo DB2
+    informado_por: DBA
+- id: E-06
+  alvo:
+    tipo: regra
+    nome: RN-118
+  tipo: volume
+  valor:
+    quantidade: 216000
+    por: mes
+    descricao: cobranças que passam pelo reprocessamento
+  fonte:
+    origem: relatório gerencial
+    informado_por: Produto
+- id: E-07
+  alvo:
+    tipo: pessoa
+    nome: VALDIR
+  tipo: pessoa
+  valor:
+    idade: 63
+    aposentadoria_prevista: 2027-12
+    conhece:
+    - JUR
+  fonte:
+    origem: gestor da área
+    informado_por: Gestão
+- id: E-08
+  alvo:
+    tipo: agenda
+  tipo: ordem_de_jobs
+  valor:
+  - job: JBNOT040
+    inicio: '23:10'
+    minutos: 60
+  - job: JBNOT045
+    inicio: 00:40
+    passos:
+      STEP010: 40
+      STEP020: 95
+      STEP030: 20
+  - job: JBNOT050
+    inicio: 03:30
+    minutos: 75
+  fonte:
+    origem: agendador (exportação manual)
+    informado_por: Operação
+- id: E-09
+  alvo:
+    tipo: norma
+    nome: CPMF
+  tipo: contexto_regulatorio
+  valor:
+    situacao: extinta
+    deixou_de_ser_cobrada: '2008'
+  fonte:
+    origem: Lei 9.311/1996; prorrogação rejeitada pelo Senado em 12/2007

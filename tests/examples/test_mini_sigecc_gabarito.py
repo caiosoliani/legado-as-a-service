@@ -67,15 +67,16 @@ def test_ids_unicos(gabarito, evidencias):
         (gabarito["incertezas"], "id"),
         (gabarito["achados"], "id"),
         (gabarito["redacao"]["segredos"], "id"),
-        (gabarito["componentes"]["itens"], "nome"),
+        (gabarito["componentes"]["itens"], ("tipo", "nome")),
         (evidencias["itens"], "id"),
     ):
-        ids = [x[chave] for x in lista]
+        # Componente é único por (tipo, nome): a transação TR21 e a tela TR21 coexistem.
+        ids = [tuple(x[c] for c in chave) if isinstance(chave, tuple) else x[chave] for x in lista]
         assert len(ids) == len(set(ids)), Counter(ids).most_common(3)
 
 
 def test_evidencias_apontam_para_o_que_existe(gabarito, evidencias):
-    itens = _itens(gabarito)
+    itens = {(i["tipo"], i["nome"]) for i in gabarito["componentes"]["itens"]}
     jobs = {j["nome"]: {p["passo"] for p in j["passos"]} for j in gabarito["batch"]["jobs"]}
     parametros = {p["nome"] for p in gabarito["parametros"]}
     regras = {r["id"] for r in gabarito["regras"]}
@@ -91,7 +92,7 @@ def test_evidencias_apontam_para_o_que_existe(gabarito, evidencias):
         elif tipo == "parametro":
             assert alvo["nome"] in parametros, e["id"]
         elif tipo in ("ponto_de_entrada", "repositorio_dados"):
-            assert itens.get(alvo["nome"], {}).get("tipo") == tipo, e["id"]
+            assert (tipo, alvo["nome"]) in itens, e["id"]
         elif tipo == "regra":
             assert alvo["nome"] in regras, e["id"]
         elif tipo == "pessoa":

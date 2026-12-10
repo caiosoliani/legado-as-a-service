@@ -1,0 +1,69 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CCCPMF01.
+       AUTHOR. R.TAVARES.
+       DATE-WRITTEN. 08/1997.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ARQ-LANC ASSIGN TO LANCTOS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ARQ-LANC RECORDING MODE F.
+       COPY CPLANC.
+       WORKING-STORAGE SECTION.
+       01 WS-CPMF                 PIC S9(9)V99 COMP-3.
+       01 WS-FIM-ARQ              PIC X VALUE 'N'.
+       COPY CPPARM.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       PROCEDURE DIVISION.
+       0000-PRINCIPAL.
+           PERFORM 0100-LE-PARAMETRO
+           OPEN INPUT ARQ-LANC
+           PERFORM 0200-LE-LANCAMENTO
+           PERFORM 1000-RETEM-CPMF UNTIL WS-FIM-ARQ = 'S'
+           CLOSE ARQ-LANC
+           GOBACK.
+      * CPMF - LEI 9311/96  ALIQ 0,38%
+       1000-RETEM-CPMF.
+           IF LANC-TIPO = 'D'
+              COMPUTE WS-CPMF ROUNDED = LANC-VALOR * 0.0038
+              PERFORM 1100-GRAVA-RETENCAO
+           END-IF.
+       1100-GRAVA-RETENCAO.
+           IF PRM-CPMF-ATIVA = 'N'
+              GO TO 1100-EXIT
+           END-IF
+           EXEC SQL
+              INSERT INTO TB_RETENCAO_CPMF
+                 VALUES (:LANC-ID, :WS-CPMF, CURRENT DATE)
+           END-EXEC.
+       1100-EXIT.
+           PERFORM 0200-LE-LANCAMENTO.
+
+       0100-LE-PARAMETRO.
+           EXEC SQL
+              SELECT VL_PARAMETRO INTO :PRM-CPMF-ATIVA
+                FROM TB_PARAMETRO
+               WHERE CD_PARAMETRO = 'CPMF-ATIVA'
+           END-EXEC.
+
+       0200-LE-LANCAMENTO.
+           READ ARQ-LANC
+              AT END MOVE 'S' TO WS-FIM-ARQ
+           END-READ
+           IF WS-FIM-ARQ = 'N'
+              PERFORM 0300-COMPLETA-LANCAMENTO
+           END-IF.
+
+       0300-COMPLETA-LANCAMENTO.
+           EXEC SQL
+              SELECT TP_LANCAMENTO, VL_LANCAMENTO
+                INTO :LANC-TIPO, :LANC-VALOR
+                FROM TB_LANCAMENTO
+               WHERE ID_LANCAMENTO = :LANC-ID
+           END-EXEC.
+
+       0900-ESTATISTICA.
+           IF WS-FIM-ARQ = 'S'
+              DISPLAY 'CCCPMF01 PRM-CPMF-ATIVA = ' PRM-CPMF-ATIVA
+           END-IF.
