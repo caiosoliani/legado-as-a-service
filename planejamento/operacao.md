@@ -6,7 +6,7 @@ Como colocar no ar, publicar, voltar atrás e preparar uma apresentação.
 
 Faça uma vez, nesta ordem, com o `render.yaml` já na `main`. Digite os segredos só nos sites: nunca no chat, em arquivos ou em prints.
 
-1. **Neon:** crie o projeto com Postgres 17, na região US East (N. Virginia). Copie a URL de conexão com a opção *connection pooling* **desligada**.
+1. **Neon:** crie o projeto com Postgres 18, na região US East (N. Virginia). Copie a URL de conexão com a opção *connection pooling* **desligada**.
 2. **Render, serviço:** em *New > Blueprint*, escolha este repositório. Preencha:
    - `DATABASE_URL`: a URL do Neon;
    - `ACESSO_USUARIO`: um nome sem dois-pontos, por exemplo `grupo`;
