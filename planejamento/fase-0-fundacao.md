@@ -1,6 +1,6 @@
 # Fase 0: Fundação
 
-Versão 1, 07/12/2026. Fase SDD: **especificação aprovada em 07/12/2026; em implementação**. Detalha a Fase 0 do [plano de desenvolvimento](plano-desenvolvimento.md). Estimativa: 3 dias.
+Versão 1, 07/12/2026. Fase SDD: **implementada; 4 de 5 critérios cumpridos em 09/12/2026**. Detalha a Fase 0 do [plano de desenvolvimento](plano-desenvolvimento.md). Estimativa: 3 dias.
 
 ## 1. Resultado
 
@@ -13,6 +13,18 @@ O app que já existe abre em uma URL pública, protegido por senha, e cada mudan
 3. Um merge na `main` publica sozinho, e `/health` mostra o commit publicado.
 4. O app publicado consegue consultar o Neon.
 5. Voltar à versão anterior foi ensaiado uma vez e funcionou.
+
+### Situação em 09/12/2026
+
+| # | Critério | Resultado |
+|---|---|---|
+| 1 | URL pública com senha | Cumprido: https://scionforge.onrender.com responde 401 sem senha e abre o painel com ela |
+| 2 | PR quebrado não pode ser mesclado | **Pendente:** o CI barra a publicação, mas não o merge. Depende da decisão 1 (seção 8) |
+| 3 | Merge publica sozinho | Cumprido: o PR 6 foi publicado em cerca de 75 s, com migração no Neon |
+| 4 | App publicado consulta o Neon | Cumprido: `/health/banco` respondeu `ok` |
+| 5 | Volta à versão anterior ensaiada | Cumprido: rollback no Render em cerca de 22 s; republicação pelo job **Publicar** em cerca de 42 s |
+
+Desvio: o banco no Neon foi criado com Postgres 18, e o CI passou a testar na mesma versão.
 
 ## 2. O que encontrei ao conferir o projeto
 
