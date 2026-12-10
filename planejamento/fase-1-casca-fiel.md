@@ -1,6 +1,6 @@
 # Fase 1: Casca fiel
 
-Versão 1, 09/12/2026. Fase SDD: **1 (especificação), aguardando revisão**. Detalha a Fase 1 do [plano de desenvolvimento](plano-desenvolvimento.md). Estimativa: 7 dias. Nenhum código de produção antes do seu ok.
+Versão 1, 09/12/2026. Fase SDD: **especificação aprovada em 09/12/2026, com as 5 recomendações da seção 10**; próxima etapa, testes. Detalha a Fase 1 do [plano de desenvolvimento](plano-desenvolvimento.md). Estimativa: 7 dias.
 
 ## 1. Resultado
 
@@ -223,8 +223,8 @@ O croqui original continua intacto em `prototipo/`.
 
 | # | Problema | Correção |
 |---|---|---|
-| 1 | Aprovar a camada 4 aprova tudo | O gate fica bloqueado até que cada regra abaixo de 0,90 tenha decisão individual (aprovar, corrigir ou marcar como decisão de negócio). O par RN-032 × RN-118 é registrado como **decisão de negócio pendente**: a camada pode ser aprovada, mas as duas regras não contam como aprovadas e aparecem assim no roadmap. A nota do gate explica quantas faltam |
-| 2 | Ajustes sugeridos que fazem outra coisa | Decisão 1 |
+| 1 | Aprovar a camada 4 aprova tudo | O gate fica bloqueado até que cada regra abaixo de 0,90 tenha decisão individual (aprovar ou corrigir): RN-207, RN-208, RN-160, RN-044 e RN-151. O botão do gate leva à de menor confiança, e a nota lista as que faltam. O par RN-032 × RN-118 já nasce como **decisão de negócio pendente**: fica fora do lote e da aprovação da camada, e aparece assim no roadmap. Ao aprovar a camada, só as pendentes de confiança ≥ 0,90 são aprovadas junto |
+| 2 | Ajustes sugeridos que fazem outra coisa | Os botões ficam. Ao escolher um ajuste que não é o principal, o agente responde que, no modo demonstração, só o ajuste principal está roteirizado e que os outros chegam com o motor na Fase 3. Nada muda na camada e nenhuma versão é criada (decisão 1). Texto livre segue a mesma regra: só aplica o ajuste principal se citar o que ele faz (camada 1: separar Tributos; camada 2: CCCPMF01 ou CPMF como código morto; camada 3: Tarifas como dona da tabela) |
 | 3 | 2.031 × 2.057 arquivos | 2.057 na preparação e no inventário |
 | 4 | Risco do Cheque Especial 5 × 4 | 5 no roadmap |
 | 5 | 5.580 horas | Fora desta fase (seção 2) |
@@ -290,7 +290,9 @@ Os testes atuais continuam passando, com uma exceção prevista: os da senha ún
 
 Os PRs 3, 4 e 5 não dependem um do outro e podem andar em paralelo, mas os três mexem em `config/container.py`; a migração fica só no PR 4. O 7 depende do 6.
 
-## 10. Decisões para você confirmar
+## 10. Decisões
+
+Todas decididas em 09/12/2026, conforme a recomendação: 1B, 2A, 3A, 4 e 5 confirmadas.
 
 | # | Decisão | Opções | Recomendação |
 |---|---|---|---|
