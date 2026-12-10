@@ -92,7 +92,7 @@ Postgres: execuções, eventos, versões, auditoria, código já redigido
 
 | Peça | Escolha | Custo | Limite que importa |
 |---|---|---|---|
-| Código e CI | GitHub + Actions | R$ 0 | Privado: cota mensal de minutos, e proteger a `main` exige GitHub Pro. Ver [Fase 0](fase-0-fundacao.md), seção 8 |
+| Código e CI | GitHub + Actions | R$ 0 | Repositório público desde 09/12/2026: Actions sem cota e `main` protegida. Ver [Fase 0](fase-0-fundacao.md), seção 1 |
 | Imagem | Dockerfile, montada no Render | R$ 0 | Não exige Docker no seu notebook |
 | Aplicação | Render, plano Free | R$ 0 | 512 MB, 0,1 CPU; dorme após 15 min e leva cerca de 1 min para acordar; disco temporário |
 | Banco | Neon, plano Free | R$ 0 | 1 GB por projeto; pausa após 5 min sem uso |

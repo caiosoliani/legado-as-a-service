@@ -1,6 +1,6 @@
 # Fase 0: Fundação
 
-Versão 1, 07/12/2026. Fase SDD: **implementada; 4 de 5 critérios cumpridos em 09/12/2026**. Detalha a Fase 0 do [plano de desenvolvimento](plano-desenvolvimento.md). Estimativa: 3 dias.
+Versão 1, 07/12/2026. Fase SDD: **concluída; 5 de 5 critérios cumpridos em 09/12/2026**. Detalha a Fase 0 do [plano de desenvolvimento](plano-desenvolvimento.md). Estimativa: 3 dias.
 
 ## 1. Resultado
 
@@ -19,12 +19,26 @@ O app que já existe abre em uma URL pública, protegido por senha, e cada mudan
 | # | Critério | Resultado |
 |---|---|---|
 | 1 | URL pública com senha | Cumprido: https://scionforge.onrender.com responde 401 sem senha e abre o painel com ela |
-| 2 | PR quebrado não pode ser mesclado | **Pendente:** o CI barra a publicação, mas não o merge. Depende da decisão 1 (seção 8) |
+| 2 | PR quebrado não pode ser mesclado | Cumprido: o repositório ficou público e a `main` foi protegida. O PR 8, com um teste falhando de propósito, ficou com o merge bloqueado e foi fechado |
 | 3 | Merge publica sozinho | Cumprido: o PR 6 foi publicado em cerca de 75 s, com migração no Neon |
 | 4 | App publicado consulta o Neon | Cumprido: `/health/banco` respondeu `ok` |
 | 5 | Volta à versão anterior ensaiada | Cumprido: rollback no Render em cerca de 22 s; republicação pelo job **Publicar** em cerca de 42 s |
 
-Desvio: o banco no Neon foi criado com Postgres 18, e o CI passou a testar na mesma versão.
+Desvios:
+
+- O banco no Neon foi criado com Postgres 18, e o CI passou a testar na mesma versão.
+- A decisão 1 ficou com a opção B: o repositório foi tornado público.
+
+### Proteções ligadas no GitHub
+
+| Onde | O que |
+|---|---|
+| `main` | Só entra por PR; exige os quatro checks verdes (testes e lint, instalação limpa, busca de segredos, contêiner) com a branch atualizada; conversas resolvidas; sem exceção para administradores; sem *force push* nem exclusão. Zero aprovações, porque o GitHub não deixa aprovar o próprio PR |
+| Segurança | Relato privado de vulnerabilidades, grafo de dependências, alertas do Dependabot e de malware, atualizações de segurança agrupadas, varredura de segredos com bloqueio no push, CodeQL em Python e Actions |
+| Actions | Só actions do GitHub, fixadas por SHA; token só de leitura; Actions não cria nem aprova PR; PR de fork de terceiros só roda com aprovação |
+| Geral | Branch apagada após o merge, sugestão de atualizar a branch do PR, releases imutáveis; Wiki desligada |
+
+Ficaram de fora as varreduras por IA, que gastam créditos.
 
 ## 2. O que encontrei ao conferir o projeto
 
@@ -132,7 +146,7 @@ Cadastre os segredos direto nos sites. Não cole nenhum deles no chat nem em arq
 
 ## 8. Decisão pendente
 
-**1. O que fazer com o repositório privado?**
+**1. O que fazer com o repositório privado?** Decidido em 09/12/2026: opção B, repositório público.
 
 | Opção | Ganha | Custo |
 |---|---|---|
