@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:18-alpine
         env:
           POSTGRES_HOST_AUTH_METHOD: trust # banco descartável, só existe neste job
         ports: ["5432:5432"]
