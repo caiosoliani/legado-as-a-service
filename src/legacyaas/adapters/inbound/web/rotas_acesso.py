@@ -9,8 +9,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from legacyaas.adapters.inbound.web import paginas
 from legacyaas.adapters.inbound.web.sessao import COOKIE_DE_SESSAO
-from legacyaas.application.acesso import ServicoDeAcesso
+from legacyaas.application.acesso import MENSAGEM_DE_LOGIN_RECUSADO, ServicoDeAcesso
 from legacyaas.domain.acesso import (
+    TAMANHO_MINIMO_DA_SENHA,
     VALIDADE_DA_SESSAO,
     AcessoNegado,
     ConviteInvalido,
@@ -20,6 +21,16 @@ from legacyaas.domain.acesso import (
     SenhaFraca,
     Usuario,
 )
+
+
+# Mensagens fixas por tipo de erro: nenhum texto de exceção chega à tela.
+_SENHA_CURTA = f"A senha precisa ter pelo menos {TAMANHO_MINIMO_DA_SENHA} caracteres."
+_DADOS_INVALIDOS = "Confira o nome, o cargo, o e-mail e o papel."
+_SEGREDO_ERRADO = "Senha de primeiro acesso incorreta."
+
+
+def _mensagem(erro: Exception) -> str:
+    return _SENHA_CURTA if isinstance(erro, SenhaFraca) else _DADOS_INVALIDOS
 
 
 def criar_rotas_de_acesso(servico: ServicoDeAcesso, *, cookie_seguro: bool) -> APIRouter:
@@ -54,8 +65,8 @@ def criar_rotas_de_acesso(servico: ServicoDeAcesso, *, cookie_seguro: bool) -> A
     def entrar(email: str = Form(""), senha: str = Form("")) -> Response:
         try:
             token = servico.entrar(email, senha)
-        except AcessoNegado as erro:
-            return html(paginas.entrar(str(erro), email), 401)
+        except AcessoNegado:
+            return html(paginas.entrar(MENSAGEM_DE_LOGIN_RECUSADO, email), 401)
         return com_sessao(token)
 
     @rotas.post("/sair")
@@ -82,10 +93,10 @@ def criar_rotas_de_acesso(servico: ServicoDeAcesso, *, cookie_seguro: bool) -> A
             usuario = servico.primeiro_acesso(segredo=segredo, senha=senha, **dados)
         except PrimeiroAcessoEncerrado:
             return html(paginas.entrar(), 404)
-        except AcessoNegado as erro:
-            return html(paginas.primeiro_acesso(str(erro), **dados), 403)
+        except AcessoNegado:
+            return html(paginas.primeiro_acesso(_SEGREDO_ERRADO, **dados), 403)
         except (SenhaFraca, DadosInvalidos) as erro:
-            return html(paginas.primeiro_acesso(str(erro), **dados), 422)
+            return html(paginas.primeiro_acesso(_mensagem(erro), **dados), 422)
         return entrar_com(usuario)
 
     # ------------------------------------------------------------ convite
@@ -105,8 +116,8 @@ def criar_rotas_de_acesso(servico: ServicoDeAcesso, *, cookie_seguro: bool) -> A
             usuario = servico.aceitar_convite(token, senha)
         except ConviteInvalido:
             return html(paginas.convite_invalido(), 410)
-        except SenhaFraca as erro:
-            return html(paginas.convite(c.nome, c.email, c.cargo, str(erro)), 422)
+        except SenhaFraca:
+            return html(paginas.convite(c.nome, c.email, c.cargo, _SENHA_CURTA), 422)
         return entrar_com(usuario)
 
     # ------------------------------------------------------------ equipe
@@ -128,8 +139,8 @@ def criar_rotas_de_acesso(servico: ServicoDeAcesso, *, cookie_seguro: bool) -> A
             token = servico.convidar(admin, nome=nome, email=email, cargo=cargo, papel=Papel(papel))
         except AcessoNegado:
             return html(paginas.proibido(), 403)
-        except (DadosInvalidos, ValueError) as erro:
-            return html(paginas.equipe(admin, servico.equipe(admin), erro=str(erro)), 422)
+        except ValueError:  # DadosInvalidos ou papel desconhecido
+            return html(paginas.equipe(admin, servico.equipe(admin), erro=_DADOS_INVALIDOS), 422)
         # Atrás do proxy do Render o app vê http; o endereço público é https.
         esquema = "https" if cookie_seguro else request.url.scheme
         link = f"{esquema}://{request.headers.get('host')}/convite/{token}"
