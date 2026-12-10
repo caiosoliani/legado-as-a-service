@@ -90,6 +90,7 @@ Todo evento guarda número de sequência, data e hora reais, autor (pessoa ou ag
 | Estado da camada | Significa |
 |---|---|
 | Bloqueada | A anterior ainda não foi aprovada |
+| Liberada | A anterior foi aprovada; esta ainda não começou |
 | Rodando | O provedor está emitindo eventos |
 | Em revisão | Gate aberto: aprovar, ajustar ou gerar de novo |
 | Aprovada | Fixa; a próxima começa |
