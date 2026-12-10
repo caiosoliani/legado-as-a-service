@@ -17,6 +17,7 @@ class Settings:
     database_url: str = field(default="sqlite:///scionforge.db", repr=False)
     credentials: tuple[str, str] | None = field(default=None, repr=False)
     version: str = "local"
+    producao: bool = False
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> Settings:
@@ -40,4 +41,5 @@ class Settings:
             database_url=values.get("DATABASE_URL", cls.database_url),
             credentials=(user, password) if user and password else None,
             version=values.get("RENDER_GIT_COMMIT", cls.version),
+            producao=environment == "prod",
         )

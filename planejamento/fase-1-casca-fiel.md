@@ -146,7 +146,7 @@ Igual ao croqui: arrastar um `.zip` ou informar um git mostra o aviso de que est
 | Papéis | `admin` (convida e desativa pessoas) e `analista` (percorre a jornada). Os dois aprovam camadas |
 | Rotas públicas | `GET /health`, a página de login, a de aceitar convite e, só enquanto não houver usuário, a de primeiro acesso |
 
-O `BasicAccessMiddleware` sai. As variáveis `ACESSO_USUARIO` e `ACESSO_SENHA` continuam obrigatórias em produção apenas para o primeiro acesso; depois dele, podem ser trocadas por qualquer valor.
+O `BasicAccessMiddleware` sai. As variáveis `ACESSO_USUARIO` e `ACESSO_SENHA` continuam obrigatórias em produção apenas para o primeiro acesso; depois dele, podem ser trocadas por qualquer valor. Como na Fase 0, sem `ACESSO_SENHA`, o que só é permitido no ambiente local, o app abre sem login: os testes que não tratam de acesso continuam iguais.
 
 A saudação ("Olá, Ana"), o avatar e o autor na auditoria passam a usar o nome e o cargo de quem está logado (decisão 3).
 
