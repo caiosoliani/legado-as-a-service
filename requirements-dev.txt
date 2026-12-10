@@ -17,6 +17,10 @@ anyio==4.14.2
     #   -c requirements.txt
     #   httpx
     #   starlette
+attrs==26.1.0
+    # via
+    #   jsonschema
+    #   referencing
 certifi==2026.7.22
     # via
     #   httpcore
@@ -50,6 +54,10 @@ idna==3.18
     #   httpx
 iniconfig==2.3.0
     # via pytest
+jsonschema==4.26.0
+    # via legacyaas (pyproject.toml)
+jsonschema-specifications==2025.9.1
+    # via jsonschema
 mako==1.4.3
     # via
     #   -c requirements.txt
@@ -86,6 +94,16 @@ python-multipart==0.0.32
     # via
     #   -c requirements.txt
     #   legacyaas (pyproject.toml)
+pyyaml==6.0.4
+    # via legacyaas (pyproject.toml)
+referencing==0.37.0
+    # via
+    #   jsonschema
+    #   jsonschema-specifications
+rpds-py==2026.9.1
+    # via
+    #   jsonschema
+    #   referencing
 ruff==0.17.6
     # via legacyaas (pyproject.toml)
 sqlalchemy==2.1.10

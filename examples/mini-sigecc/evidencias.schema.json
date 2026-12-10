@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidencias.schema.json",
+  "title": "Evidências informadas (o que o código não diz)",
+  "description": "Arquivo opcional enviado junto com o código. Cada item aparece na tela como 'informado', separado do 'lido no código'. Ver planejamento/fase-2-mini-sigecc.md, seção 7.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "sistema", "itens"],
+  "properties": {
+    "versao": {"const": 1},
+    "sistema": {"type": "string", "minLength": 1},
+    "aviso": {"type": "string"},
+    "itens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "alvo", "tipo", "valor", "fonte"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^E-\\d{2}$"},
+          "alvo": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tipo"],
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "passo", "job", "parametro", "ponto_de_entrada", "repositorio_dados",
+                  "regra", "pessoa", "agenda", "norma"
+                ]
+              },
+              "nome": {"type": "string", "minLength": 1},
+              "job": {"type": "string", "minLength": 1},
+              "passo": {"type": "string", "minLength": 1}
+            },
+            "allOf": [
+              {
+                "if": {"properties": {"tipo": {"const": "passo"}}},
+                "then": {"required": ["job", "passo"]}
+              },
+              {
+                "if": {"properties": {"tipo": {"not": {"enum": ["passo", "agenda"]}}}},
+                "then": {"required": ["nome"]}
+              }
+            ]
+          },
+          "tipo": {
+            "enum": [
+              "duracao", "valor_em_producao", "volume", "tamanho", "pessoa",
+              "ordem_de_jobs", "contexto_regulatorio"
+            ]
+          },
+          "valor": {},
+          "fonte": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["origem"],
+            "properties": {
+              "origem": {"type": "string", "minLength": 1},
+              "informado_por": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    }
+  }
+}

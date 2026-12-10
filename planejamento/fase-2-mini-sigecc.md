@@ -1,6 +1,6 @@
 # Fase 2 (parte A): mini-SIGECC e gabarito
 
-Versão 1, 09/12/2026. Fase SDD: **1 (especificação), aprovada em 09/12/2026**: as 13 decisões da seção 10 foram aceitas como recomendadas. Próximo: passo 3 (testes). Detalha o "SIGECC de exemplo" da seção 4 do [plano de desenvolvimento](plano-desenvolvimento.md). Nenhum arquivo do mini-SIGECC é escrito antes do seu ok.
+Versão 1, 09/12/2026. Fase SDD: **1 (especificação), aprovada em 09/12/2026**: as 13 decisões da seção 10 foram aceitas como recomendadas. Passos 3 (testes) e 4 (arquivos) concluídos em 09/12/2026: os 48 testes de `tests/examples/` passam. Resultado na seção 1.1. Detalha o "SIGECC de exemplo" da seção 4 do [plano de desenvolvimento](plano-desenvolvimento.md). Nenhum arquivo do mini-SIGECC é escrito antes do seu ok.
 
 > **Em que ponto do SDD estamos.** O SDD tem quatro passos: (1) especificar, (2) você revisar, (3) escrever os testes, (4) implementar. Este documento é o passo 1. Ele diz **o que** será escrito e **como saberemos que está certo**, sem escrever o código. Depois do seu ok, o passo 3 cria testes que conferem o próprio mini-SIGECC (seção 9), e só então o passo 4 escreve os arquivos COBOL, JCL etc.
 
@@ -20,6 +20,24 @@ O mini-SIGECC tem três usos:
 2. Os oito trechos do croqui aparecem **literalmente** nas mesmas linhas citadas pelo croqui (seção 4).
 3. `gabarito.yaml` e `evidencias.yaml` existem, passam na validação de formato e batem com os arquivos (seção 9).
 4. A busca de segredos do CI continua verde, sem liberar a pasta inteira.
+
+### 1.1 Situação em 09/12/2026
+
+| # | Critério | Resultado |
+|---|---|---|
+| 1 | 49 arquivos, ~6,2 mil linhas analisáveis | Cumprido em parte: 49 arquivos; **5.724 linhas analisáveis** (5.826 com texto e configuração) |
+| 2 | Oito trechos nas linhas do croqui | Cumprido: conferido byte a byte pelo teste |
+| 3 | Gabarito e evidências validados | Cumprido: schema, citações e leitores independentes batem |
+| 4 | Busca de segredos verde sem liberar a pasta | A confirmar no CI do PR |
+
+Medido por adaptador: programas 17 arquivos e 5.029 linhas; copybooks 6 e 151; JCL 6 e 162; DDL 9 e 174; CICS 6 e 208. Autoria: VALDIR com 43,2% das linhas; autor único em `CCCPMF01`, `CCJUR01` e `CCJUR03`. Redação: 7 segredos, 42 CPFs e 40 e-mails.
+
+Desvios:
+
+- **Menos linhas que o estimado.** Copybooks, JCL, DDL e telas saíram mais curtos que as estimativas da seção 3, e o `CCCPMF01` tem 69 linhas em vez de ~110: o trecho do croqui começa na linha 26 e não deixa espaço para a área de trabalho comum. Os testes aceitam de 5,5 mil a 7 mil linhas.
+- **69% das linhas de programa são rotinas auxiliares geradas** (validação, contadores, log, descrição de códigos). São COBOL plausível, mas sem regra de negócio. Elas existem para pôr os trechos nas mesmas linhas do croqui (decisão D2): o `CCTAR01` precisa de 1.197 linhas antes do trecho. A lógica que importa para os achados (SQL, chamadas, telas, as 12 regras) foi escrita à mão.
+- **`TB_LANCAMENTO` sem dono exclusivo** (seção 3.4) e exemplo do gabarito alinhado ao schema (seção 6.3), feitos no passo 3.
+- **Gerador versionado.** `examples/mini-sigecc/gerador/` recria os arquivos e o gabarito. Ver o `LEIAME.md` da pasta.
 
 **Fora do escopo:** o motor, os adaptadores e a tela. O mini-SIGECC não depende de nada da Fase 1 e pode ser escrito em paralelo a ela.
 
@@ -80,7 +98,7 @@ Linhas são **estimadas**; o gabarito registra as exatas depois que os arquivos 
 |---|---|---|---|---|
 | `CPTARIF.cpy` | Parâmetros de tarifa | CCTAR01, CCTAR02 | ~30 | Trecho nas linhas 10–14; **R$ 18,90** na linha 12; R$ 5.000,00 na linha 11 |
 | `CPCONTA.cpy` | Registro de conta (`CTA-*`) | quase todos | ~60 | — |
-| `CPLANC.cpy` | Registro de lançamento (`LANC-*`) | CCMOV10, CCMOV20, CCCPMF01, CCJUR03, CCJUR05 | ~50 | — |
+| `CPLANC.cpy` | Registro de lançamento (`LANC-*`) | CCMOV10, CCMOV20, CCCPMF01, CCJUR03, CCJUR05, CCCMP01, CCRELBC1, CCSPB01 | ~50 | — |
 | `CPCLI.cpy` | Registro de cliente | CCCLI01, CCABR01 | ~45 | — |
 | `CPEXT.cpy` | Controle de extrato (`EXT-*`) | CCEXT07, CCEXT03 | ~35 | — |
 | `CPPARM.cpy` | Parâmetros gerais (`PRM-*`, `CT-TAXA-MES`) | CCJUR03, CCJUR01, CCCPMF01 | ~40 | Declara `PRM-CPMF-ATIVA` e `PRM-BASE-JUROS`, sem valor: o valor vem de `TB_PARAMETRO` |
@@ -104,7 +122,7 @@ Um `CREATE TABLE` por arquivo, com índices e comentários de coluna.
 |---|---|---|
 | `TB_TARIFA_COBRADA.sql` | Tarifas | ~30 |
 | `TB_PACOTE.sql` | Tarifas | ~25 |
-| `TB_LANCAMENTO.sql` | Movimentação | ~45 |
+| `TB_LANCAMENTO.sql` | Nenhuma exclusiva: é o razão, onde Movimentação, Cheque Especial e IOF lançam (o croqui mostra os três escrevendo) | ~45 |
 | `TB_EXTRATO.sql` | Extrato | ~35 |
 | `TB_BLOQUEIO_JUD.sql` | Bloqueios | ~28 |
 | `TB_RETENCAO_CPMF.sql` | CPMF | ~22 |
@@ -293,9 +311,9 @@ inventario:
   so_redacao: [config/SPBGW.cfg, config/DB2CONN.cfg, massa/CLIENTES-TESTE.txt, docs/LEIAME.txt]
   ignorados: [anexos/TELA-ANTIGA.png]
   sem_fonte:
-    - {nome: CCAUX77,  citado_em: csd/SIGECC.csd}
-    - {nome: CCRELX9,  citado_em: jcl/JBNOT050.jcl}
-    - {nome: CCRELX12, citado_em: jcl/JBNOT050.jcl}
+    - {nome: CCAUX77,  citado_em: {arquivo: csd/SIGECC.csd,   linha: ~40, contem: CCAUX77}}
+    - {nome: CCRELX9,  citado_em: {arquivo: jcl/JBNOT050.jcl, linha: ~5,  contem: CCRELX9}}
+    - {nome: CCRELX12, citado_em: {arquivo: jcl/JBNOT050.jcl, linha: ~20, contem: CCRELX12}}
   regra_de_contagem: linhas físicas, com comentários e linhas em branco
 
 redacao:
@@ -306,7 +324,8 @@ redacao:
 
 capacidades:
   v1:
-    - {id: TAR, dominio: pre, membros: [CCTAR01, CCTAR02], hotspot: null}
+    - {id: TAR, nome: Tarifas, dominio: pre, membros: [CCTAR01, CCTAR02],
+       repositorios_dono: [TB_TARIFA_COBRADA, TB_PACOTE], hotspot: null}
     - {id: EXT, dominio: trn, membros: [CCEXT07], hotspot: escrita_fora_do_dono}
     - {id: JUR, dominio: pre, membros: [CCJUR03, CCJUR01], hotspot: autor_unico}
     - {id: TRB, dominio: trb, membros: [CCJUR05, CCCPMF01]}
@@ -327,20 +346,28 @@ componentes:
        citacao: {arquivo: cobol/batch/CCJUR03.cbl, linha: 101}, variavel: WS-PGM-CALEND}
     - {de: CCTAR01,  para: CPTARIF,   tipo: inclui}
     # ... todas as demais
-  incertezas:
-    - {tipo: chamada_dinamica,  onde: CCJUR03, linha: 101}
-    - {tipo: ponto_de_entrada_sem_tela, onde: TR77}
-    - {tipo: programa_orfao,    onde: CCEXT03}
+
+incertezas:
+  - {id: U-01, fase: 3, tipo: chamada_dinamica, alvo: CCJUR03,
+     citacao: {arquivo: cobol/batch/CCJUR03.cbl, linha: 101}}
+  - {id: U-02, fase: 3, tipo: ponto_de_entrada_sem_tela, alvo: TR77}
+  - {id: U-03, fase: 3, tipo: programa_orfao, alvo: CCEXT03}
+  - {id: U-04, fase: 4, tipo: ordem_de_jobs, alvo: batch, resolvida_por: E-08}
+  # ...
 
 crud:   # C = cria, R = lê, U = atualiza, D = remove
-  CCTAR01:  {TB_TARIFA_COBRADA: C, TB_PACOTE: R, TB_BLOQUEIO_JUD: R, TB_CONTA: R}
-  CCEXT07:  {TB_TARIFA_COBRADA: C, TB_LANCAMENTO: R, TB_EXTRATO: C, TB_CONTA: R}
-  CCCPMF01: {TB_LANCAMENTO: R, TB_RETENCAO_CPMF: {op: C, condicional: PRM-CPMF-ATIVA}, TB_PARAMETRO: R}
-  # ... os 17 programas
-  escritores_multiplos:
+  matriz:
+    CCTAR01:  {TB_TARIFA_COBRADA: C, TB_PACOTE: R, TB_BLOQUEIO_JUD: R, TB_CONTA: R}
+    CCEXT07:  {TB_TARIFA_COBRADA: C, TB_LANCAMENTO: R, TB_EXTRATO: C, TB_CONTA: R}
+    CCCPMF01: {TB_LANCAMENTO: R, TB_RETENCAO_CPMF: {op: C, condicional: PRM-CPMF-ATIVA}, TB_PARAMETRO: R}
+    # ... os programas que acessam tabelas
+  escritores_multiplos:   # calculado da matriz; TB_LANCAMENTO também aparece
     TB_TARIFA_COBRADA: [CCTAR01, CCEXT07]
-  escrita_fora_do_dono:
+  escrita_fora_do_dono:   # só tabelas com dono exclusivo (repositorios_dono)
     - {programa: CCEXT07, repositorio: TB_TARIFA_COBRADA, dono: TAR}
+  recorte_croqui:
+    programas: [CCTAR01, CCTAR02, CCEXT07, CCMOV10, CCJUR03, CCJUR05, CCCPMF01, CCRELBC1]
+    repositorios: [TB_TARIFA_COBRADA, TB_PACOTE, TB_LANCAMENTO, TB_EXTRATO, TB_BLOQUEIO_JUD, TB_RETENCAO_CPMF]
 
 batch:
   jobs:
@@ -363,9 +390,10 @@ batch:
 regras:
   - id: RN-032
     capacidade: TAR
-    texto: Tarifa mensal de manutenção do pacote Essencial é R$ 18,90 (online).
+    texto: "Tarifa mensal de manutenção do pacote Essencial: R$ 18,90 (online)."   # igual ao croqui
     citacao: {arquivo: cobol/online/CCTAR01.cbl, de: 1214, ate: 1223}
-    citacao_extra: {arquivo: copy/CPTARIF.cpy, linha: 12}
+    citacao_extra: {arquivo: copy/CPTARIF.cpy, linha: 12, contem: "18.90"}
+    marcas: [conflito]
     valores: [18.90]
     conflita_com: RN-118
   # ... as 12, tabela 6.5
@@ -496,7 +524,14 @@ O gabarito também pode errar. Por isso, antes de servir de oráculo, ele passa 
 6. **Formato:** `gabarito.yaml` e `evidencias.yaml` passam no JSON Schema; todo alvo de evidência existe no gabarito.
 7. **Croqui × gabarito:** as 12 regras e o recorte CRUD são iguais aos do croqui.
 
-Rodam no CI como os demais testes.
+Além desses sete, o passo 3 acrescentou conferências que protegem o gabarito de erro de digitação:
+
+8. **Ligações e CRUD lidos do código:** leitores simples de `COPY`, `CALL`, `LINK`, `MAPSET` e `EXEC SQL` acham exatamente as ligações e a matriz do gabarito, nem mais nem menos.
+9. **Autoria:** a regra da seção 5.3, aplicada por um contador simples, dá os mesmos números do gabarito.
+10. **Formato:** ASCII, LF, sem espaço no fim da linha; COBOL e JCL até a coluna 72; colunas 1 a 6 vazias no COBOL.
+11. **Fatos desta spec:** 49 arquivos, 44 analisáveis, os 15 achados, as 9 evidências, os 7 segredos nas pastas certas, 42 CPFs e 40 e-mails, as capacidades e os passos do `JBNOT045`.
+
+Arquivos: `examples/mini-sigecc/*.schema.json` e `tests/examples/`. Rodam no CI como os demais testes. Até o passo 4, falham com a mensagem "ainda não existe".
 
 ## 10. Decisões
 

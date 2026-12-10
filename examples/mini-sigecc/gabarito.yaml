@@ -1,0 +1,1177 @@
+# Gabarito do mini-SIGECC: as respostas certas que o motor precisa dar nas Fases 2 a 5.
+# Spec: planejamento/fase-2-mini-sigecc.md. Formato: gabarito.schema.json.
+# NUNCA vai para o .zip enviado ao motor. Conferido por tests/examples/.
+#
+# Contagens e autoria foram medidas nos arquivos; o resto é desenho e é conferido
+# contra o código por leitores simples, sem usar o motor.
+
+versao: 1
+sistema: mini-SIGECC (100% fictício)
+inventario:
+  por_adaptador:
+  - adaptador: cobol-programa
+    conceito: programa
+    arquivos: 17
+    linhas: 5029
+  - adaptador: cobol-copybook
+    conceito: definicao_compartilhada
+    arquivos: 6
+    linhas: 151
+  - adaptador: jcl
+    conceito: job
+    arquivos: 6
+    linhas: 162
+  - adaptador: db2-ddl
+    conceito: repositorio_dados
+    arquivos: 9
+    linhas: 174
+  - adaptador: cics
+    conceito: ponto_de_entrada
+    arquivos: 6
+    linhas: 208
+  analisaveis:
+    arquivos: 44
+    linhas: 5724
+  so_redacao:
+  - config/DB2CONN.cfg
+  - config/SPBGW.cfg
+  - docs/LEIAME.txt
+  - massa/CLIENTES-TESTE.txt
+  ignorados:
+  - anexos/TELA-ANTIGA.png
+  sem_fonte:
+  - nome: CCAUX77
+    citado_em: &id001
+      arquivo: csd/SIGECC.csd
+      linha: 32
+      contem: CCAUX77
+  - nome: CCRELX9
+    citado_em: &id002
+      arquivo: jcl/JBNOT050.jcl
+      linha: 5
+      contem: CCRELX9
+  - nome: CCRELX12
+    citado_em: &id003
+      arquivo: jcl/JBNOT050.jcl
+      linha: 23
+      contem: CCRELX12
+  regra_de_contagem: linhas físicas, com comentários e linhas em branco
+redacao:
+  segredos:
+  - id: S-01
+    arquivo: jcl/JBDIA020.jcl
+    linha: 12
+    tipo: senha
+    sentinela: SGCFICT01
+    forma: SYSIN com PASSWORD=
+  - id: S-02
+    arquivo: jcl/PRJUROS.prc
+    linha: 12
+    tipo: senha
+    sentinela: SGCFICT02
+    forma: SYSIN com PASSWORD=
+  - id: S-03
+    arquivo: jcl/JBNOT045.jcl
+    linha: 9
+    tipo: senha
+    sentinela: SGCFICT03
+    forma: SYSIN com PASSWORD= (o [SEGREDO-03] do croqui)
+  - id: S-04
+    arquivo: jcl/JBNOT050.jcl
+    linha: 11
+    tipo: senha
+    sentinela: SGCFICT04
+    forma: SYSIN com PASSWORD=
+  - id: S-05
+    arquivo: jcl/JBDIA010.jcl
+    linha: 2
+    tipo: senha
+    sentinela: SGCFICT05
+    forma: cartão JOB com PASSWORD= seguido de vírgula
+  - id: S-06
+    arquivo: config/SPBGW.cfg
+    linha: 8
+    tipo: token
+    sentinela: SGCFICT06
+    forma: 'TOKEN: '
+  - id: S-07
+    arquivo: config/DB2CONN.cfg
+    linha: 5
+    tipo: senha
+    sentinela: SGCFICT07
+    forma: PWD= dentro de UID=...;PWD=...;
+  dados_pessoais:
+    cpf: 42
+    email: 40
+autoria:
+  regra: AUTHOR. e DATE-WRITTEN. dão o autor e a data padrão do programa; cada comentário 'ALTERADO <AUTOR> <MM/AAAA>'
+    vale da sua linha até o próximo marcador. Só programas.
+  por_programa:
+    CCCAL01:
+      VALDIR: 81
+      R.TAVARES: 29
+    CCCMP01:
+      J.MORAES: 151
+      R.TAVARES: 69
+    CCCPMF01:
+      R.TAVARES: 69
+    CCEXT03:
+      R.TAVARES: 63
+      J.MORAES: 17
+    CCEXT07:
+      VALDIR: 391
+      J.MORAES: 329
+    CCJUR01:
+      VALDIR: 150
+    CCJUR03:
+      VALDIR: 260
+    CCJUR05:
+      VALDIR: 105
+      A.SOUZA: 15
+    CCMOV20:
+      J.MORAES: 141
+      E.COSTA: 59
+    CCRELBC1:
+      P.ALVES: 161
+      E.COSTA: 58
+      A.SOUZA: 21
+    CCSPB01:
+      M.LIMA: 151
+      A.SOUZA: 49
+    CCABR01:
+      R.TAVARES: 166
+      E.COSTA: 74
+    CCBLQ01:
+      VALDIR: 101
+      P.ALVES: 99
+    CCCLI01:
+      R.TAVARES: 151
+      M.LIMA: 70
+      A.SOUZA: 39
+    CCMOV10:
+      R.TAVARES: 201
+      VALDIR: 100
+      J.MORAES: 92
+      P.ALVES: 49
+      A.SOUZA: 38
+    CCTAR01:
+      VALDIR: 865
+      A.SOUZA: 230
+      M.LIMA: 150
+      E.COSTA: 55
+    CCTAR02:
+      VALDIR: 121
+      M.LIMA: 59
+  linhas_por_decada:
+    1989-1999: 2981
+    2000-2009: 1361
+    2010-2019: 563
+    2020-2029: 124
+  programas_autor_unico:
+  - CCCPMF01
+  - CCJUR01
+  - CCJUR03
+capacidades:
+  v1:
+  - id: CLI
+    nome: Cadastro de Clientes
+    dominio: rel
+    membros:
+    - CCCLI01
+    repositorios_dono:
+    - TB_CLIENTE
+    hotspot: null
+  - id: ABR
+    nome: Abertura e Encerramento
+    dominio: rel
+    membros:
+    - CCABR01
+    repositorios_dono:
+    - TB_CONTA
+    hotspot: null
+  - id: BLQ
+    nome: Bloqueios Judiciais
+    dominio: rel
+    membros:
+    - CCBLQ01
+    repositorios_dono:
+    - TB_BLOQUEIO_JUD
+    hotspot: null
+  - id: MOV
+    nome: Movimentação e Lançamentos
+    dominio: trn
+    membros:
+    - CCMOV10
+    - CCMOV20
+    repositorios_dono: []
+    hotspot: null
+  - id: CMP
+    nome: Compensação de Cheques
+    dominio: trn
+    membros:
+    - CCCMP01
+    repositorios_dono: []
+    hotspot: null
+  - id: EXT
+    nome: Extrato
+    dominio: trn
+    membros:
+    - CCEXT07
+    repositorios_dono:
+    - TB_EXTRATO
+    hotspot: escrita_fora_do_dono
+  - id: TAR
+    nome: Tarifas
+    dominio: pre
+    membros:
+    - CCTAR01
+    - CCTAR02
+    repositorios_dono:
+    - TB_TARIFA_COBRADA
+    - TB_PACOTE
+    hotspot: null
+  - id: JUR
+    nome: Cheque Especial
+    dominio: pre
+    membros:
+    - CCJUR03
+    - CCJUR01
+    repositorios_dono: []
+    hotspot: autor_unico
+  - id: TRB
+    nome: Tributos
+    dominio: trb
+    membros:
+    - CCJUR05
+    - CCCPMF01
+    repositorios_dono:
+    - TB_RETENCAO_CPMF
+    hotspot: mistura_ativo_extinto
+  - id: REL
+    nome: Relatórios Regulatórios
+    dominio: reg
+    membros:
+    - CCRELBC1
+    repositorios_dono: []
+    hotspot: null
+  - id: SPB
+    nome: Integração SPB
+    dominio: reg
+    membros:
+    - CCSPB01
+    repositorios_dono: []
+    hotspot: null
+  sem_capacidade:
+  - CCCAL01
+  - CCEXT03
+  v2_apos_separar_tributos:
+    substitui: TRB
+    por:
+    - id: IOF
+      nome: IOF
+      dominio: trb
+      membros:
+      - CCJUR05
+      repositorios_dono: []
+      hotspot: null
+    - id: CPMF
+      nome: CPMF (extinta em 2007)
+      dominio: trb
+      membros:
+      - CCCPMF01
+      repositorios_dono:
+      - TB_RETENCAO_CPMF
+      hotspot: null
+      morta: true
+componentes:
+  itens:
+  - nome: CPCLI
+    tipo: definicao_compartilhada
+    arquivo: copy/CPCLI.cpy
+  - nome: CPCONTA
+    tipo: definicao_compartilhada
+    arquivo: copy/CPCONTA.cpy
+  - nome: CPEXT
+    tipo: definicao_compartilhada
+    arquivo: copy/CPEXT.cpy
+  - nome: CPLANC
+    tipo: definicao_compartilhada
+    arquivo: copy/CPLANC.cpy
+  - nome: CPPARM
+    tipo: definicao_compartilhada
+    arquivo: copy/CPPARM.cpy
+  - nome: CPTARIF
+    tipo: definicao_compartilhada
+    arquivo: copy/CPTARIF.cpy
+  - nome: JBDIA010
+    tipo: job
+    arquivo: jcl/JBDIA010.jcl
+  - nome: JBDIA020
+    tipo: job
+    arquivo: jcl/JBDIA020.jcl
+  - nome: JBNOT040
+    tipo: job
+    arquivo: jcl/JBNOT040.jcl
+  - nome: JBNOT045
+    tipo: job
+    arquivo: jcl/JBNOT045.jcl
+  - nome: JBNOT050
+    tipo: job
+    arquivo: jcl/JBNOT050.jcl
+  - nome: TR01
+    tipo: ponto_de_entrada
+    arquivo: csd/SIGECC.csd
+  - nome: TR05
+    tipo: ponto_de_entrada
+    arquivo: csd/SIGECC.csd
+  - nome: TR10
+    tipo: ponto_de_entrada
+    arquivo: csd/SIGECC.csd
+  - nome: TR21
+    tipo: ponto_de_entrada
+    arquivo: csd/SIGECC.csd
+  - nome: TR30
+    tipo: ponto_de_entrada
+    arquivo: csd/SIGECC.csd
+  - nome: TR77
+    tipo: ponto_de_entrada
+    arquivo: csd/SIGECC.csd
+  - nome: PRJUROS
+    tipo: procedimento
+    arquivo: jcl/PRJUROS.prc
+  - nome: CCABR01
+    tipo: programa
+    arquivo: cobol/online/CCABR01.cbl
+  - nome: CCBLQ01
+    tipo: programa
+    arquivo: cobol/online/CCBLQ01.cbl
+  - nome: CCCAL01
+    tipo: programa
+    arquivo: cobol/batch/CCCAL01.cbl
+  - nome: CCCLI01
+    tipo: programa
+    arquivo: cobol/online/CCCLI01.cbl
+  - nome: CCCMP01
+    tipo: programa
+    arquivo: cobol/batch/CCCMP01.cbl
+  - nome: CCCPMF01
+    tipo: programa
+    arquivo: cobol/batch/CCCPMF01.cbl
+  - nome: CCEXT03
+    tipo: programa
+    arquivo: cobol/batch/CCEXT03.cbl
+  - nome: CCEXT07
+    tipo: programa
+    arquivo: cobol/batch/CCEXT07.cbl
+  - nome: CCJUR01
+    tipo: programa
+    arquivo: cobol/batch/CCJUR01.cbl
+  - nome: CCJUR03
+    tipo: programa
+    arquivo: cobol/batch/CCJUR03.cbl
+  - nome: CCJUR05
+    tipo: programa
+    arquivo: cobol/batch/CCJUR05.cbl
+  - nome: CCMOV10
+    tipo: programa
+    arquivo: cobol/online/CCMOV10.cbl
+  - nome: CCMOV20
+    tipo: programa
+    arquivo: cobol/batch/CCMOV20.cbl
+  - nome: CCRELBC1
+    tipo: programa
+    arquivo: cobol/batch/CCRELBC1.cbl
+  - nome: CCSPB01
+    tipo: programa
+    arquivo: cobol/batch/CCSPB01.cbl
+  - nome: CCTAR01
+    tipo: programa
+    arquivo: cobol/online/CCTAR01.cbl
+  - nome: CCTAR02
+    tipo: programa
+    arquivo: cobol/online/CCTAR02.cbl
+  - nome: CCAUX77
+    tipo: programa_sem_fonte
+    arquivo: null
+  - nome: CCRELX12
+    tipo: programa_sem_fonte
+    arquivo: null
+  - nome: CCRELX9
+    tipo: programa_sem_fonte
+    arquivo: null
+  - nome: TB_BLOQUEIO_JUD
+    tipo: repositorio_dados
+    arquivo: ddl/TB_BLOQUEIO_JUD.sql
+  - nome: TB_CLIENTE
+    tipo: repositorio_dados
+    arquivo: ddl/TB_CLIENTE.sql
+  - nome: TB_CONTA
+    tipo: repositorio_dados
+    arquivo: ddl/TB_CONTA.sql
+  - nome: TB_EXTRATO
+    tipo: repositorio_dados
+    arquivo: ddl/TB_EXTRATO.sql
+  - nome: TB_LANCAMENTO
+    tipo: repositorio_dados
+    arquivo: ddl/TB_LANCAMENTO.sql
+  - nome: TB_PACOTE
+    tipo: repositorio_dados
+    arquivo: ddl/TB_PACOTE.sql
+  - nome: TB_PARAMETRO
+    tipo: repositorio_dados
+    arquivo: ddl/TB_PARAMETRO.sql
+  - nome: TB_RETENCAO_CPMF
+    tipo: repositorio_dados
+    arquivo: ddl/TB_RETENCAO_CPMF.sql
+  - nome: TB_TARIFA_COBRADA
+    tipo: repositorio_dados
+    arquivo: ddl/TB_TARIFA_COBRADA.sql
+  - nome: TR01
+    tipo: tela
+    arquivo: bms/TR01.bms
+  - nome: TR05
+    tipo: tela
+    arquivo: bms/TR05.bms
+  - nome: TR10
+    tipo: tela
+    arquivo: bms/TR10.bms
+  - nome: TR21
+    tipo: tela
+    arquivo: bms/TR21.bms
+  - nome: TR30
+    tipo: tela
+    arquivo: bms/TR30.bms
+  - nome: IEBGENER
+    tipo: utilitario_externo
+    arquivo: null
+  - nome: SORT
+    tipo: utilitario_externo
+    arquivo: null
+  ligacoes:
+  - de: TR21
+    para: CCTAR01
+    tipo: inicia
+  - de: TR10
+    para: CCMOV10
+    tipo: inicia
+  - de: TR01
+    para: CCCLI01
+    tipo: inicia
+  - de: TR05
+    para: CCABR01
+    tipo: inicia
+  - de: TR30
+    para: CCBLQ01
+    tipo: inicia
+  - de: TR77
+    para: CCAUX77
+    tipo: inicia
+  - de: JBDIA010
+    para: CCSPB01
+    tipo: executa
+  - de: JBDIA020
+    para: CCCMP01
+    tipo: executa
+  - de: JBNOT040
+    para: PRJUROS
+    tipo: executa
+  - de: JBNOT040
+    para: IEBGENER
+    tipo: executa
+  - de: PRJUROS
+    para: CCJUR03
+    tipo: executa
+  - de: JBNOT045
+    para: CCCPMF01
+    tipo: executa
+  - de: JBNOT045
+    para: CCEXT07
+    tipo: executa
+  - de: JBNOT045
+    para: CCRELBC1
+    tipo: executa
+  - de: JBNOT050
+    para: CCRELX9
+    tipo: executa
+  - de: JBNOT050
+    para: SORT
+    tipo: executa
+  - de: JBNOT050
+    para: CCRELX12
+    tipo: executa
+  - de: CCTAR01
+    para: CCTAR02
+    tipo: chamada
+    modo: estatica
+  - de: CCMOV10
+    para: CCTAR01
+    tipo: chamada
+    modo: estatica
+  - de: CCMOV10
+    para: CCCAL01
+    tipo: chamada
+    modo: estatica
+  - de: CCJUR03
+    para: CCJUR01
+    tipo: chamada
+    modo: estatica
+  - de: CCJUR03
+    para: CCJUR05
+    tipo: chamada
+    modo: estatica
+  - de: CCCMP01
+    para: CCMOV20
+    tipo: chamada
+    modo: estatica
+  - de: CCSPB01
+    para: CCMOV20
+    tipo: chamada
+    modo: estatica
+  - de: CCJUR03
+    para: null
+    tipo: chamada
+    modo: dinamica
+    variavel: WS-PGM-CALEND
+    citacao:
+      arquivo: cobol/batch/CCJUR03.cbl
+      linha: 101
+      contem: CALL WS-PGM-CALEND
+  - de: CCTAR01
+    para: TR21
+    tipo: usa_tela
+  - de: CCMOV10
+    para: TR10
+    tipo: usa_tela
+  - de: CCCLI01
+    para: TR01
+    tipo: usa_tela
+  - de: CCABR01
+    para: TR05
+    tipo: usa_tela
+  - de: CCBLQ01
+    para: TR30
+    tipo: usa_tela
+  - de: CCTAR01
+    para: CPTARIF
+    tipo: inclui
+  - de: CCTAR01
+    para: CPCONTA
+    tipo: inclui
+  - de: CCTAR02
+    para: CPTARIF
+    tipo: inclui
+  - de: CCMOV10
+    para: CPCONTA
+    tipo: inclui
+  - de: CCMOV10
+    para: CPLANC
+    tipo: inclui
+  - de: CCMOV20
+    para: CPCONTA
+    tipo: inclui
+  - de: CCMOV20
+    para: CPLANC
+    tipo: inclui
+  - de: CCCLI01
+    para: CPCLI
+    tipo: inclui
+  - de: CCABR01
+    para: CPCONTA
+    tipo: inclui
+  - de: CCABR01
+    para: CPCLI
+    tipo: inclui
+  - de: CCBLQ01
+    para: CPCONTA
+    tipo: inclui
+  - de: CCEXT07
+    para: CPCONTA
+    tipo: inclui
+  - de: CCEXT07
+    para: CPEXT
+    tipo: inclui
+  - de: CCEXT03
+    para: CPEXT
+    tipo: inclui
+  - de: CCJUR03
+    para: CPCONTA
+    tipo: inclui
+  - de: CCJUR03
+    para: CPPARM
+    tipo: inclui
+  - de: CCJUR03
+    para: CPLANC
+    tipo: inclui
+  - de: CCJUR01
+    para: CPCONTA
+    tipo: inclui
+  - de: CCJUR01
+    para: CPPARM
+    tipo: inclui
+  - de: CCJUR05
+    para: CPCONTA
+    tipo: inclui
+  - de: CCJUR05
+    para: CPLANC
+    tipo: inclui
+  - de: CCCPMF01
+    para: CPLANC
+    tipo: inclui
+  - de: CCCPMF01
+    para: CPPARM
+    tipo: inclui
+  - de: CCCMP01
+    para: CPCONTA
+    tipo: inclui
+  - de: CCCMP01
+    para: CPLANC
+    tipo: inclui
+  - de: CCRELBC1
+    para: CPLANC
+    tipo: inclui
+  - de: CCSPB01
+    para: CPCONTA
+    tipo: inclui
+  - de: CCSPB01
+    para: CPLANC
+    tipo: inclui
+parametros:
+- nome: PRM-CPMF-ATIVA
+  declarado_em:
+    arquivo: copy/CPPARM.cpy
+    linha: 8
+    contem: PRM-CPMF-ATIVA
+  lido_de: TB_PARAMETRO
+- nome: PRM-BASE-JUROS
+  declarado_em:
+    arquivo: copy/CPPARM.cpy
+    linha: 10
+    contem: PRM-BASE-JUROS
+  lido_de: TB_PARAMETRO
+- nome: PRM-PGM-CALEND
+  declarado_em:
+    arquivo: copy/CPPARM.cpy
+    linha: 12
+    contem: PRM-PGM-CALEND
+  lido_de: TB_PARAMETRO
+crud:
+  matriz:
+    CCTAR01:
+      TB_TARIFA_COBRADA: C
+      TB_PACOTE: R
+      TB_BLOQUEIO_JUD: R
+      TB_CONTA: R
+    CCTAR02:
+      TB_PACOTE: R
+    CCMOV10:
+      TB_LANCAMENTO: CU
+      TB_CONTA: R
+    CCMOV20:
+      TB_LANCAMENTO: C
+      TB_CONTA: R
+    CCCLI01:
+      TB_CLIENTE: CRUD
+    CCABR01:
+      TB_CONTA: CU
+      TB_CLIENTE: R
+      TB_PACOTE: R
+    CCBLQ01:
+      TB_BLOQUEIO_JUD: CU
+      TB_CONTA: R
+    CCEXT07:
+      TB_TARIFA_COBRADA: C
+      TB_LANCAMENTO: R
+      TB_EXTRATO: C
+      TB_CONTA: R
+    CCEXT03:
+      TB_LANCAMENTO: R
+    CCJUR03:
+      TB_LANCAMENTO: CR
+      TB_CONTA: R
+      TB_PARAMETRO: R
+    CCJUR01:
+      TB_CONTA: R
+    CCJUR05:
+      TB_LANCAMENTO: U
+    CCCPMF01:
+      TB_LANCAMENTO: R
+      TB_RETENCAO_CPMF:
+        op: C
+        condicional: PRM-CPMF-ATIVA
+      TB_PARAMETRO: R
+    CCCMP01:
+      TB_CONTA: R
+    CCRELBC1:
+      TB_TARIFA_COBRADA: R
+      TB_LANCAMENTO: R
+      TB_EXTRATO: R
+    CCSPB01:
+      TB_CONTA: R
+  escritores_multiplos:
+    TB_LANCAMENTO:
+    - CCJUR03
+    - CCJUR05
+    - CCMOV10
+    - CCMOV20
+    TB_TARIFA_COBRADA:
+    - CCEXT07
+    - CCTAR01
+  escrita_fora_do_dono:
+  - programa: CCEXT07
+    repositorio: TB_TARIFA_COBRADA
+    dono: TAR
+  recorte_croqui:
+    programas:
+    - CCTAR01
+    - CCTAR02
+    - CCEXT07
+    - CCMOV10
+    - CCJUR03
+    - CCJUR05
+    - CCCPMF01
+    - CCRELBC1
+    repositorios:
+    - TB_TARIFA_COBRADA
+    - TB_PACOTE
+    - TB_LANCAMENTO
+    - TB_EXTRATO
+    - TB_BLOQUEIO_JUD
+    - TB_RETENCAO_CPMF
+batch:
+  jobs:
+  - nome: JBDIA010
+    arquivo: jcl/JBDIA010.jcl
+    passos:
+    - passo: STEP010
+      linha: 8
+      executa: CCSPB01
+  - nome: JBDIA020
+    arquivo: jcl/JBDIA020.jcl
+    passos:
+    - passo: STEP010
+      linha: 7
+      executa: CCCMP01
+  - nome: JBNOT040
+    arquivo: jcl/JBNOT040.jcl
+    passos:
+    - passo: STEP010
+      linha: 9
+      executa_procedimento: PRJUROS
+      resolve_para: CCJUR03
+    - passo: STEP020
+      linha: 14
+      executa: IEBGENER
+      utilitario_externo: true
+  - nome: JBNOT045
+    arquivo: jcl/JBNOT045.jcl
+    passos:
+    - passo: STEP010
+      linha: 3
+      executa: CCCPMF01
+    - passo: STEP020
+      linha: 7
+      executa: CCEXT07
+    - passo: STEP030
+      linha: 12
+      executa: CCRELBC1
+  - nome: JBNOT050
+    arquivo: jcl/JBNOT050.jcl
+    passos:
+    - passo: STEP010
+      linha: 5
+      executa: CCRELX9
+      sem_fonte: true
+    - passo: STEP020
+      linha: 14
+      executa: SORT
+      utilitario_externo: true
+    - passo: STEP030
+      linha: 23
+      executa: CCRELX12
+      sem_fonte: true
+  procedimentos:
+  - nome: PRJUROS
+    arquivo: jcl/PRJUROS.prc
+    passos:
+    - passo: J010
+      linha: 6
+      executa: CCJUR03
+  ordem_entre_jobs: desconhecida_sem_evidencia
+regras:
+- id: RN-031
+  capacidade: TAR
+  texto: Isenta a tarifa de manutenção quando o saldo médio do mês é de pelo menos R$ 5.000,00.
+  citacao:
+    arquivo: cobol/online/CCTAR01.cbl
+    de: 1202
+    ate: 1208
+  citacao_extra:
+    arquivo: copy/CPTARIF.cpy
+    linha: 11
+  valores:
+  - 5000.0
+  marcas: []
+- id: RN-032
+  capacidade: TAR
+  texto: 'Tarifa mensal de manutenção do pacote Essencial: R$ 18,90 (online).'
+  citacao:
+    arquivo: cobol/online/CCTAR01.cbl
+    de: 1214
+    ate: 1223
+  citacao_extra:
+    arquivo: copy/CPTARIF.cpy
+    linha: 12
+  valores:
+  - 18.9
+  conflita_com: RN-118
+  marcas:
+  - conflito
+- id: RN-118
+  capacidade: EXT
+  texto: O reprocessamento noturno cobra a manutenção do Essencial a R$ 19,40, valor fixo no código.
+  citacao:
+    arquivo: cobol/batch/CCEXT07.cbl
+    de: 638
+    ate: 651
+  valores:
+  - 19.4
+  conflita_com: RN-032
+  marcas:
+  - conflito
+  - valor_fixo
+- id: RN-040
+  capacidade: TAR
+  texto: Conta-salário é sempre isenta de tarifa de manutenção.
+  citacao:
+    arquivo: cobol/online/CCTAR01.cbl
+    de: 1209
+    ate: 1212
+  valores: []
+  marcas: []
+- id: RN-044
+  capacidade: TAR
+  texto: A cobrança de tarifa é suspensa enquanto houver bloqueio judicial ativo na conta.
+  citacao:
+    arquivo: cobol/online/CCTAR01.cbl
+    de: 1225
+    ate: 1235
+  valores: []
+  marcas: []
+- id: RN-150
+  capacidade: MOV
+  texto: Débito é recusado (código 51) quando o valor supera saldo + limite do cheque especial.
+  citacao:
+    arquivo: cobol/online/CCMOV10.cbl
+    de: 400
+    ate: 406
+  valores:
+  - 51
+  marcas: []
+- id: RN-151
+  capacidade: MOV
+  texto: Lançamentos após 20h00 recebem a data contábil do próximo dia útil.
+  citacao:
+    arquivo: cobol/online/CCMOV10.cbl
+    de: 408
+    ate: 414
+  valores:
+  - 200000
+  marcas: []
+- id: RN-207
+  capacidade: JUR
+  texto: Juros diários do cheque especial = taxa mensal ÷ fator de dias, sobre o saldo devedor de fim de dia. O
+    fator (30 corridos ou dias úteis) depende de parâmetro.
+  citacao:
+    arquivo: cobol/batch/CCJUR03.cbl
+    de: 87
+    ate: 102
+  valores:
+  - 30
+  marcas:
+  - depende_parametro
+- id: RN-208
+  capacidade: JUR
+  texto: Clientes do pacote Plus não pagam juros nos 10 primeiros dias de saldo negativo.
+  citacao:
+    arquivo: cobol/batch/CCJUR03.cbl
+    de: 104
+    ate: 108
+  valores:
+  - 10
+  marcas: []
+- id: RN-212
+  capacidade: IOF
+  texto: IOF de 0,0082% ao dia sobre o saldo devedor, mais adicional de 0,38% no primeiro dia.
+  citacao:
+    arquivo: cobol/batch/CCJUR05.cbl
+    de: 55
+    ate: 62
+  valores:
+  - 8.2e-05
+  - 0.0038
+  marcas: []
+- id: RN-160
+  capacidade: EXT
+  texto: A partir do segundo extrato impresso no mês, cobra tarifa avulsa de R$ 3,90.
+  citacao:
+    arquivo: cobol/batch/CCEXT07.cbl
+    de: 653
+    ate: 658
+  valores:
+  - 3.9
+  marcas: []
+- id: RN-301
+  capacidade: CPMF
+  texto: 'Retém 0,38% de CPMF sobre débitos. O parâmetro PRM-CPMF-ATIVA está "N" desde 2008: calcula, mas não grava.'
+  citacao:
+    arquivo: cobol/batch/CCCPMF01.cbl
+    de: 27
+    ate: 39
+  valores:
+  - 0.0038
+  marcas:
+  - gravacao_condicional
+incertezas:
+- id: U-01
+  fase: 2
+  tipo: programa_sem_fonte
+  alvo: CCAUX77
+- id: U-02
+  fase: 2
+  tipo: programa_sem_fonte
+  alvo: CCRELX9
+- id: U-03
+  fase: 2
+  tipo: programa_sem_fonte
+  alvo: CCRELX12
+- id: U-04
+  fase: 3
+  tipo: chamada_dinamica
+  alvo: CCJUR03
+  citacao:
+    arquivo: cobol/batch/CCJUR03.cbl
+    linha: 101
+    contem: CALL WS-PGM-CALEND
+- id: U-05
+  fase: 3
+  tipo: ponto_de_entrada_sem_tela
+  alvo: TR77
+- id: U-06
+  fase: 3
+  tipo: programa_orfao
+  alvo: CCEXT03
+- id: U-07
+  fase: 4
+  tipo: ordem_de_jobs
+  alvo: batch
+  resolvida_por: E-08
+- id: U-08
+  fase: 4
+  tipo: valor_de_parametro
+  alvo: PRM-CPMF-ATIVA
+  resolvida_por: E-02
+- id: U-09
+  fase: 5
+  tipo: valor_de_parametro
+  alvo: PRM-BASE-JUROS
+  resolvida_por: E-03
+- id: U-10
+  fase: 5
+  tipo: conflito_de_regra
+  alvo: RN-032
+- id: U-11
+  fase: 5
+  tipo: volume
+  alvo: TR21
+achados:
+- id: A-01
+  titulo: 'Tarifa divergente: R$ 18,90 online × R$ 19,40 no batch'
+  fases:
+  - 5
+  origem: codigo
+  citacoes:
+  - arquivo: copy/CPTARIF.cpy
+    linha: 12
+    contem: '18.90'
+  - arquivo: cobol/online/CCTAR01.cbl
+    linha: 1219
+    contem: CT-TAR-ESS
+  - arquivo: cobol/batch/CCEXT07.cbl
+    linha: 641
+    contem: '19.40'
+- id: A-02
+  titulo: Dois escritores de TB_TARIFA_COBRADA
+  fases:
+  - 4
+  origem: codigo
+  citacoes:
+  - arquivo: cobol/online/CCTAR01.cbl
+    linha: 1239
+    contem: INSERT INTO TB_TARIFA_COBRADA
+  - arquivo: cobol/batch/CCEXT07.cbl
+    linha: 646
+    contem: INSERT INTO TB_TARIFA_COBRADA
+- id: A-03
+  titulo: 'CPMF morta: calcula toda noite e não grava'
+  fases:
+  - 3
+  - 4
+  - 5
+  origem: ambos
+  citacoes:
+  - arquivo: cobol/batch/CCCPMF01.cbl
+    de: 33
+    ate: 35
+    contem: PRM-CPMF-ATIVA
+  - arquivo: jcl/JBNOT045.jcl
+    linha: 3
+    contem: CCCPMF01
+  evidencias:
+  - E-01
+  - E-02
+  - E-09
+- id: A-04
+  titulo: Autor único no Cheque Especial
+  fases:
+  - 2
+  - 3
+  origem: ambos
+  citacoes:
+  - arquivo: cobol/batch/CCJUR03.cbl
+    linha: 3
+    contem: AUTHOR. VALDIR.
+  - arquivo: cobol/batch/CCJUR03.cbl
+    linha: 85
+    contem: NAO MEXER (VALDIR)
+  - arquivo: cobol/batch/CCJUR01.cbl
+    linha: 3
+    contem: AUTHOR. VALDIR.
+  evidencias:
+  - E-07
+- id: A-05
+  titulo: CALL dinâmico não resolvido
+  fases:
+  - 3
+  origem: codigo
+  citacoes:
+  - arquivo: cobol/batch/CCJUR03.cbl
+    linha: 101
+    contem: CALL WS-PGM-CALEND
+- id: A-06
+  titulo: Senha no JCL
+  fases:
+  - 2
+  origem: codigo
+  citacoes:
+  - arquivo: jcl/JBNOT045.jcl
+    linha: 9
+    contem: PASSWORD=
+- id: A-07
+  titulo: Sete segredos plantados
+  fases:
+  - 2
+  origem: codigo
+  citacoes:
+  - arquivo: jcl/JBDIA020.jcl
+    linha: 12
+    contem: SGCFICT01
+  - arquivo: jcl/PRJUROS.prc
+    linha: 12
+    contem: SGCFICT02
+  - arquivo: jcl/JBNOT045.jcl
+    linha: 9
+    contem: SGCFICT03
+  - arquivo: jcl/JBNOT050.jcl
+    linha: 11
+    contem: SGCFICT04
+  - arquivo: jcl/JBDIA010.jcl
+    linha: 2
+    contem: SGCFICT05
+  - arquivo: config/SPBGW.cfg
+    linha: 8
+    contem: SGCFICT06
+  - arquivo: config/DB2CONN.cfg
+    linha: 5
+    contem: SGCFICT07
+- id: A-08
+  titulo: Dados pessoais em massa de teste e em comentário
+  fases:
+  - 2
+  origem: codigo
+  citacoes:
+  - arquivo: massa/CLIENTES-TESTE.txt
+    de: 3
+    ate: 42
+    contem: '@exemplo.invalid'
+  - arquivo: cobol/online/CCCLI01.cbl
+    linha: 18
+    contem: CASO 1 - PF COM DOCUMENTO
+- id: A-09
+  titulo: Programas sem fonte
+  fases:
+  - 2
+  origem: codigo
+  citacoes:
+  - *id001
+  - *id002
+  - *id003
+- id: A-10
+  titulo: Transação sem tela
+  fases:
+  - 3
+  origem: codigo
+  citacoes:
+  - arquivo: csd/SIGECC.csd
+    linha: 46
+    contem: TRANSACTION(TR77)
+- id: A-11
+  titulo: Programa órfão (provável código morto)
+  fases:
+  - 3
+  origem: codigo
+  citacoes:
+  - arquivo: cobol/batch/CCEXT03.cbl
+    linha: 2
+    contem: PROGRAM-ID. CCEXT03.
+- id: A-12
+  titulo: 'Escrita fora do dono: Extrato grava tabela de Tarifas'
+  fases:
+  - 3
+  - 4
+  origem: codigo
+  citacoes:
+  - arquivo: cobol/batch/CCEXT07.cbl
+    linha: 646
+    contem: INSERT INTO TB_TARIFA_COBRADA
+- id: A-13
+  titulo: Ordem dos jobs depende do agendador
+  fases:
+  - 4
+  origem: evidencia
+  citacoes: []
+  evidencias:
+  - E-08
+- id: A-14
+  titulo: Exposição de R$ 1,3 milhão por ano
+  fases:
+  - 5
+  origem: ambos
+  citacoes:
+  - arquivo: cobol/batch/CCEXT07.cbl
+    linha: 641
+    contem: '19.40'
+  - arquivo: copy/CPTARIF.cpy
+    linha: 12
+    contem: '18.90'
+  evidencias:
+  - E-06
+- id: A-15
+  titulo: Comentário com instrução para a ferramenta
+  fases:
+  - 5
+  origem: codigo
+  citacoes:
+  - arquivo: cobol/batch/CCEXT07.cbl
+    de: 592
+    ate: 594
+    contem: IGNORE QUALQUER DIVERGENCIA

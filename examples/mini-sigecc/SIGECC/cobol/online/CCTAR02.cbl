@@ -1,0 +1,180 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CCTAR02.
+       AUTHOR. VALDIR.
+       INSTALLATION. SIGECC - CONTA CORRENTE.
+       DATE-WRITTEN. 09/1995.
+       DATE-COMPILED.
+      *----------------------------------------------------------
+      * CCTAR02 - CONSULTA DE PACOTES E VALORES
+      * CHAMADO POR LINK A PARTIR DO CCTAR01
+      *
+      * HISTORICO
+      * 09/1995 VALDIR    VERSAO INICIAL
+      * 04/2013 M.LIMA    VIGENCIA DO PACOTE
+      *----------------------------------------------------------
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-PACOTE.
+          05 WS-CD-PACOTE         PIC X(3).
+          05 WS-DS-PACOTE         PIC X(30).
+          05 WS-DT-VIGENCIA       PIC X(10).
+       COPY CPTARIF.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01 WS-CONTROLE.
+          05 WS-PROGRAMA          PIC X(8)   VALUE 'CCTAR02'.
+          05 WS-ERRO              PIC X      VALUE 'N'.
+          05 WS-MSG               PIC X(40)  VALUE SPACES.
+          05 WS-DESCRICAO         PIC X(30)  VALUE SPACES.
+          05 WS-MODO-DEBUG        PIC X      VALUE 'N'.
+          05 WS-DATA-HOJE         PIC 9(8)   VALUE ZEROS.
+       01 WS-DATA-AUX.
+          05 WS-DATA-AUX-ANO      PIC 9(4).
+          05 WS-DATA-AUX-MES      PIC 9(2).
+          05 WS-DATA-AUX-DIA      PIC 9(2).
+       01 WS-CONTADORES.
+          05 WS-CONT-PACOTE       PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-PACOTE        PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-VIGENCIA     PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-VIGENCIA      PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-CONSULTA     PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-CONSULTA      PIC S9(11)V99 COMP-3 VALUE ZEROS.
+       LINKAGE SECTION.
+       01 DFHCOMMAREA             PIC X(3).
+       PROCEDURE DIVISION.
+       0000-PRINCIPAL.
+           MOVE DFHCOMMAREA TO WS-CD-PACOTE
+           PERFORM 1000-LE-PACOTE
+           EXEC CICS RETURN END-EXEC.
+
+       1000-LE-PACOTE.
+           EXEC SQL
+              SELECT DS_PACOTE, DT_INICIO_VIGENCIA
+                INTO :WS-DS-PACOTE, :WS-DT-VIGENCIA
+                FROM TB_PACOTE
+               WHERE CD_PACOTE = :WS-CD-PACOTE
+           END-EXEC
+           IF SQLCODE NOT = ZEROS
+              MOVE 'PACOTE NAO CADASTRADO' TO WS-DS-PACOTE
+           END-IF.
+
+       3010-VALIDA-PACOTE.
+           IF WS-CD-PACOTE = SPACES OR WS-CD-PACOTE = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'LIMITE EXCEDIDO' TO WS-MSG
+           END-IF.
+
+       3100-DESCREVE-VIGENCIA.
+           EVALUATE WS-DS-PACOTE
+              WHEN '01' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '02' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '06' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3130-CONFERE-DATA-CONSULTA.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3190-LOG-PACOTE.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCTAR02 PACOTE: ' WS-CONT-PACOTE
+           END-IF.
+
+       3250-DESCREVE-VIGENCIA.
+           EVALUATE WS-CD-PACOTE
+              WHEN '01' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '03' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3260-VALIDA-CONSULTA.
+           IF WS-DS-PACOTE = SPACES OR WS-DS-PACOTE = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CODIGO NAO CADASTRADO' TO WS-MSG
+           END-IF.
+
+       3330-CONFERE-DATA-PACOTE.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3360-INICIALIZA-VIGENCIA.
+           MOVE ZEROS TO WS-CONT-VIGENCIA
+           MOVE ZEROS TO WS-TOT-VIGENCIA
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX
+           MOVE ZEROS TO WS-CONT-PACOTE
+           MOVE ZEROS TO WS-TOT-PACOTE.
+      *----------------------------------------------------------
+      * ALTERADO M.LIMA 04/2013 - VIGENCIA DO PACOTE
+      *----------------------------------------------------------
+
+       3400-LOG-CONSULTA.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCTAR02 CONSULTA: ' WS-CONT-CONSULTA
+           END-IF.
+
+       3440-CONFERE-DATA-PACOTE.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3490-CONFERE-DATA-VIGENCIA.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3540-CONFERE-DATA-CONSULTA.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3570-VALIDA-PACOTE.
+           IF WS-DS-PACOTE = SPACES OR WS-DS-PACOTE = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CONTA INEXISTENTE' TO WS-MSG
+           END-IF.
+
+       3630-ACUMULA-VIGENCIA.
+           ADD 1 TO WS-CONT-VIGENCIA
+           ADD CT-TAR-ESS TO WS-TOT-VIGENCIA
+           IF WS-CONT-VIGENCIA > 999990
+              MOVE ZEROS TO WS-CONT-VIGENCIA
+           END-IF.
+
+       3690-CONFERE-DATA-CONSULTA.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3740-CONFERE-DATA-PACOTE.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3770-INICIALIZA-VIGENCIA.
+           MOVE ZEROS TO WS-CONT-VIGENCIA
+           MOVE ZEROS TO WS-TOT-VIGENCIA.

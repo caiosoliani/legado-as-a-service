@@ -1,0 +1,240 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CCABR01.
+       AUTHOR. R.TAVARES.
+       INSTALLATION. SIGECC - CONTA CORRENTE.
+       DATE-WRITTEN. 03/1990.
+       DATE-COMPILED.
+      *----------------------------------------------------------
+      * CCABR01 - ABERTURA E ENCERRAMENTO DE CONTA
+      * TRANSACAO TR05 (ONLINE CICS)
+      *
+      * HISTORICO
+      * 03/1990 R.TAVARES VERSAO INICIAL
+      * 07/2015 E.COSTA   MIGRACAO DE PACOTE
+      *----------------------------------------------------------
+       ENVIRONMENT DIVISION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-OPCAO                PIC X.
+       01 WS-DS-PACOTE            PIC X(30).
+       COPY CPCONTA.
+       COPY CPCLI.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01 WS-CONTROLE.
+          05 WS-PROGRAMA          PIC X(8)   VALUE 'CCABR01'.
+          05 WS-ERRO              PIC X      VALUE 'N'.
+          05 WS-MSG               PIC X(40)  VALUE SPACES.
+          05 WS-DESCRICAO         PIC X(30)  VALUE SPACES.
+          05 WS-MODO-DEBUG        PIC X      VALUE 'N'.
+          05 WS-DATA-HOJE         PIC 9(8)   VALUE ZEROS.
+       01 WS-DATA-AUX.
+          05 WS-DATA-AUX-ANO      PIC 9(4).
+          05 WS-DATA-AUX-MES      PIC 9(2).
+          05 WS-DATA-AUX-DIA      PIC 9(2).
+       01 WS-CONTADORES.
+          05 WS-CONT-ABERTURA     PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-ABERTURA      PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-ENCERRAMENTO PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-ENCERRAMENTO  PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-MIGRACAO     PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-MIGRACAO      PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-TITULAR      PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-TITULAR       PIC S9(11)V99 COMP-3 VALUE ZEROS.
+       LINKAGE SECTION.
+       01 DFHCOMMAREA             PIC X(10).
+       PROCEDURE DIVISION.
+       0000-PRINCIPAL.
+           IF EIBCALEN = ZEROS
+              EXEC CICS SEND MAP('TR05M01') MAPSET('TR05')
+                   ERASE
+              END-EXEC
+           ELSE
+              EXEC CICS RECEIVE MAP('TR05M01') MAPSET('TR05')
+              END-EXEC
+              MOVE OPCAOI TO WS-OPCAO
+              IF WS-OPCAO = 'A'
+                 PERFORM 1000-ABRE-CONTA
+              ELSE
+                 PERFORM 2000-ENCERRA-CONTA
+              END-IF
+           END-IF
+           EXEC CICS RETURN TRANSID('TR05') END-EXEC.
+
+       1000-ABRE-CONTA.
+           MOVE CODCLII TO CLI-CODIGO
+           MOVE PACOTEI TO CTA-PACOTE
+           EXEC SQL
+              SELECT NM_CLIENTE INTO :CLI-NOME
+                FROM TB_CLIENTE
+               WHERE CD_CLIENTE = :CLI-CODIGO
+           END-EXEC
+           EXEC SQL
+              SELECT DS_PACOTE INTO :WS-DS-PACOTE
+                FROM TB_PACOTE
+               WHERE CD_PACOTE = :CTA-PACOTE
+           END-EXEC
+           EXEC SQL
+              INSERT INTO TB_CONTA
+                 (NR_CONTA, CD_CLIENTE, CD_PACOTE, TP_CONTA, ST_CONTA)
+              VALUES (:CTA-NUMERO, :CLI-CODIGO, :CTA-PACOTE,
+                      :CTA-TIPO, 'A')
+           END-EXEC.
+
+       2000-ENCERRA-CONTA.
+           MOVE NUMCTAI TO CTA-NUMERO
+           EXEC SQL
+              UPDATE TB_CONTA
+                 SET ST_CONTA = 'E'
+               WHERE NR_CONTA = :CTA-NUMERO
+           END-EXEC.
+
+       3050-DESCREVE-ABERTURA.
+           EVALUATE CTA-PACOTE
+              WHEN '01' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '02' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '06' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3090-LOG-ENCERRAMENTO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCABR01 ENCERRAMENTO: ' WS-CONT-ENCERRAMENTO
+           END-IF.
+
+       3140-LOG-MIGRACAO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCABR01 MIGRACAO: ' WS-CONT-MIGRACAO
+           END-IF.
+
+       3190-LOG-TITULAR.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCABR01 TITULAR: ' WS-CONT-TITULAR
+           END-IF.
+
+       3240-LOG-ABERTURA.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCABR01 ABERTURA: ' WS-CONT-ABERTURA
+           END-IF.
+
+       3280-CONFERE-DATA-ENCERRAMENTO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3350-DESCREVE-MIGRACAO.
+           EVALUATE CTA-PACOTE
+              WHEN '01' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '02' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3380-CONFERE-DATA-TITULAR.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3440-LOG-ABERTURA.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCABR01 ABERTURA: ' WS-CONT-ABERTURA
+           END-IF.
+
+       3470-ACUMULA-ENCERRAMENTO.
+           ADD 1 TO WS-CONT-ENCERRAMENTO
+           ADD CTA-LIMITE-CHESP TO WS-TOT-ENCERRAMENTO
+           IF WS-CONT-ENCERRAMENTO > 999990
+              MOVE ZEROS TO WS-CONT-ENCERRAMENTO
+           END-IF.
+
+       3510-INICIALIZA-MIGRACAO.
+           MOVE ZEROS TO WS-CONT-MIGRACAO
+           MOVE ZEROS TO WS-TOT-MIGRACAO
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX
+           MOVE ZEROS TO WS-CONT-ABERTURA
+           MOVE ZEROS TO WS-TOT-ABERTURA.
+      *----------------------------------------------------------
+      * ALTERADO E.COSTA 07/2015 - MIGRACAO DE PACOTE
+      *----------------------------------------------------------
+
+       3540-CONFERE-DATA-TITULAR.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3580-ACUMULA-ABERTURA.
+           ADD 1 TO WS-CONT-ABERTURA
+           ADD CTA-SALDO TO WS-TOT-ABERTURA
+           IF WS-CONT-ABERTURA > 999990
+              MOVE ZEROS TO WS-CONT-ABERTURA
+           END-IF.
+
+       3620-VALIDA-ENCERRAMENTO.
+           IF CTA-TIPO = SPACES OR CTA-TIPO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CODIGO NAO CADASTRADO' TO WS-MSG
+           END-IF.
+
+       3680-ACUMULA-MIGRACAO.
+           ADD 1 TO WS-CONT-MIGRACAO
+           ADD CTA-LIMITE-CHESP TO WS-TOT-MIGRACAO
+           IF WS-CONT-MIGRACAO > 999990
+              MOVE ZEROS TO WS-CONT-MIGRACAO
+           END-IF.
+
+       3760-DESCREVE-TITULAR.
+           EVALUATE CLI-NOME
+              WHEN '01' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3770-VALIDA-ABERTURA.
+           IF CTA-AGENCIA = SPACES OR CTA-AGENCIA = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'CODIGO NAO CADASTRADO' TO WS-MSG
+           END-IF.
+
+       3830-ACUMULA-ENCERRAMENTO.
+           ADD 1 TO WS-CONT-ENCERRAMENTO
+           ADD CTA-SALDO-FIM-DIA TO WS-TOT-ENCERRAMENTO
+           IF WS-CONT-ENCERRAMENTO > 999990
+              MOVE ZEROS TO WS-CONT-ENCERRAMENTO
+           END-IF.
+
+       3890-CONFERE-DATA-MIGRACAO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3930-ACUMULA-TITULAR.
+           ADD 1 TO WS-CONT-TITULAR
+           ADD CTA-SALDO TO WS-TOT-TITULAR
+           IF WS-CONT-TITULAR > 999990
+              MOVE ZEROS TO WS-CONT-TITULAR
+           END-IF.
+
+       3970-INICIALIZA-ABERTURA.
+           MOVE ZEROS TO WS-CONT-ABERTURA
+           MOVE ZEROS TO WS-TOT-ABERTURA
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX
+           MOVE ZEROS TO WS-CONT-ENCERRAMENTO
+           MOVE ZEROS TO WS-TOT-ENCERRAMENTO.

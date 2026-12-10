@@ -1,0 +1,240 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CCRELBC1.
+       AUTHOR. P.ALVES.
+       INSTALLATION. SIGECC - CONTA CORRENTE.
+       DATE-WRITTEN. 03/2003.
+       DATE-COMPILED.
+      *----------------------------------------------------------
+      * CCRELBC1 - ARQUIVO REGULATORIO DIARIO
+      * JOB JBNOT045, PASSO STEP030
+      *
+      * HISTORICO
+      * 03/2003 P.ALVES   VERSAO INICIAL
+      * 05/2017 E.COSTA   NOVO LEIAUTE
+      * 03/2023 A.SOUZA   CAMPO DE CANAL
+      *----------------------------------------------------------
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ARQ-REG ASSIGN TO ARQREG.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ARQ-REG RECORDING MODE F.
+       01 REG-SAIDA               PIC X(400).
+       WORKING-STORAGE SECTION.
+       01 WS-RELATORIO.
+          05 WS-TP-REGISTRO       PIC X(2).
+          05 WS-CD-TARIFA         PIC X(5).
+          05 WS-VL-TARIFAS        PIC S9(13)V99 COMP-3.
+          05 WS-VL-LANC           PIC S9(13)V99 COMP-3.
+          05 WS-QT-EXTRATOS       PIC S9(9)     COMP.
+          05 WS-DT-PROC           PIC X(10).
+       COPY CPLANC.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01 WS-CONTROLE.
+          05 WS-PROGRAMA          PIC X(8)   VALUE 'CCRELBC1'.
+          05 WS-ERRO              PIC X      VALUE 'N'.
+          05 WS-MSG               PIC X(40)  VALUE SPACES.
+          05 WS-DESCRICAO         PIC X(30)  VALUE SPACES.
+          05 WS-MODO-DEBUG        PIC X      VALUE 'N'.
+          05 WS-DATA-HOJE         PIC 9(8)   VALUE ZEROS.
+       01 WS-DATA-AUX.
+          05 WS-DATA-AUX-ANO      PIC 9(4).
+          05 WS-DATA-AUX-MES      PIC 9(2).
+          05 WS-DATA-AUX-DIA      PIC 9(2).
+       01 WS-CONTADORES.
+          05 WS-CONT-TARIFA       PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-TARIFA        PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-LANCAMENTO   PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-LANCAMENTO    PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-EXTRATO      PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-EXTRATO       PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-ARQUIVO      PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-ARQUIVO       PIC S9(11)V99 COMP-3 VALUE ZEROS.
+          05 WS-CONT-TRAILER      PIC 9(6)   VALUE ZEROS.
+          05 WS-TOT-TRAILER       PIC S9(11)V99 COMP-3 VALUE ZEROS.
+       PROCEDURE DIVISION.
+       0000-PRINCIPAL.
+           ACCEPT WS-DT-PROC FROM SYSIN
+           OPEN OUTPUT ARQ-REG
+           PERFORM 1000-TOTAL-TARIFAS
+           PERFORM 2000-TOTAL-LANCAMENTOS
+           PERFORM 3000-TOTAL-EXTRATOS
+           CLOSE ARQ-REG
+           GOBACK.
+
+       1000-TOTAL-TARIFAS.
+           EXEC SQL
+              SELECT SUM(VL_TARIFA) INTO :WS-VL-TARIFAS
+                FROM TB_TARIFA_COBRADA
+               WHERE DT_COBRANCA = :WS-DT-PROC
+           END-EXEC
+           MOVE WS-VL-TARIFAS TO REG-SAIDA
+           WRITE REG-SAIDA.
+
+       2000-TOTAL-LANCAMENTOS.
+           EXEC SQL
+              SELECT SUM(VL_LANCAMENTO) INTO :WS-VL-LANC
+                FROM TB_LANCAMENTO
+               WHERE DT_CONTABIL = :WS-DT-PROC
+           END-EXEC
+           MOVE WS-VL-LANC TO REG-SAIDA
+           WRITE REG-SAIDA.
+
+       3000-TOTAL-EXTRATOS.
+           EXEC SQL
+              SELECT COUNT(*) INTO :WS-QT-EXTRATOS
+                FROM TB_EXTRATO
+               WHERE DT_REFERENCIA = :WS-DT-PROC
+           END-EXEC
+           MOVE WS-QT-EXTRATOS TO REG-SAIDA
+           WRITE REG-SAIDA.
+
+       3040-LOG-TARIFA.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCRELBC1 TARIFA: ' WS-CONT-TARIFA
+           END-IF.
+
+       3080-CONFERE-DATA-LANCAMENTO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3130-CONFERE-DATA-EXTRATO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3190-LOG-ARQUIVO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCRELBC1 ARQUIVO: ' WS-CONT-ARQUIVO
+           END-IF.
+
+       3240-LOG-TRAILER.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCRELBC1 TRAILER: ' WS-CONT-TRAILER
+           END-IF.
+
+       3270-ACUMULA-TARIFA.
+           ADD 1 TO WS-CONT-TARIFA
+           ADD WS-VL-LANC TO WS-TOT-TARIFA
+           IF WS-CONT-TARIFA > 999990
+              MOVE ZEROS TO WS-CONT-TARIFA
+           END-IF.
+
+       3330-CONFERE-DATA-LANCAMENTO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3360-VALIDA-EXTRATO.
+           IF WS-TP-REGISTRO = SPACES OR WS-TP-REGISTRO = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'LIMITE EXCEDIDO' TO WS-MSG
+           END-IF.
+
+       3430-CONFERE-DATA-ARQUIVO.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3500-DESCREVE-TRAILER.
+           EVALUATE WS-CD-TARIFA
+              WHEN '01' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '04' MOVE 'REGULAR' TO WS-DESCRICAO
+              WHEN '05' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3510-INICIALIZA-TARIFA.
+           MOVE ZEROS TO WS-CONT-TARIFA.
+      *----------------------------------------------------------
+      * ALTERADO E.COSTA 05/2017 - NOVO LEIAUTE
+      *----------------------------------------------------------
+
+       3550-LOG-LANCAMENTO.
+           IF WS-MODO-DEBUG = 'S'
+              DISPLAY 'CCRELBC1 LANCAMENTO: ' WS-CONT-LANCAMENTO
+           END-IF.
+
+       3610-DESCREVE-EXTRATO.
+           EVALUATE WS-TP-REGISTRO
+              WHEN '01' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'SUSPENSA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3620-VALIDA-ARQUIVO.
+           IF WS-CD-TARIFA = SPACES OR WS-CD-TARIFA = LOW-VALUES
+              MOVE 'S' TO WS-ERRO
+              MOVE 'VALOR FORA DA FAIXA' TO WS-MSG
+           END-IF.
+
+       3690-CONFERE-DATA-TRAILER.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3740-CONFERE-DATA-TARIFA.
+           MOVE WS-DATA-HOJE TO WS-DATA-AUX
+           IF WS-DATA-AUX-MES < 01 OR WS-DATA-AUX-MES > 12
+              MOVE 'S' TO WS-ERRO
+              MOVE 'DATA INVALIDA' TO WS-MSG
+           END-IF.
+
+       3810-DESCREVE-LANCAMENTO.
+           EVALUATE WS-TP-REGISTRO
+              WHEN '01' MOVE 'VENCIDA' TO WS-DESCRICAO
+              WHEN '02' MOVE 'LIBERADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '05' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3820-INICIALIZA-EXTRATO.
+           MOVE ZEROS TO WS-CONT-EXTRATO
+           MOVE ZEROS TO WS-TOT-EXTRATO
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX
+           MOVE ZEROS TO WS-CONT-ARQUIVO
+           MOVE ZEROS TO WS-TOT-ARQUIVO.
+      *----------------------------------------------------------
+      * ALTERADO A.SOUZA 03/2023 - CAMPO DE CANAL
+      *----------------------------------------------------------
+
+       3870-DESCREVE-ARQUIVO.
+           EVALUATE WS-CD-TARIFA
+              WHEN '01' MOVE 'EM ANALISE' TO WS-DESCRICAO
+              WHEN '02' MOVE 'CANCELADA' TO WS-DESCRICAO
+              WHEN '03' MOVE 'ENCERRADA' TO WS-DESCRICAO
+              WHEN '04' MOVE 'PENDENTE' TO WS-DESCRICAO
+              WHEN '05' MOVE 'ATIVA' TO WS-DESCRICAO
+              WHEN '06' MOVE 'BLOQUEADA' TO WS-DESCRICAO
+              WHEN OTHER MOVE 'NAO INFORMADO' TO WS-DESCRICAO
+           END-EVALUATE.
+
+       3880-INICIALIZA-TRAILER.
+           MOVE ZEROS TO WS-CONT-TRAILER
+           MOVE ZEROS TO WS-TOT-TRAILER
+           MOVE SPACES TO WS-MSG
+           MOVE SPACES TO WS-DESCRICAO
+           MOVE 'N' TO WS-ERRO
+           INITIALIZE WS-DATA-AUX.
