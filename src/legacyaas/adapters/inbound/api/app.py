@@ -15,7 +15,6 @@ from uuid import UUID
 
 from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 
-from legacyaas.adapters.inbound.api.access import BasicAccessMiddleware
 from legacyaas.adapters.inbound.api.coexistence_router import create_coexistence_router
 from legacyaas.adapters.inbound.dashboard.dashboard_router import create_dashboard_router
 from legacyaas.adapters.inbound.api.dto import (
@@ -26,7 +25,12 @@ from legacyaas.adapters.inbound.api.dto import (
     ReviewRequestDTO,
     RuleDTO,
 )
+from legacyaas.adapters.inbound.web.rotas_acesso import criar_rotas_de_acesso
+from legacyaas.adapters.inbound.web.sessao import MiddlewareDeSessao
+from legacyaas.adapters.outbound.persistence.acesso import RepositorioSqlDeAcesso
 from legacyaas.adapters.outbound.persistence.database import create_database, is_available
+from legacyaas.adapters.outbound.security.senha import CifradorScrypt
+from legacyaas.application.acesso import ServicoDeAcesso
 from legacyaas.application.errors import ProjectNotFound, UnsupportedLanguage
 from legacyaas.config.coexistence_container import CoexistenceContainer
 from legacyaas.config.container import Container
@@ -60,8 +64,17 @@ def create_app(
         description="PoC gratuita: motor de extração COBOL (A), fachada Strangler Fig com shadow/paridade (B) e dashboard unificado (C).",
     )
 
+    # Com ACESSO_SENHA (obrigatória em produção), tudo exige login por convite e a
+    # mesma senha abre o primeiro acesso. Sem ela, só no ambiente local, o app abre
+    # sem login, como na Fase 0.
     if settings.credentials:
-        app.add_middleware(BasicAccessMiddleware, credentials=settings.credentials)
+        acesso = ServicoDeAcesso(
+            RepositorioSqlDeAcesso(database),
+            CifradorScrypt(),
+            segredo_primeiro_acesso=settings.credentials[1],
+        )
+        app.add_middleware(MiddlewareDeSessao, servico=acesso)
+        app.include_router(criar_rotas_de_acesso(acesso, cookie_seguro=settings.producao))
 
     # Público e sem consulta ao banco: as verificações do Render não podem manter o Neon acordado.
     @app.get("/health", tags=["meta"])

@@ -30,6 +30,11 @@ def test_prod_reads_all_variables() -> None:
     assert settings.database_url == PROD["DATABASE_URL"]
     assert settings.credentials == ("grupo", "segredo-de-acesso")
     assert settings.version == "abc123"
+    assert settings.producao  # cookie de sessão só por HTTPS
+
+
+def test_local_nao_e_producao() -> None:
+    assert not Settings.from_env({}).producao
 
 
 @pytest.mark.parametrize("value", [None, "", "  "])

@@ -92,3 +92,41 @@ auditoria = sa.Table(
     sa.Column("hash_anterior", sa.String(64), nullable=False),
     sa.Column("hash", sa.String(64), nullable=False),
 )
+
+usuarios = sa.Table(
+    "usuarios",
+    metadata,
+    sa.Column("id", sa.Uuid(), primary_key=True),
+    sa.Column("nome", sa.String(120), nullable=False),
+    sa.Column("email", sa.String(254), nullable=False, unique=True),
+    sa.Column("cargo", sa.String(120), nullable=False),
+    sa.Column("papel", sa.String(20), nullable=False),
+    sa.Column("senha_hash", sa.String(255), nullable=False),
+    sa.Column("ativo", sa.Boolean(), nullable=False),
+    sa.Column("tentativas", sa.Integer(), nullable=False),
+    sa.Column("bloqueado_ate", DataUTC(), nullable=True),
+    sa.Column("criado_em", DataUTC(), nullable=False),
+)
+
+convites = sa.Table(
+    "convites",
+    metadata,
+    sa.Column("token_hash", sa.String(64), primary_key=True),
+    sa.Column("email", sa.String(254), nullable=False),
+    sa.Column("nome", sa.String(120), nullable=False),
+    sa.Column("cargo", sa.String(120), nullable=False),
+    sa.Column("papel", sa.String(20), nullable=False),
+    sa.Column("criado_por", sa.Uuid(), nullable=True),
+    sa.Column("expira_em", DataUTC(), nullable=False),
+    sa.Column("usado_em", DataUTC(), nullable=True),
+    sa.Column("criado_em", DataUTC(), nullable=False),
+)
+
+sessoes = sa.Table(
+    "sessoes",
+    metadata,
+    sa.Column("token_hash", sa.String(64), primary_key=True),
+    sa.Column("usuario_id", sa.Uuid(), nullable=False),
+    sa.Column("expira_em", DataUTC(), nullable=False),
+    sa.Column("criada_em", DataUTC(), nullable=False),
+)

@@ -22,7 +22,8 @@ Faça uma vez, nesta ordem, com o `render.yaml` já na `main`. Digite os segredo
 | Variables | `APP_URL` | A URL pública, começando com `https://` |
 
 6. **GitHub:** em *Actions*, abra a última execução da `main` e clique em *Re-run all jobs*. O job **Publicar** deve terminar com "No ar".
-7. **Conferência:** abra a URL pública, entre com a senha e depois abra `/health/banco`. O esperado é `{"status":"ok"}`.
+7. **Conferência:** abra a URL pública. O app leva ao login. Abra `/primeiro-acesso`, informe a `ACESSO_SENHA` e crie a sua conta de administrador; a página deixa de existir depois disso. Por fim, abra `/health/banco`. O esperado é `{"status":"ok"}`.
+8. **Equipe:** em `/equipe`, gere um convite para cada pessoa do grupo e mande o link por onde preferir. O link vale uma vez, por 72 horas. Se alguém esquecer a senha, gere um convite novo para o mesmo e-mail.
 
 ## 2. Publicar uma mudança
 
@@ -66,4 +67,6 @@ O comando grava `exportacao-<data>.json` com execuções, eventos, versões e au
 | "Variáveis obrigatórias ausentes" no log do Render | Variáveis do serviço, em *Environment* |
 | `/health/banco` responde 503 | Se o Neon está ativo e se a `DATABASE_URL` do Render está certa |
 | O commit não aparece em `/health` | Log da publicação no Render e o valor de `APP_URL` |
-| Senha vazou | Troque `ACESSO_SENHA` no Render e salve publicando de novo |
+| `ACESSO_SENHA` vazou | Depois do primeiro acesso ela não abre mais nada. Troque no Render mesmo assim |
+| Senha de uma pessoa vazou | Em `/equipe`, desative a pessoa e gere um convite novo para ela. As sessões dela caem na hora |
+| Esqueci minha senha de admin | Peça a outra pessoa admin um convite para o seu e-mail. Por isso, mantenha sempre duas pessoas com papel admin: o app não tem outra forma de recuperar a conta |
