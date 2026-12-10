@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gabarito.schema.json",
+  "title": "Gabarito do mini-SIGECC",
+  "description": "Respostas certas que o motor precisa dar nas Fases 2 a 5. Ver planejamento/fase-2-mini-sigecc.md, seção 6. Os conceitos são genéricos; COBOL, CICS, JCL e DB2 aparecem só no campo 'adaptador'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "versao", "sistema", "inventario", "redacao", "autoria", "capacidades",
+    "componentes", "parametros", "crud", "batch", "regras", "incertezas", "achados"
+  ],
+  "properties": {
+    "versao": {"const": 1},
+    "sistema": {"type": "string", "minLength": 1},
+
+    "inventario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["por_adaptador", "analisaveis", "so_redacao", "ignorados", "sem_fonte", "regra_de_contagem"],
+      "properties": {
+        "por_adaptador": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["adaptador", "conceito", "arquivos", "linhas"],
+            "properties": {
+              "adaptador": {"type": "string", "minLength": 1},
+              "conceito": {"$ref": "#/$defs/conceito"},
+              "arquivos": {"type": "integer", "minimum": 1},
+              "linhas": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
+        "analisaveis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["arquivos", "linhas"],
+          "properties": {
+            "arquivos": {"type": "integer", "minimum": 1},
+            "linhas": {"type": "integer", "minimum": 1}
+          }
+        },
+        "so_redacao": {"type": "array", "items": {"$ref": "#/$defs/caminho"}},
+        "ignorados": {"type": "array", "items": {"$ref": "#/$defs/caminho"}},
+        "sem_fonte": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome", "citado_em"],
+            "properties": {
+              "nome": {"$ref": "#/$defs/nome"},
+              "citado_em": {"$ref": "#/$defs/citacao"}
+            }
+          }
+        },
+        "regra_de_contagem": {"type": "string", "minLength": 1}
+      }
+    },
+
+    "redacao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segredos", "dados_pessoais"],
+      "properties": {
+        "segredos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "arquivo", "linha", "tipo", "sentinela", "forma"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^S-\\d{2}$"},
+              "arquivo": {"$ref": "#/$defs/caminho"},
+              "linha": {"type": "integer", "minimum": 1},
+              "tipo": {"enum": ["senha", "token"]},
+              "sentinela": {"type": "string", "pattern": "^SGCFICT\\d{2}$"},
+              "forma": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "dados_pessoais": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cpf", "email"],
+          "properties": {
+            "cpf": {"type": "integer", "minimum": 0},
+            "email": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+
+    "autoria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["regra", "por_programa", "linhas_por_decada", "programas_autor_unico"],
+      "properties": {
+        "regra": {"type": "string", "minLength": 1},
+        "por_programa": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {"type": "integer", "minimum": 1}
+          }
+        },
+        "linhas_por_decada": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^\\d{4}-\\d{4}$"},
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "programas_autor_unico": {"type": "array", "items": {"$ref": "#/$defs/nome"}}
+      }
+    },
+
+    "capacidades": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v1", "sem_capacidade", "v2_apos_separar_tributos"],
+      "properties": {
+        "v1": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/capacidade"}},
+        "sem_capacidade": {"type": "array", "items": {"$ref": "#/$defs/nome"}},
+        "v2_apos_separar_tributos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["substitui", "por"],
+          "properties": {
+            "substitui": {"$ref": "#/$defs/nome"},
+            "por": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/capacidade"}}
+          }
+        }
+      }
+    },
+
+    "componentes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["itens", "ligacoes"],
+      "properties": {
+        "itens": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome", "tipo", "arquivo"],
+            "properties": {
+              "nome": {"$ref": "#/$defs/nome"},
+              "tipo": {"$ref": "#/$defs/conceito"},
+              "arquivo": {"oneOf": [{"$ref": "#/$defs/caminho"}, {"type": "null"}]}
+            }
+          }
+        },
+        "ligacoes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["de", "para", "tipo"],
+            "properties": {
+              "de": {"$ref": "#/$defs/nome"},
+              "para": {"oneOf": [{"$ref": "#/$defs/nome"}, {"type": "null"}]},
+              "tipo": {"enum": ["inicia", "chamada", "inclui", "executa", "usa_tela"]},
+              "modo": {"enum": ["estatica", "dinamica"]},
+              "variavel": {"type": "string"},
+              "citacao": {"$ref": "#/$defs/citacao"}
+            },
+            "if": {"properties": {"modo": {"const": "dinamica"}}, "required": ["modo"]},
+            "then": {"required": ["variavel", "citacao"], "properties": {"para": {"type": "null"}}}
+          }
+        }
+      }
+    },
+
+    "parametros": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nome", "declarado_em", "lido_de"],
+        "properties": {
+          "nome": {"$ref": "#/$defs/nome"},
+          "declarado_em": {"$ref": "#/$defs/citacao"},
+          "lido_de": {"$ref": "#/$defs/nome"}
+        }
+      }
+    },
+
+    "crud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["matriz", "escritores_multiplos", "escrita_fora_do_dono", "recorte_croqui"],
+      "properties": {
+        "matriz": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {"$ref": "#/$defs/operacao"}
+          }
+        },
+        "escritores_multiplos": {
+          "type": "object",
+          "additionalProperties": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/nome"}}
+        },
+        "escrita_fora_do_dono": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["programa", "repositorio", "dono"],
+            "properties": {
+              "programa": {"$ref": "#/$defs/nome"},
+              "repositorio": {"$ref": "#/$defs/nome"},
+              "dono": {"$ref": "#/$defs/nome"}
+            }
+          }
+        },
+        "recorte_croqui": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["programas", "repositorios"],
+          "properties": {
+            "programas": {"type": "array", "items": {"$ref": "#/$defs/nome"}},
+            "repositorios": {"type": "array", "items": {"$ref": "#/$defs/nome"}}
+          }
+        }
+      }
+    },
+
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jobs", "procedimentos", "ordem_entre_jobs"],
+      "properties": {
+        "jobs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/job"}},
+        "procedimentos": {"type": "array", "items": {"$ref": "#/$defs/job"}},
+        "ordem_entre_jobs": {"const": "desconhecida_sem_evidencia"}
+      }
+    },
+
+    "regras": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "capacidade", "texto", "citacao", "valores", "marcas"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^RN-\\d{3}$"},
+          "capacidade": {"$ref": "#/$defs/nome"},
+          "texto": {"type": "string", "minLength": 1},
+          "citacao": {"$ref": "#/$defs/intervalo"},
+          "citacao_extra": {"$ref": "#/$defs/citacao"},
+          "valores": {"type": "array", "items": {"type": "number"}},
+          "conflita_com": {"type": "string", "pattern": "^RN-\\d{3}$"},
+          "marcas": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"enum": ["conflito", "valor_fixo", "depende_parametro", "gravacao_condicional"]}
+          }
+        }
+      }
+    },
+
+    "incertezas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "fase", "tipo", "alvo"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^U-\\d{2}$"},
+          "fase": {"type": "integer", "minimum": 2, "maximum": 5},
+          "tipo": {
+            "enum": [
+              "programa_sem_fonte", "chamada_dinamica", "ponto_de_entrada_sem_tela",
+              "programa_orfao", "ordem_de_jobs", "valor_de_parametro", "volume", "conflito_de_regra"
+            ]
+          },
+          "alvo": {"$ref": "#/$defs/nome"},
+          "citacao": {"$ref": "#/$defs/citacao"},
+          "resolvida_por": {"type": "string", "pattern": "^E-\\d{2}$"}
+        }
+      }
+    },
+
+    "achados": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "titulo", "fases", "origem", "citacoes"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^A-\\d{2}$"},
+          "titulo": {"type": "string", "minLength": 1},
+          "fases": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 2, "maximum": 5}},
+          "origem": {"enum": ["codigo", "evidencia", "ambos"]},
+          "citacoes": {"type": "array", "items": {"$ref": "#/$defs/citacao"}},
+          "evidencias": {"type": "array", "items": {"type": "string", "pattern": "^E-\\d{2}$"}}
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "nome": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+    "caminho": {
+      "description": "Caminho relativo a examples/mini-sigecc/SIGECC/, com barras normais.",
+      "type": "string",
+      "pattern": "^[a-z]+(/[a-z]+)*/[A-Za-z0-9_.-]+$"
+    },
+    "conceito": {
+      "enum": [
+        "programa", "programa_sem_fonte", "definicao_compartilhada", "job", "procedimento",
+        "utilitario_externo", "ponto_de_entrada", "tela", "repositorio_dados"
+      ]
+    },
+    "citacao": {
+      "description": "Uma linha (linha) ou um intervalo (de, ate). 'contem' é um texto que precisa aparecer nas linhas citadas.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["arquivo"],
+      "properties": {
+        "arquivo": {"$ref": "#/$defs/caminho"},
+        "linha": {"type": "integer", "minimum": 1},
+        "de": {"type": "integer", "minimum": 1},
+        "ate": {"type": "integer", "minimum": 1},
+        "contem": {"type": "string", "minLength": 1}
+      },
+      "oneOf": [
+        {"required": ["linha"], "not": {"anyOf": [{"required": ["de"]}, {"required": ["ate"]}]}},
+        {"required": ["de", "ate"], "not": {"required": ["linha"]}}
+      ]
+    },
+    "intervalo": {
+      "allOf": [{"$ref": "#/$defs/citacao"}, {"required": ["de", "ate"]}]
+    },
+    "operacao": {
+      "oneOf": [
+        {"type": "string", "pattern": "^(?=.)C?R?U?D?$"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "condicional"],
+          "properties": {
+            "op": {"type": "string", "pattern": "^(?=.)C?R?U?D?$"},
+            "condicional": {"$ref": "#/$defs/nome"}
+          }
+        }
+      ]
+    },
+    "capacidade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome", "dominio", "membros"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z]{2,5}$"},
+        "nome": {"type": "string", "minLength": 1},
+        "dominio": {"enum": ["rel", "trn", "pre", "reg", "trb"]},
+        "membros": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nome"}},
+        "repositorios_dono": {"type": "array", "items": {"$ref": "#/$defs/nome"}},
+        "hotspot": {"enum": [null, "escrita_fora_do_dono", "autor_unico", "mistura_ativo_extinto"]},
+        "morta": {"type": "boolean"}
+      }
+    },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nome", "arquivo", "passos"],
+      "properties": {
+        "nome": {"$ref": "#/$defs/nome"},
+        "arquivo": {"$ref": "#/$defs/caminho"},
+        "passos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["passo", "linha"],
+            "properties": {
+              "passo": {"$ref": "#/$defs/nome"},
+              "linha": {"type": "integer", "minimum": 1},
+              "executa": {"$ref": "#/$defs/nome"},
+              "executa_procedimento": {"$ref": "#/$defs/nome"},
+              "resolve_para": {"$ref": "#/$defs/nome"},
+              "sem_fonte": {"type": "boolean"},
+              "utilitario_externo": {"type": "boolean"}
+            },
+            "oneOf": [
+              {"required": ["executa"], "not": {"required": ["executa_procedimento"]}},
+              {"required": ["executa_procedimento", "resolve_para"], "not": {"required": ["executa"]}}
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -15,7 +15,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "httpx>=0.28,<1",  # usado pelo TestClient do FastAPI
+    "jsonschema>=4.25,<5",  # valida o gabarito do mini-SIGECC
     "pytest>=8",
+    "pyyaml>=6.0.2,<7",  # lê gabarito.yaml e evidencias.yaml
     "ruff>=0.17,<0.18",
 ]
 
