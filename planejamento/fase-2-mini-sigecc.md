@@ -1,6 +1,6 @@
 # Fase 2 (parte A): mini-SIGECC e gabarito
 
-Versão 1, 09/12/2026. Fase SDD: **1 (especificação), aguardando sua revisão**. Detalha o "SIGECC de exemplo" da seção 4 do [plano de desenvolvimento](plano-desenvolvimento.md). Nenhum arquivo do mini-SIGECC é escrito antes do seu ok.
+Versão 1, 09/12/2026. Fase SDD: **1 (especificação), aprovada em 09/12/2026**: as 13 decisões da seção 10 foram aceitas como recomendadas. Próximo: passo 3 (testes). Detalha o "SIGECC de exemplo" da seção 4 do [plano de desenvolvimento](plano-desenvolvimento.md). Nenhum arquivo do mini-SIGECC é escrito antes do seu ok.
 
 > **Em que ponto do SDD estamos.** O SDD tem quatro passos: (1) especificar, (2) você revisar, (3) escrever os testes, (4) implementar. Este documento é o passo 1. Ele diz **o que** será escrito e **como saberemos que está certo**, sem escrever o código. Depois do seu ok, o passo 3 cria testes que conferem o próprio mini-SIGECC (seção 9), e só então o passo 4 escreve os arquivos COBOL, JCL etc.
 
@@ -498,9 +498,11 @@ O gabarito também pode errar. Por isso, antes de servir de oráculo, ele passa 
 
 Rodam no CI como os demais testes.
 
-## 10. Decisões para você aprovar
+## 10. Decisões
 
-| # | Decisão | Recomendação | Alternativa |
+Todas aprovadas como recomendadas em 09/12/2026.
+
+| # | Decisão | Aprovado | Alternativa descartada |
 |---|---|---|---|
 | D1 | Local | `examples/mini-sigecc/`, com o código em `SIGECC/` e o gabarito fora dele | `tests/fixtures/mini-sigecc/` |
 | D2 | Linhas das citações | **Iguais às do croqui**: `CCTAR01` com ~1.300 linhas e `CCEXT07` com ~720. ~6,2 mil linhas analisáveis | Linhas próprias do mini (`CCTAR01` 198–243, `CCEXT07` 236–258): ~5,2 mil linhas, mas o croqui e o modo real passam a citar linhas diferentes |
