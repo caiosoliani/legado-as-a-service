@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import pathlib
 
 import pytest
@@ -17,17 +16,6 @@ from legacyaas.adapters.outbound.persistence.database import create_database
 from legacyaas.config.settings import Settings
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-
-
-@pytest.fixture(params=["sqlite", "postgres"])
-def database_url(request: pytest.FixtureRequest, tmp_path: pathlib.Path) -> str:
-    if request.param == "sqlite":
-        return f"sqlite:///{(tmp_path / 'teste.db').as_posix()}"
-    # Banco descartável: o teste apaga o histórico de migrações dele.
-    url = os.environ.get("TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("TEST_DATABASE_URL não definida (o CI define)")
-    return url
 
 
 def test_health_banco_ok(database_url: str) -> None:
@@ -64,9 +52,6 @@ def test_migrations_run_from_scratch_and_can_repeat(
     database_url: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     engine = create_database(database_url)
-    with engine.begin() as connection:
-        connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
-
     monkeypatch.setenv("DATABASE_URL", database_url)
     config = Config(ROOT / "alembic.ini")
     command.upgrade(config, "head")

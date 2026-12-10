@@ -38,7 +38,17 @@ O banco não volta junto. Por isso as migrações só acrescentam: a versão ant
 
 ## 4. Backup
 
-Até a Fase 1 não há dados no banco. Depois, antes de cada apresentação, crie um *branch* no Neon a partir do principal: ele guarda uma cópia daquele momento. O backup fora do Neon, com `pg_dump`, entra na Fase 1.
+Antes de cada apresentação, faça os dois:
+
+1. **No Neon:** crie um *branch* a partir do principal. Ele guarda uma cópia daquele momento.
+2. **Fora do Neon:** exporte as jornadas para um arquivo JSON no notebook. Copie a URL do Neon do site e defina a variável só na sessão do terminal; ela some ao fechar o terminal.
+
+```powershell
+$env:DATABASE_URL = Read-Host "URL do Neon"
+.venv\Scripts\python -m legacyaas.ferramentas.exportar
+```
+
+O comando grava `exportacao-<data>.json` com execuções, eventos, versões e auditoria, e avisa se alguma cadeia de auditoria estiver quebrada. Usuários e senhas não entram no arquivo.
 
 ## 5. Antes de uma apresentação
 
