@@ -107,7 +107,8 @@
        "camada": 4,
        "rotulo": "F4 · RN-160"
       }
-     ]
+     ],
+     "tipo_rotulo": "Replicar dados"
     }
    ]
   },
@@ -136,7 +137,8 @@
        "camada": 4,
        "rotulo": "F4 · RN-207, 208, 212"
       }
-     ]
+     ],
+     "tipo_rotulo": "Manter e documentar"
     }
    ]
   }

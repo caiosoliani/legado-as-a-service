@@ -44,7 +44,8 @@
       "regras": [
        "RN-301"
       ],
-      "morta": true
+      "morta": true,
+      "rotulo_curto": "CPMF (extinta)"
      }
     },
     {

@@ -288,6 +288,8 @@ class Capacidade(_Modelo):
     regras: list[str] = []
     hotspot: Hotspot | None = None
     morta: bool = False
+    rotulo_curto: str | None = None
+    """Nome curto para as pílulas de diferença, quando o nome inteiro é longo demais."""
 
 
 class Componente(_Modelo):

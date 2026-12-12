@@ -30,6 +30,7 @@ from legacyaas.adapters.inbound.api.dto import (
     RuleDTO,
 )
 from legacyaas.adapters.inbound.web.rotas_acesso import criar_rotas_de_acesso
+from legacyaas.adapters.inbound.web.rotas_tela import montar_tela
 from legacyaas.adapters.inbound.web.sessao import MiddlewareDeSessao
 from legacyaas.adapters.outbound.persistence.acesso import RepositorioSqlDeAcesso
 from legacyaas.adapters.outbound.persistence.database import create_database, is_available
@@ -205,8 +206,11 @@ def create_app(
     # Módulo B — APIs de Convivência (Strangler Fig)
     app.include_router(create_coexistence_router(coexistence))
 
-    # Módulo C — Dashboard unificado (serve "/" e "/dashboard")
+    # Módulo C — o painel antigo sai de "/" e fica em "/dashboard" (spec da Fase 1, seção 4.8)
     app.include_router(create_dashboard_router(container, coexistence))
+
+    # A tela da jornada, em "/", e os arquivos dela em "/tela"
+    montar_tela(app, jornada)
 
     return app
 

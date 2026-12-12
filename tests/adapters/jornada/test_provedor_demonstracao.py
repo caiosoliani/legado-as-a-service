@@ -106,7 +106,10 @@ def test_pausas_seguem_o_ritmo_do_croqui(provedor) -> None:
     assert pensou.pausa_ms == 700 + 9 * 90
     assert (graph.pausa_ms, cluster.pausa_ms, read.pausa_ms) == (1100, 900, 600)
     assert graph.conteudo["contagem"] == {"total": 6104, "unidade": "arestas"}
-    assert passos[5].conteudo == {"id": "S1"} and passos[5].pausa_ms == 300
+    # A sugestão vai inteira no evento: a tela desenha o cartão sem ler o roteiro (PR 7a).
+    assert passos[5].conteudo["id"] == "S1" and passos[5].pausa_ms == 300
+    assert passos[5].conteudo["titulo"] == "Tarifas é a melhor primeira fatia"
+    assert {"tipo", "descricao", "risco", "esforco", "camada"} <= set(passos[5].conteudo)
 
 
 def test_cada_camada_conclui_com_conteudo_gate_e_indicadores(provedor) -> None:

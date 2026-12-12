@@ -1,4 +1,4 @@
-"""Router do Módulo C (dashboard). Serve o HTML unificado no mesmo app de A e B."""
+"""Router do Módulo C (dashboard). Serve o HTML unificado em /dashboard; "/" é a tela da jornada."""
 
 from __future__ import annotations
 
@@ -12,10 +12,6 @@ from legacyaas.config.container import Container
 
 def create_dashboard_router(container: Container, coexistence: CoexistenceContainer) -> APIRouter:
     router = APIRouter(tags=["dashboard"])
-
-    @router.get("/", response_class=HTMLResponse)
-    def home() -> str:
-        return render_dashboard(container, coexistence)
 
     @router.get("/dashboard", response_class=HTMLResponse)
     def dashboard() -> str:

@@ -56,7 +56,9 @@ class ProvedorDemonstracao:
             elif isinstance(p, PassoFerramenta):
                 passos.append(_ferramenta(p, valores))
             elif isinstance(p, PassoSugestao):
-                passos.append(Passo(TipoEvento.SUGESTAO, {"id": p.id}, p.pausa_ms))
+                # A sugestão viaja inteira no evento: a tela não conhece o roteiro.
+                sugestao = {"id": p.id, **self._r.sugestoes[p.id].model_dump()}
+                passos.append(Passo(TipoEvento.SUGESTAO, sugestao, p.pausa_ms))
             elif isinstance(p, PassoIncertezas):
                 passos += [Passo(TipoEvento.INCERTEZA, {"texto": t}) for t in self._r.incertezas[camada]]
         return Resultado(tuple(passos), self._conteudo(camada))

@@ -9,7 +9,8 @@
   "titulo": "Regra duplicada com valores divergentes: RN-032 × RN-118",
   "texto": "A manutenção do pacote Essencial custa R$ 18,90 no online e R$ 19,40 no reprocessamento noturno.",
   "exposicao": "R$ 1,3 milhão por ano",
-  "premissa": "Premissa: cerca de 216 mil cobranças por mês passam pelo reprocessamento × R$ 0,50 de diferença × 12 meses. Valor a validar com a área de produtos."
+  "premissa": "Premissa: cerca de 216 mil cobranças por mês passam pelo reprocessamento × R$ 0,50 de diferença × 12 meses. Valor a validar com a área de produtos.",
+  "consequencia": "mais risco de ressarcimento a clientes"
  },
  "regras": [
   {
@@ -166,5 +167,9 @@
  "indicadores": {
   "mapeado": 87,
   "regras": 1847
+ },
+ "layout": {
+  "foco": "CCTAR01",
+  "regra": "RN-032"
  }
 }

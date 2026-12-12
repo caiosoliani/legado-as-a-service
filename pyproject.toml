@@ -16,6 +16,7 @@ dependencies = [
 dev = [
     "httpx>=0.28,<1",  # usado pelo TestClient do FastAPI
     "pytest>=8",
+    "pytest-playwright>=0.7,<1",  # testes de tela (T14 a T16); o navegador é instalado à parte
     "ruff>=0.17,<0.18",
 ]
 
@@ -29,10 +30,15 @@ where = ["src"]
 [tool.setuptools.package-data]
 # O roteiro da demonstração é lido em tempo de execução: precisa ir junto no pacote.
 "legacyaas.adapters.outbound.jornada.demo" = ["roteiro/*.json"]
+# A tela é servida pelo próprio app.
+"legacyaas.adapters.inbound.web" = ["tela/*.html", "tela/css/*.css", "tela/js/*.js"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+# Os testes de tela (Playwright) rodam num job próprio: python -m pytest -m tela
+addopts = ["-m", "not tela"]
+markers = ["tela: abre o navegador; T14 a T16 da spec da Fase 1"]
 
 [tool.ruff]
 target-version = "py311"

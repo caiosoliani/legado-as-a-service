@@ -286,13 +286,16 @@ Os testes atuais continuam passando, com uma exceção prevista: os da senha ún
 | 5 | Login por convite, primeiro acesso e equipe | T10, T11 | 1 |
 | 6a | Roteiro em JSON, porta do provedor e provedor de demonstração | T6 | 0,5 |
 | 6b | Casos de uso, API, SSE e retomada ao ligar | T7, T8, T9 | 1 |
-| 7 | Tela em módulos consumindo a API; Playwright no CI | T14 a T16 | 2 |
+| 7a | Tela em módulos consumindo a API e o SSE; job do Playwright no CI | T14, T16 | 1,5 |
+| 7b | Comparação visual nos dois temas e nos dois tamanhos | T15 | 0,5 |
 | 8 | Ensaio na URL pública e atualização de `operacao.md` | Critérios da seção 1 | 0,5 |
 | | | **Total** | **7** |
 
 Os PRs 3, 4 e 5 não dependem um do outro e podem andar em paralelo, mas os três mexem em `config/container.py`; a migração fica só no PR 4. O 7 depende do 6.
 
 O PR 6 foi dividido em 6a e 6b em 12/12/2026 (decisão 6). O 6b depende do 6a.
+
+O PR 7 foi dividido em 7a e 7b em 12/12/2026 (decisão 13). O 7a depende do 6b; o 7b, do 7a.
 
 ## 10. Decisões
 
@@ -324,6 +327,16 @@ Decididas em 12/12/2026, antes dos testes do PR 6b, conforme a recomendação:
 | 12 | Peças fora da seção 4.8 | Rota `GET /api/v1/execucoes/{id}/fonte` (árvore e código para a tela) e a velocidade gravada em `execucao_iniciada` |
 
 **Pendente para o 6b:** no croqui, a camada 5 guarda no backlog toda sugestão ainda não decidida ("Consolidate"). Como `sugestao_decidida` só sai de comando da jornada, o caso de uso de rodar a camada 5 é quem emite essas decisões, com o agente como autor.
+
+Decididas em 12/12/2026, antes dos testes do PR 7, conforme a recomendação:
+
+| # | Decisão | Escolha |
+|---|---|---|
+| 13 | Tamanho do PR 7 | Dividir: **7a** traz a tela em módulos consumindo a API e o SSE, o job do Playwright no CI, T14 e T16; **7b** traz T15 (as cerca de 70 capturas, com máscaras) |
+| 14 | Com o que T14 e T15 comparam | Ao vivo: o teste abre a referência v1.1 e o sistema no mesmo navegador, leva os dois ao mesmo ponto e compara. A referência anda com o relógio do Playwright; o sistema, com pausas zero. Nenhum PNG no repositório |
+| 15 | Linguagem do Playwright | Python (`pytest-playwright`), só nas dependências de desenvolvimento. O projeto continua sem Node e sem build |
+| 16 | Quem está logado nos testes de tela | O teste cria, pelo primeiro acesso, a conta "Ana Ribeiro, Arquiteta de Soluções". Saudação, avatar e autor batem com a referência; só relógio e hashes são mascarados |
+| 17 | O job novo no CI | Vira o 5º check obrigatório da `main` no merge do 7a. A proteção da branch é alterada pelo usuário, no GitHub |
 
 ## 11. Fora desta fase
 

@@ -146,5 +146,13 @@
  },
  "indicadores": {
   "mapeado": 82
+ },
+ "acoplamento": {
+  "texto": "É escrita por Tarifas (online) e por Extrato (batch noturno), cada uma com o seu próprio valor de tarifa.",
+  "sem_dono": "O dono da tabela ainda não foi confirmado.",
+  "com_dono": "A escrita do CCEXT07 passa a ser tratada como indevida."
+ },
+ "layout": {
+  "foco": "EXT"
  }
 }

@@ -228,10 +228,12 @@
    "tipo": "table",
    "dominio": "trb",
    "descricao": "Tabela DB2 · nada gravado desde 2008",
-   "capacidade": "CPMF"
+   "capacidade": "CPMF",
+   "morto": true
   }
  ],
  "layout": {
+  "foco": "TAR",
   "interiores": {
    "TAR": {
     "pecas": [

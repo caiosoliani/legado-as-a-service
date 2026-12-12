@@ -19,41 +19,25 @@
  ],
  "capacidades": [
   {
-   "id": "CLI",
-   "nome": "Cadastro de Clientes",
-   "dominio": "rel",
-   "programas": 74,
-   "linhas": "96 mil",
-   "risco": 2,
-   "descricao": "Inclusão, alteração e consulta de correntistas PF e PJ.",
+   "id": "EXT",
+   "nome": "Extrato",
+   "dominio": "trn",
+   "programas": 69,
+   "linhas": "102 mil",
+   "risco": 4,
+   "descricao": "Extrato online e consolidado noturno. Também reprocessa tarifas no batch, o que não deveria fazer.",
    "arquivos": [
-    "CCCLI01.cbl",
-    "CPCONTA.cpy"
-   ]
-  },
-  {
-   "id": "ABR",
-   "nome": "Abertura e Encerramento",
-   "dominio": "rel",
-   "programas": 58,
-   "linhas": "71 mil",
-   "risco": 2,
-   "descricao": "Ciclo de vida da conta: abertura, migração de pacote e encerramento.",
-   "arquivos": [
-    "CCABR01.cbl"
-   ]
-  },
-  {
-   "id": "BLQ",
-   "nome": "Bloqueios Judiciais",
-   "dominio": "rel",
-   "programas": 31,
-   "linhas": "38 mil",
-   "risco": 3,
-   "descricao": "Recebe ordens judiciais e bloqueia saldo e cobranças.",
-   "arquivos": [
-    "CCTAR01.cbl"
-   ]
+    "CCEXT07.cbl",
+    "JBNOT045.jcl"
+   ],
+   "regras": [
+    "RN-118",
+    "RN-160"
+   ],
+   "hotspot": {
+    "nivel": "danger",
+    "texto": "Recalcula tarifa por conta própria"
+   }
   },
   {
    "id": "MOV",
@@ -80,27 +64,6 @@
    "linhas": "121 mil",
    "risco": 3,
    "descricao": "Troca de arquivos com a câmara de compensação e devoluções."
-  },
-  {
-   "id": "EXT",
-   "nome": "Extrato",
-   "dominio": "trn",
-   "programas": 69,
-   "linhas": "102 mil",
-   "risco": 4,
-   "descricao": "Extrato online e consolidado noturno. Também reprocessa tarifas no batch, o que não deveria fazer.",
-   "arquivos": [
-    "CCEXT07.cbl",
-    "JBNOT045.jcl"
-   ],
-   "regras": [
-    "RN-118",
-    "RN-160"
-   ],
-   "hotspot": {
-    "nivel": "danger",
-    "texto": "Recalcula tarifa por conta própria"
-   }
   },
   {
    "id": "TAR",
@@ -144,25 +107,41 @@
    }
   },
   {
-   "id": "TRB",
-   "nome": "Tributos",
-   "dominio": "trb",
-   "programas": 23,
-   "linhas": "19 mil",
+   "id": "ABR",
+   "nome": "Abertura e Encerramento",
+   "dominio": "rel",
+   "programas": 58,
+   "linhas": "71 mil",
    "risco": 2,
-   "descricao": "IOF sobre saldo devedor e retenção de CPMF.",
+   "descricao": "Ciclo de vida da conta: abertura, migração de pacote e encerramento.",
    "arquivos": [
-    "CCJUR05.cbl",
-    "CCCPMF01.cbl"
-   ],
-   "regras": [
-    "RN-212",
-    "RN-301"
-   ],
-   "hotspot": {
-    "nivel": "warn",
-    "texto": "Mistura imposto ativo e extinto"
-   }
+    "CCABR01.cbl"
+   ]
+  },
+  {
+   "id": "BLQ",
+   "nome": "Bloqueios Judiciais",
+   "dominio": "rel",
+   "programas": 31,
+   "linhas": "38 mil",
+   "risco": 3,
+   "descricao": "Recebe ordens judiciais e bloqueia saldo e cobranças.",
+   "arquivos": [
+    "CCTAR01.cbl"
+   ]
+  },
+  {
+   "id": "CLI",
+   "nome": "Cadastro de Clientes",
+   "dominio": "rel",
+   "programas": 74,
+   "linhas": "96 mil",
+   "risco": 2,
+   "descricao": "Inclusão, alteração e consulta de correntistas PF e PJ.",
+   "arquivos": [
+    "CCCLI01.cbl",
+    "CPCONTA.cpy"
+   ]
   },
   {
    "id": "REL",
@@ -185,6 +164,27 @@
    "linhas": "74 mil",
    "risco": 3,
    "descricao": "Mensageria com o sistema de pagamentos (TED e afins)."
+  },
+  {
+   "id": "TRB",
+   "nome": "Tributos",
+   "dominio": "trb",
+   "programas": 23,
+   "linhas": "19 mil",
+   "risco": 2,
+   "descricao": "IOF sobre saldo devedor e retenção de CPMF.",
+   "arquivos": [
+    "CCJUR05.cbl",
+    "CCCPMF01.cbl"
+   ],
+   "regras": [
+    "RN-212",
+    "RN-301"
+   ],
+   "hotspot": {
+    "nivel": "warn",
+    "texto": "Mistura imposto ativo e extinto"
+   }
   }
  ],
  "ligacoes": [
@@ -240,6 +240,29 @@
   }
  ],
  "layout": {
+  "dominios": {
+   "trn": {
+    "coluna": 0,
+    "linha": 0,
+    "rotulo": "Transacional"
+   },
+   "pre": {
+    "coluna": 1,
+    "linha": 0,
+    "rotulo": "Preço e crédito",
+    "rotulo_x": 172
+   },
+   "rel": {
+    "coluna": 0,
+    "linha": 1,
+    "rotulo": "Relacionamento"
+   },
+   "reg": {
+    "coluna": 1,
+    "linha": 1,
+    "rotulo": "Regulatório e integrações"
+   }
+  },
   "posicoes": {
    "EXT": {
     "dominio": "trn",
