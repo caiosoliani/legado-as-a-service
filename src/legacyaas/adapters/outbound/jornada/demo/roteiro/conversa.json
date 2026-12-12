@@ -1,0 +1,15 @@
+{
+ "busca": {"nome": "Search", "argumento": "grafo de conhecimento do SIGECC", "resultado": "3 evidências", "pausa_ms": 700},
+ "respostas": [
+  {"padrao": "tarifa",
+   "texto": "Tarifas aparecem em dois lugares: {{c1}} (online, R$ 18,90) e {{c2}} (batch, R$ 19,40). Por isso a tabela TB_TARIFA_COBRADA tem dois escritores.",
+   "refs": {"c1": {"arquivo": "CCTAR01.cbl", "de": 1214, "ate": 1223, "regra": "RN-032"}, "c2": {"arquivo": "CCEXT07.cbl", "de": 638, "ate": 651, "regra": "RN-118"}}},
+  {"padrao": "juros|cheque",
+   "texto": "O cálculo de juros está em {{c1}}. O fator de dias depende de PRM-BASE-JUROS e de um CALL dinâmico, por isso a confiança é baixa.",
+   "refs": {"c1": {"arquivo": "CCJUR03.cbl", "de": 87, "ate": 102, "regra": "RN-207"}}},
+  {"padrao": "cpmf|morto|batch",
+   "texto": "O {{c1}} executa o CCCPMF01 toda noite. O parâmetro PRM-CPMF-ATIVA está \"N\" desde 2008, então ele calcula e não grava ({{c2}}).",
+   "refs": {"c1": {"arquivo": "JBNOT045.jcl", "de": 3, "ate": 3}, "c2": {"arquivo": "CCCPMF01.cbl", "de": 33, "ate": 35, "regra": "RN-301"}}}
+ ],
+ "sem_evidencia": "Não encontrei evidência suficiente para responder sem inventar. Neste protótipo as respostas são roteirizadas; pergunte sobre tarifas, juros ou CPMF. Registrei a pergunta em \"O que ainda não sei\"."
+}

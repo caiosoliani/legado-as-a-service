@@ -26,6 +26,10 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+# O roteiro da demonstração é lido em tempo de execução: precisa ir junto no pacote.
+"legacyaas.adapters.outbound.jornada.demo" = ["roteiro/*.json"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

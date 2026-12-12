@@ -1,0 +1,381 @@
+{
+ "nome": "SIGECC",
+ "ramo": "main",
+ "resumo": {
+  "arquivos": "2.057",
+  "linhas": "1,18 M",
+  "adaptadores": 5
+ },
+ "preparacao": [
+  {
+   "etapa": "Extraindo arquivos",
+   "resultado": "2.057 arquivos"
+  },
+  {
+   "etapa": "Detectando linguagens",
+   "resultado": "COBOL · JCL · DB2 · CICS"
+  },
+  {
+   "etapa": "Mascarando segredos e dados pessoais",
+   "resultado": "7 · 2.314"
+  },
+  {
+   "etapa": "Indexando símbolos",
+   "resultado": "48.912"
+  },
+  {
+   "etapa": "Construindo grafo de chamadas",
+   "resultado": "6.104 arestas"
+  }
+ ],
+ "arvore": [
+  {
+   "pasta": "cobol/online",
+   "arquivos": [
+    {
+     "nome": "CCTAR01.cbl",
+     "dominio": "pre",
+     "hotspot": true
+    },
+    {
+     "nome": "CCTAR02.cbl",
+     "dominio": "pre"
+    },
+    {
+     "nome": "CCMOV10.cbl",
+     "dominio": "trn"
+    },
+    {
+     "nome": "CCCLI01.cbl",
+     "dominio": "rel"
+    },
+    {
+     "nome": "CCABR01.cbl",
+     "dominio": "rel"
+    }
+   ],
+   "mais": 409
+  },
+  {
+   "pasta": "cobol/batch",
+   "arquivos": [
+    {
+     "nome": "CCEXT07.cbl",
+     "dominio": "trn",
+     "hotspot": true
+    },
+    {
+     "nome": "CCJUR03.cbl",
+     "dominio": "pre",
+     "hotspot": true
+    },
+    {
+     "nome": "CCJUR05.cbl",
+     "dominio": "trb"
+    },
+    {
+     "nome": "CCCPMF01.cbl",
+     "dominio": "trb"
+    },
+    {
+     "nome": "CCRELBC1.cbl",
+     "dominio": "reg"
+    }
+   ],
+   "mais": 423
+  },
+  {
+   "pasta": "copy",
+   "arquivos": [
+    {
+     "nome": "CPTARIF.cpy",
+     "dominio": "pre"
+    },
+    {
+     "nome": "CPCONTA.cpy",
+     "dominio": "rel"
+    },
+    {
+     "nome": "CPLANC.cpy",
+     "dominio": "trn"
+    }
+   ],
+   "mais": 612
+  },
+  {
+   "pasta": "jcl",
+   "arquivos": [
+    {
+     "nome": "JBNOT040.jcl",
+     "dominio": "pre"
+    },
+    {
+     "nome": "JBNOT045.jcl",
+     "dominio": "trn",
+     "segredo": true
+    },
+    {
+     "nome": "JBNOT050.jcl",
+     "dominio": "reg"
+    }
+   ],
+   "mais": 315
+  },
+  {
+   "pasta": "ddl",
+   "arquivos": [
+    {
+     "nome": "TB_TARIFA_COBRADA.sql",
+     "dominio": "pre"
+    },
+    {
+     "nome": "TB_LANCAMENTO.sql",
+     "dominio": "trn"
+    },
+    {
+     "nome": "TB_EXTRATO.sql",
+     "dominio": "trn"
+    }
+   ],
+   "mais": 143
+  },
+  {
+   "pasta": "bms",
+   "arquivos": [
+    {
+     "nome": "TR21.bms",
+     "dominio": "pre"
+    },
+    {
+     "nome": "TR10.bms",
+     "dominio": "trn"
+    }
+   ],
+   "mais": 90
+  },
+  {
+   "pasta": "docs",
+   "arquivos": [
+    {
+     "nome": "LEIAME.txt",
+     "dominio": "reg"
+    }
+   ],
+   "mais": 0
+  }
+ ],
+ "codigo": {
+  "CCTAR01.cbl": {
+   "caminho": "cobol/online/CCTAR01.cbl",
+   "inicio": 1198,
+   "total_linhas": 4812,
+   "autor": "VALDIR (71%)",
+   "linhas": [
+    "      *----------------------------------------------------------*",
+    "      * 2100-APURA-ISENCAO                                        *",
+    "      * ALTERADO VALDIR 03/1998 - REGRA SALDO MEDIO               *",
+    "      *----------------------------------------------------------*",
+    "       2100-APURA-ISENCAO.",
+    "           MOVE 'N' TO WS-ISENTO",
+    "           PERFORM 2110-CALC-SALDO-MEDIO",
+    "           IF WS-SALDO-MEDIO >= CT-LIM-ISENCAO",
+    "              MOVE 'S' TO WS-ISENTO",
+    "              MOVE 'ISENCAO SALDO MEDIO' TO WS-MOTIVO",
+    "           END-IF",
+    "           IF CTA-TIPO = 'SL'",
+    "              MOVE 'S' TO WS-ISENTO",
+    "              MOVE 'CONTA SALARIO' TO WS-MOTIVO",
+    "           END-IF.",
+    "",
+    "       2200-CALC-TARIFA-MANUT.",
+    "           IF WS-ISENTO = 'S'",
+    "              MOVE ZEROS TO WS-VLR-TARIFA",
+    "           ELSE",
+    "              EVALUATE CTA-PACOTE",
+    "                 WHEN 'ESS'  MOVE CT-TAR-ESS TO WS-VLR-TARIFA",
+    "                 WHEN 'PLS'  MOVE CT-TAR-PLS TO WS-VLR-TARIFA",
+    "                 WHEN OTHER  MOVE 24.00      TO WS-VLR-TARIFA",
+    "              END-EVALUATE",
+    "           END-IF.",
+    "",
+    "       2300-VERIFICA-BLOQUEIO.",
+    "           EXEC SQL",
+    "              SELECT COUNT(*) INTO :WS-QTD-BLOQ",
+    "                FROM TB_BLOQUEIO_JUD",
+    "               WHERE NR_CONTA    = :CTA-NUMERO",
+    "                 AND ST_BLOQUEIO = 'A'",
+    "           END-EXEC",
+    "           IF WS-QTD-BLOQ > 0",
+    "              MOVE ZEROS TO WS-VLR-TARIFA",
+    "              MOVE 'SUSPENSA BLOQ JUD' TO WS-MOTIVO",
+    "           END-IF.",
+    "",
+    "       2400-GRAVA-COBRANCA.",
+    "           EXEC SQL",
+    "              INSERT INTO TB_TARIFA_COBRADA",
+    "                 (NR_CONTA, CD_TARIFA, VL_TARIFA, DT_COBRANCA)",
+    "              VALUES (:CTA-NUMERO, 'MANUT', :WS-VLR-TARIFA,",
+    "                      CURRENT DATE)",
+    "           END-EXEC."
+   ]
+  },
+  "CCEXT07.cbl": {
+   "caminho": "cobol/batch/CCEXT07.cbl",
+   "inicio": 636,
+   "total_linhas": 3104,
+   "autor": "J.MORAES (2004) · VALDIR",
+   "linhas": [
+    "      * REPROCESSAMENTO NOTURNO - EXTRATO CONSOLIDADO",
+    "      * MANUTENCAO EMERGENCIAL 11/2004 (CHAMADO 88213)",
+    "       3500-REPROC-TARIFA.",
+    "           IF EXT-COBRAR-MANUT = 'S'",
+    "              IF CTA-PACOTE = 'ESS'",
+    "                 MOVE 19.40 TO WS-TARIFA-REPROC",
+    "              ELSE",
+    "                 MOVE 24.00 TO WS-TARIFA-REPROC",
+    "              END-IF",
+    "              EXEC SQL",
+    "                 INSERT INTO TB_TARIFA_COBRADA",
+    "                    (NR_CONTA, CD_TARIFA, VL_TARIFA, DT_COBRANCA)",
+    "                 VALUES (:CTA-NUMERO, 'MANUT', :WS-TARIFA-REPROC,",
+    "                         :WS-DT-PROC)",
+    "              END-EXEC",
+    "           END-IF.",
+    "",
+    "       3600-TARIFA-EXTRATO-AVULSO.",
+    "           IF EXT-QTD-IMPRESSO-MES > 1",
+    "              ADD 1 TO WS-QTD-AVULSO",
+    "              MOVE 3.90 TO WS-VLR-AVULSO",
+    "              PERFORM 3610-GRAVA-AVULSO",
+    "           END-IF."
+   ]
+  },
+  "CCJUR03.cbl": {
+   "caminho": "cobol/batch/CCJUR03.cbl",
+   "inicio": 84,
+   "total_linhas": 2287,
+   "autor": "VALDIR (100%)",
+   "linhas": [
+    "      *--------------------------------------------------------*",
+    "      * CALCULO JUROS CH ESPECIAL - NAO MEXER (VALDIR)          *",
+    "      *--------------------------------------------------------*",
+    "       4000-CALC-JUROS-DIA.",
+    "           IF CTA-SALDO-FIM-DIA < ZEROS",
+    "              COMPUTE WS-SALDO-DEV = CTA-SALDO-FIM-DIA * -1",
+    "              DIVIDE CT-TAXA-MES BY WS-FATOR-DIAS",
+    "                 GIVING WS-TAXA-DIA ROUNDED",
+    "              COMPUTE WS-JUROS-DIA ROUNDED =",
+    "                      WS-SALDO-DEV * WS-TAXA-DIA",
+    "              ADD WS-JUROS-DIA TO CTA-JUROS-ACUM",
+    "           END-IF.",
+    "      * WS-FATOR-DIAS: VER CADERNO. 30 OU DU CONFORME PARAM",
+    "       4010-DEFINE-FATOR.",
+    "           IF PRM-BASE-JUROS = 'C'",
+    "              MOVE 30 TO WS-FATOR-DIAS",
+    "           ELSE",
+    "              CALL WS-PGM-CALEND USING WS-FATOR-DIAS",
+    "           END-IF.",
+    "",
+    "       4100-CARENCIA-PLUS.",
+    "           IF CTA-PACOTE = 'PLS'",
+    "              AND WS-DIAS-NEGATIVO <= 10",
+    "              MOVE ZEROS TO WS-JUROS-DIA",
+    "           END-IF."
+   ]
+  },
+  "CCJUR05.cbl": {
+   "caminho": "cobol/batch/CCJUR05.cbl",
+   "inicio": 55,
+   "total_linhas": 940,
+   "autor": "VALDIR (88%)",
+   "linhas": [
+    "       5000-CALC-IOF.",
+    "           COMPUTE WS-IOF-DIA ROUNDED =",
+    "                   WS-SALDO-DEV * 0.000082",
+    "           IF WS-PRIMEIRO-DIA-DEVEDOR = 'S'",
+    "              COMPUTE WS-IOF-ADIC ROUNDED =",
+    "                      WS-SALDO-DEV * 0.0038",
+    "           END-IF",
+    "           ADD WS-IOF-DIA WS-IOF-ADIC TO CTA-IOF-ACUM."
+   ]
+  },
+  "CCMOV10.cbl": {
+   "caminho": "cobol/online/CCMOV10.cbl",
+   "inicio": 400,
+   "total_linhas": 6310,
+   "autor": "5 autores",
+   "linhas": [
+    "       2000-VALIDA-DEBITO.",
+    "           COMPUTE WS-DISPONIVEL = CTA-SALDO + CTA-LIMITE-CHESP",
+    "           IF LANC-VALOR > WS-DISPONIVEL",
+    "              MOVE '51' TO LANC-COD-RETORNO",
+    "              MOVE 'SALDO INSUFICIENTE' TO LANC-MSG",
+    "              GO TO 2000-EXIT",
+    "           END-IF.",
+    "",
+    "       2100-DATA-CONTABIL.",
+    "           IF LANC-HORA > 200000",
+    "              PERFORM 2110-PROX-DIA-UTIL",
+    "              MOVE WS-PROX-DU TO LANC-DT-CONTABIL",
+    "           ELSE",
+    "              MOVE WS-DT-HOJE TO LANC-DT-CONTABIL",
+    "           END-IF."
+   ]
+  },
+  "CCCPMF01.cbl": {
+   "caminho": "cobol/batch/CCCPMF01.cbl",
+   "inicio": 26,
+   "total_linhas": 612,
+   "autor": "R.TAVARES (1997)",
+   "linhas": [
+    "      * CPMF - LEI 9311/96  ALIQ 0,38%",
+    "       1000-RETEM-CPMF.",
+    "           IF LANC-TIPO = 'D'",
+    "              COMPUTE WS-CPMF ROUNDED = LANC-VALOR * 0.0038",
+    "              PERFORM 1100-GRAVA-RETENCAO",
+    "           END-IF.",
+    "       1100-GRAVA-RETENCAO.",
+    "           IF PRM-CPMF-ATIVA = 'N'",
+    "              GO TO 1100-EXIT",
+    "           END-IF",
+    "           EXEC SQL",
+    "              INSERT INTO TB_RETENCAO_CPMF",
+    "                 VALUES (:LANC-ID, :WS-CPMF, CURRENT DATE)",
+    "           END-EXEC."
+   ]
+  },
+  "CPTARIF.cpy": {
+   "caminho": "copy/CPTARIF.cpy",
+   "inicio": 10,
+   "total_linhas": 64,
+   "autor": "VALDIR",
+   "linhas": [
+    "       01 CT-PARAM-TARIFA.",
+    "          05 CT-LIM-ISENCAO     PIC 9(7)V99 VALUE 5000.00.",
+    "          05 CT-TAR-ESS         PIC 9(3)V99 VALUE 18.90.",
+    "          05 CT-TAR-PLS         PIC 9(3)V99 VALUE 32.50.",
+    "          05 CT-TAR-AVULSO-EXT  PIC 9(3)V99 VALUE 3.90."
+   ]
+  },
+  "JBNOT045.jcl": {
+   "caminho": "jcl/JBNOT045.jcl",
+   "inicio": 1,
+   "total_linhas": 38,
+   "autor": "OPERACAO",
+   "linhas": [
+    "//JBNOT045 JOB (CC,0450),'EXTRATO NOTURNO',CLASS=A,MSGCLASS=X",
+    "//* PASSO 1 - RETENCAO CPMF",
+    "//STEP010  EXEC PGM=CCCPMF01",
+    "//STEPLIB  DD DSN=SIGECC.PROD.LOADLIB,DISP=SHR",
+    "//LANCTOS  DD DSN=SIGECC.LANC.DIARIO,DISP=SHR",
+    "//* PASSO 2 - EXTRATO CONSOLIDADO + REPROC TARIFA",
+    "//STEP020  EXEC PGM=CCEXT07",
+    "//SYSIN    DD *",
+    "  DB2SSID=DBP1 USER=SIGBATCH PASSWORD=[SEGREDO-03]",
+    "/*",
+    "//* PASSO 3 - ARQUIVO REGULATORIO",
+    "//STEP030  EXEC PGM=CCRELBC1"
+   ]
+  }
+ }
+}
