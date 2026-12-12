@@ -1,0 +1,150 @@
+{
+ "tabelas": [
+  {
+   "id": "TB_TARIFA_COBRADA",
+   "nome": "TB_TARIFA_COBRADA",
+   "acoplamento": true,
+   "dono": null
+  },
+  {
+   "id": "TB_PACOTE",
+   "nome": "TB_PACOTE"
+  },
+  {
+   "id": "TB_LANCAMENTO",
+   "nome": "TB_LANCAMENTO"
+  },
+  {
+   "id": "TB_EXTRATO",
+   "nome": "TB_EXTRATO"
+  },
+  {
+   "id": "TB_BLOQUEIO_JUD",
+   "nome": "TB_BLOQUEIO_JUD"
+  },
+  {
+   "id": "TB_RETENCAO_CPMF",
+   "nome": "TB_RETENCAO_CPMF"
+  }
+ ],
+ "programas": [
+  {
+   "id": "CCTAR01",
+   "nome": "CCTAR01",
+   "capacidade": "Tarifas",
+   "acessos": {
+    "TB_TARIFA_COBRADA": "C",
+    "TB_PACOTE": "R",
+    "TB_BLOQUEIO_JUD": "R"
+   }
+  },
+  {
+   "id": "CCTAR02",
+   "nome": "CCTAR02",
+   "capacidade": "Tarifas",
+   "acessos": {
+    "TB_PACOTE": "R"
+   }
+  },
+  {
+   "id": "CCEXT07",
+   "nome": "CCEXT07",
+   "capacidade": "Extrato",
+   "acessos": {
+    "TB_TARIFA_COBRADA": "Cx",
+    "TB_LANCAMENTO": "R",
+    "TB_EXTRATO": "C"
+   }
+  },
+  {
+   "id": "CCMOV10",
+   "nome": "CCMOV10",
+   "capacidade": "Movimentação",
+   "acessos": {
+    "TB_LANCAMENTO": "CU"
+   }
+  },
+  {
+   "id": "CCJUR03",
+   "nome": "CCJUR03",
+   "capacidade": "Cheque Especial",
+   "acessos": {
+    "TB_LANCAMENTO": "CR"
+   }
+  },
+  {
+   "id": "CCJUR05",
+   "nome": "CCJUR05",
+   "capacidade": "IOF",
+   "acessos": {
+    "TB_LANCAMENTO": "U"
+   }
+  },
+  {
+   "id": "CCCPMF01",
+   "nome": "CCCPMF01",
+   "capacidade": "CPMF",
+   "acessos": {
+    "TB_LANCAMENTO": "R",
+    "TB_RETENCAO_CPMF": "C*"
+   }
+  },
+  {
+   "id": "CCRELBC1",
+   "nome": "CCRELBC1",
+   "capacidade": "Regulatório",
+   "acessos": {
+    "TB_TARIFA_COBRADA": "R",
+    "TB_LANCAMENTO": "R",
+    "TB_EXTRATO": "R"
+   }
+  }
+ ],
+ "janela": {
+  "rotulo": "Janela batch noturna (22h00–06h00)",
+  "duracao_min": 480,
+  "marcas": [
+   "22h",
+   "00h",
+   "02h",
+   "04h",
+   "06h"
+  ],
+  "passos": [
+   {
+    "id": "JBNOT040",
+    "nome": "JBNOT040 · juros",
+    "inicio_min": 70,
+    "duracao_min": 60
+   },
+   {
+    "id": "JBNOT045-STEP010",
+    "nome": "JBNOT045 · STEP010 CPMF",
+    "inicio_min": 160,
+    "duracao_min": 40,
+    "desperdicio": true
+   },
+   {
+    "id": "JBNOT045-STEP020",
+    "nome": "JBNOT045 · STEP020 extrato",
+    "inicio_min": 200,
+    "duracao_min": 95
+   },
+   {
+    "id": "JBNOT045-STEP030",
+    "nome": "JBNOT045 · STEP030",
+    "inicio_min": 295,
+    "duracao_min": 20
+   },
+   {
+    "id": "JBNOT050",
+    "nome": "JBNOT050 · regulatório",
+    "inicio_min": 330,
+    "duracao_min": 75
+   }
+  ]
+ },
+ "indicadores": {
+  "mapeado": 82
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "total": 1847,
+ "exibidas": 12,
+ "conflito": {
+  "regras": [
+   "RN-032",
+   "RN-118"
+  ],
+  "titulo": "Regra duplicada com valores divergentes: RN-032 × RN-118",
+  "texto": "A manutenção do pacote Essencial custa R$ 18,90 no online e R$ 19,40 no reprocessamento noturno.",
+  "exposicao": "R$ 1,3 milhão por ano",
+  "premissa": "Premissa: cerca de 216 mil cobranças por mês passam pelo reprocessamento × R$ 0,50 de diferença × 12 meses. Valor a validar com a área de produtos."
+ },
+ "regras": [
+  {
+   "id": "RN-031",
+   "capacidade": "TAR",
+   "texto": "Isenta a tarifa de manutenção quando o saldo médio do mês é de pelo menos R$ 5.000,00.",
+   "origem": {
+    "arquivo": "CCTAR01.cbl",
+    "de": 1202,
+    "ate": 1208
+   },
+   "extra": {
+    "arquivo": "CPTARIF.cpy",
+    "linha": 11
+   },
+   "confianca": 0.94
+  },
+  {
+   "id": "RN-032",
+   "capacidade": "TAR",
+   "texto": "Tarifa mensal de manutenção do pacote Essencial: R$ 18,90 (online).",
+   "origem": {
+    "arquivo": "CCTAR01.cbl",
+    "de": 1214,
+    "ate": 1223
+   },
+   "extra": {
+    "arquivo": "CPTARIF.cpy",
+    "linha": 12
+   },
+   "confianca": 0.91,
+   "conflito_com": "RN-118"
+  },
+  {
+   "id": "RN-118",
+   "capacidade": "EXT",
+   "texto": "O reprocessamento noturno cobra a manutenção do Essencial a R$ 19,40, valor fixo no código.",
+   "origem": {
+    "arquivo": "CCEXT07.cbl",
+    "de": 638,
+    "ate": 651
+   },
+   "confianca": 0.89,
+   "conflito_com": "RN-032"
+  },
+  {
+   "id": "RN-040",
+   "capacidade": "TAR",
+   "texto": "Conta-salário é sempre isenta de tarifa de manutenção.",
+   "origem": {
+    "arquivo": "CCTAR01.cbl",
+    "de": 1209,
+    "ate": 1212
+   },
+   "confianca": 0.92
+  },
+  {
+   "id": "RN-044",
+   "capacidade": "TAR",
+   "texto": "A cobrança de tarifa é suspensa enquanto houver bloqueio judicial ativo na conta.",
+   "origem": {
+    "arquivo": "CCTAR01.cbl",
+    "de": 1225,
+    "ate": 1235
+   },
+   "confianca": 0.87
+  },
+  {
+   "id": "RN-150",
+   "capacidade": "MOV",
+   "texto": "Débito é recusado (código 51) quando o valor supera saldo + limite do cheque especial.",
+   "origem": {
+    "arquivo": "CCMOV10.cbl",
+    "de": 400,
+    "ate": 406
+   },
+   "confianca": 0.95
+  },
+  {
+   "id": "RN-151",
+   "capacidade": "MOV",
+   "texto": "Lançamentos após 20h00 recebem a data contábil do próximo dia útil.",
+   "origem": {
+    "arquivo": "CCMOV10.cbl",
+    "de": 408,
+    "ate": 414
+   },
+   "confianca": 0.88
+  },
+  {
+   "id": "RN-207",
+   "capacidade": "JUR",
+   "texto": "Juros diários do cheque especial = taxa mensal ÷ fator de dias, sobre o saldo devedor de fim de dia. O fator (30 corridos ou dias úteis) depende de parâmetro.",
+   "origem": {
+    "arquivo": "CCJUR03.cbl",
+    "de": 87,
+    "ate": 102
+   },
+   "confianca": 0.62,
+   "revisao": true
+  },
+  {
+   "id": "RN-208",
+   "capacidade": "JUR",
+   "texto": "Clientes do pacote Plus não pagam juros nos 10 primeiros dias de saldo negativo.",
+   "origem": {
+    "arquivo": "CCJUR03.cbl",
+    "de": 104,
+    "ate": 108
+   },
+   "confianca": 0.81
+  },
+  {
+   "id": "RN-212",
+   "capacidade": "IOF",
+   "texto": "IOF de 0,0082% ao dia sobre o saldo devedor, mais adicional de 0,38% no primeiro dia.",
+   "origem": {
+    "arquivo": "CCJUR05.cbl",
+    "de": 55,
+    "ate": 62
+   },
+   "confianca": 0.9
+  },
+  {
+   "id": "RN-160",
+   "capacidade": "EXT",
+   "texto": "A partir do segundo extrato impresso no mês, cobra tarifa avulsa de R$ 3,90.",
+   "origem": {
+    "arquivo": "CCEXT07.cbl",
+    "de": 653,
+    "ate": 658
+   },
+   "confianca": 0.84
+  },
+  {
+   "id": "RN-301",
+   "capacidade": "CPMF",
+   "texto": "Retém 0,38% de CPMF sobre débitos. O parâmetro PRM-CPMF-ATIVA está \"N\" desde 2008: calcula, mas não grava.",
+   "origem": {
+    "arquivo": "CCCPMF01.cbl",
+    "de": 27,
+    "ate": 39
+   },
+   "confianca": 0.93,
+   "inativa": true
+  }
+ ],
+ "correcoes_sugeridas": {
+  "RN-207": {
+   "rotulo": "Base de 30 dias corridos: PRM-BASE-JUROS = 'C' em produção desde 2009 (confirmado por Valdir)",
+   "texto": "Juros diários do cheque especial = taxa mensal ÷ 30 (dias corridos), sobre o saldo devedor de fim de dia. PRM-BASE-JUROS = 'C' em produção desde 2009, confirmado por Valdir."
+  }
+ },
+ "indicadores": {
+  "mapeado": 87,
+  "regras": 1847
+ }
+}
