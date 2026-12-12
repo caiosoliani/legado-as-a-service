@@ -75,6 +75,7 @@ class EstadoJornada:
     execucao_id: UUID
     fonte: str = ""
     modo: str = ""
+    velocidade: float = 1.0
     camadas: dict[int, EstadoCamada] = field(
         default_factory=lambda: {n: EstadoCamada.BLOQUEADA for n in range(NUMERO_DE_CAMADAS)}
     )
@@ -128,6 +129,7 @@ class EstadoJornada:
         tipo, c, n = evento.tipo, evento.conteudo, evento.camada
         if tipo is TipoEvento.EXECUCAO_INICIADA:
             self.fonte, self.modo = c["fonte"], c["modo"]
+            self.velocidade = float(c.get("velocidade", 1))
             self.camadas[0] = EstadoCamada.LIBERADA
         elif tipo is TipoEvento.CAMADA_INICIADA:
             self.camadas[n] = EstadoCamada.RODANDO
@@ -204,9 +206,24 @@ class Jornada:
     # ------------------------------------------------------------ criação
 
     @classmethod
-    def iniciar(cls, execucao_id: UUID, *, fonte: str, modo: str, autor: str, agora: datetime) -> Jornada:
+    def iniciar(
+        cls,
+        execucao_id: UUID,
+        *,
+        fonte: str,
+        modo: str,
+        autor: str,
+        agora: datetime,
+        velocidade: float | None = None,
+    ) -> Jornada:
+        """`velocidade` multiplica o ritmo da narração (1 = o do croqui) e vale para a execução inteira."""
+        conteudo: dict[str, Any] = {"fonte": fonte, "modo": modo}
+        if velocidade is not None:
+            if velocidade <= 0:
+                raise TransicaoInvalida("a velocidade precisa ser positiva")
+            conteudo["velocidade"] = velocidade
         jornada = cls(EstadoJornada(execucao_id=execucao_id))
-        jornada._emitir(TipoEvento.EXECUCAO_INICIADA, {"fonte": fonte, "modo": modo}, autor, agora, camada=None)
+        jornada._emitir(TipoEvento.EXECUCAO_INICIADA, conteudo, autor, agora, camada=None)
         return jornada
 
     @classmethod
