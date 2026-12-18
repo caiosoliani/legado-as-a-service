@@ -1,0 +1,138 @@
+{
+ "camadas": {
+  "1": {
+   "reconhece": {
+    "alvo": "tribut",
+    "acao": "separ|divid"
+   },
+   "ferramentas": [
+    {
+     "nome": "Split",
+     "argumento": "Tributos → IOF + CPMF",
+     "resultado": "2 capacidades",
+     "pausa_ms": 900
+    },
+    {
+     "nome": "Reassign",
+     "argumento": "programas e regras afetados",
+     "resultado": "23 programas · 2 regras",
+     "pausa_ms": 700
+    }
+   ],
+   "resposta": "Feito. Na **v2**, Tributos virou **IOF** (ativo) e **CPMF (extinta em 2007)**, marcada como código morto. Use o botão Diferenças para comparar com a v1. Quando você aprovar, a camada 2 usa estes nomes.",
+   "operacoes": [
+    {
+     "op": "remover",
+     "lista": "capacidades",
+     "id": "TRB"
+    },
+    {
+     "op": "incluir",
+     "lista": "capacidades",
+     "item": {
+      "id": "CPMF",
+      "nome": "CPMF (extinta em 2007)",
+      "dominio": "trb",
+      "programas": 14,
+      "linhas": "11 mil",
+      "risco": 1,
+      "descricao": "Retenção de CPMF. O imposto acabou em 2007, mas o passo ainda roda toda noite.",
+      "arquivos": [
+       "CCCPMF01.cbl",
+       "JBNOT045.jcl"
+      ],
+      "regras": [
+       "RN-301"
+      ],
+      "morta": true
+     }
+    },
+    {
+     "op": "incluir",
+     "lista": "capacidades",
+     "item": {
+      "id": "IOF",
+      "nome": "IOF",
+      "dominio": "trb",
+      "programas": 9,
+      "linhas": "8 mil",
+      "risco": 2,
+      "descricao": "IOF diário e adicional sobre saldo devedor do cheque especial.",
+      "arquivos": [
+       "CCJUR05.cbl"
+      ],
+      "regras": [
+       "RN-212"
+      ]
+     }
+    }
+   ]
+  },
+  "2": {
+   "reconhece": {
+    "alvo": "cpmf",
+    "acao": "mort"
+   },
+   "ferramentas": [
+    {
+     "nome": "Mark",
+     "argumento": "CCCPMF01 como código morto",
+     "pausa_ms": 800
+    },
+    {
+     "nome": "Propagate",
+     "argumento": "dependentes de CCCPMF01",
+     "resultado": "JBNOT045 STEP010",
+     "pausa_ms": 700
+    }
+   ],
+   "resposta": "Marquei o **CCCPMF01** como código morto na v2. O STEP010 do JBNOT045 vai aparecer na camada 3 como candidato a desligamento.",
+   "operacoes": [
+    {
+     "op": "alterar",
+     "lista": "componentes",
+     "id": "CCCPMF01",
+     "campos": {
+      "morto": true
+     }
+    }
+   ]
+  },
+  "3": {
+   "reconhece": {
+    "alvo": "tarif",
+    "acao": "don[oa]"
+   },
+   "ferramentas": [
+    {
+     "nome": "Set owner",
+     "argumento": "TB_TARIFA_COBRADA → Tarifas",
+     "pausa_ms": 800
+    }
+   ],
+   "resposta": "Registrei **Tarifas como dona** da TB_TARIFA_COBRADA. A escrita do CCEXT07 agora aparece como indevida e entra no plano da primeira fatia.",
+   "operacoes": [
+    {
+     "op": "alterar",
+     "lista": "tabelas",
+     "id": "TB_TARIFA_COBRADA",
+     "campos": {
+      "dono": "TAR"
+     }
+    }
+   ]
+  }
+ },
+ "recusa": "No modo demonstração, só o ajuste principal desta camada está roteirizado (**{ajuste}**). Este pedido chega com o motor de análise, na Fase 3. Nada mudou na camada.",
+ "recusa_sem_ajuste": "No modo demonstração, esta camada não tem ajuste roteirizado. Este pedido chega com o motor de análise, na Fase 3. Nada mudou na camada.",
+ "sem_mudanca": "Esse ajuste já está na versão atual. Nada mudou na camada.",
+ "gerar_de_novo": {
+  "ferramenta": {
+   "nome": "Regenerate",
+   "argumento": "camada {camada}",
+   "resultado": "sem mudança estrutural",
+   "pausa_ms": 1200
+  },
+  "resposta": "Gerei de novo e o resultado foi **estruturalmente igual**. É um bom sinal de estabilidade: a estrutura vem do parser, e o modelo só nomeia e explica."
+ }
+}

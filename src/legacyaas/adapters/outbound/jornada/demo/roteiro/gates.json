@@ -1,0 +1,79 @@
+{
+ "0": {
+  "titulo": "Inventário pronto para revisão",
+  "itens": [
+   "2.013 arquivos analisáveis em 5 adaptadores",
+   "7 segredos e 2.314 dados pessoais mascarados",
+   "3 load modules sem fonte: só estrutura"
+  ],
+  "confianca": 0.97,
+  "botao": "Confirmar escopo e mapear capacidades",
+  "ajustes": []
+ },
+ "1": {
+  "titulo": "Mapa de capacidades pronto para revisão",
+  "itens": [
+   "11 capacidades em 4 domínios",
+   "725 de 842 programas atribuídos",
+   "2 hotspots: Extrato e Cheque Especial"
+  ],
+  "confianca": 0.84,
+  "botao": "Aprovar e aprofundar em componentes",
+  "ajustes": [
+   "Separe Tributos em IOF (ativo) e CPMF (extinta)",
+   "Junte Compensação e Movimentação"
+  ],
+  "ajuste_principal": 0
+ },
+ "2": {
+  "titulo": "Componentes prontos para revisão",
+  "itens": [
+   "18 componentes nas 4 capacidades priorizadas",
+   "1 escrita fora do dono (CCEXT07)",
+   "1 CALL dinâmico não resolvido"
+  ],
+  "confianca": 0.81,
+  "botao": "Aprovar e mapear fluxos e dados",
+  "ajustes": [
+   "Marque CCCPMF01 como código morto",
+   "Mova CCEXT07 para Tarifas"
+  ],
+  "ajuste_principal": 0
+ },
+ "3": {
+  "titulo": "Fluxos e dados prontos para revisão",
+  "itens": [
+   "Matriz CRUD de 8 programas × 6 tabelas",
+   "1 ponto de acoplamento: TB_TARIFA_COBRADA",
+   "40 min/noite desperdiçados no JBNOT045"
+  ],
+  "confianca": 0.86,
+  "botao": "Aprovar e extrair regras",
+  "ajustes": [
+   "Confirme Tarifas como dona de TB_TARIFA_COBRADA"
+  ],
+  "ajuste_principal": 0
+ },
+ "4": {
+  "titulo": "Regras prontas para revisão",
+  "itens": [
+   "1.847 regras encontradas, 12 exibidas pelo filtro",
+   "1 conflito: RN-032 × RN-118",
+   "5 regras abaixo de 0,90 pedem decisão individual"
+  ],
+  "confianca": 0.86,
+  "botao": "Aprovar regras e montar o roadmap",
+  "ajustes": []
+ },
+ "5": {
+  "titulo": "Roadmap pronto para revisão",
+  "itens": [
+   "4 ondas, da CPMF ao Cheque Especial",
+   "Primeira fatia: Tarifas, com shadowing",
+   "1 decisão de negócio pendente"
+  ],
+  "confianca": 0.8,
+  "botao": "Aprovar roadmap e concluir",
+  "ajustes": []
+ }
+}

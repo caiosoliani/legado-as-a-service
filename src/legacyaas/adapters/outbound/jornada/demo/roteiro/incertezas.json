@@ -1,0 +1,24 @@
+{
+ "0": [
+  "3 load modules sem fonte (CCRELX9, CCRELX12, CCAUX77)",
+  "41 arquivos binários ignorados"
+ ],
+ "1": [
+  "117 programas ainda sem capacidade atribuída (provável código morto)",
+  "A fronteira entre Compensação e Movimentação foi inferida pelo prefixo dos nomes"
+ ],
+ "2": [
+  "CALL dinâmico em CCJUR03, linha 101: o destino depende de parâmetro",
+  "A transação TR77 não tem mapa BMS no repositório"
+ ],
+ "3": [
+  "A ordem real dos jobs depende do agendador, que não veio no repositório"
+ ],
+ "4": [
+  "RN-032 × RN-118: qual valor está vigente? É decisão de negócio",
+  "RN-207: o fator de dias depende de PRM-BASE-JUROS"
+ ],
+ "5": [
+  "Volume real da TR21 em produção, para dimensionar o shadowing"
+ ]
+}

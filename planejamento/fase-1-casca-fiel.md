@@ -284,12 +284,15 @@ Os testes atuais continuam passando, com uma exceção prevista: os da senha ún
 | 3 | Domínio da jornada, eventos, versões, diferenças e auditoria | T1 a T5, T13 | 1 |
 | 4 | Migração, repositórios e exportação | T8 (parte do banco), T12 | 0,5 |
 | 5 | Login por convite, primeiro acesso e equipe | T10, T11 | 1 |
-| 6 | Roteiro em JSON, provedor de demonstração, API e SSE | T6, T7, T8, T9 | 1,5 |
+| 6a | Roteiro em JSON, porta do provedor e provedor de demonstração | T6 | 0,5 |
+| 6b | Casos de uso, API, SSE e retomada ao ligar | T7, T8, T9 | 1 |
 | 7 | Tela em módulos consumindo a API; Playwright no CI | T14 a T16 | 2 |
 | 8 | Ensaio na URL pública e atualização de `operacao.md` | Critérios da seção 1 | 0,5 |
 | | | **Total** | **7** |
 
 Os PRs 3, 4 e 5 não dependem um do outro e podem andar em paralelo, mas os três mexem em `config/container.py`; a migração fica só no PR 4. O 7 depende do 6.
+
+O PR 6 foi dividido em 6a e 6b em 12/12/2026 (decisão 6). O 6b depende do 6a.
 
 ## 10. Decisões
 
@@ -302,6 +305,25 @@ Todas decididas em 09/12/2026, conforme a recomendação: 1B, 2A, 3A, 4 e 5 conf
 | 3 | Nome na saudação e na auditoria | A. Quem está logado, com o cargo cadastrado no convite. B. Manter a persona "Ana Ribeiro, Arquiteta de Soluções" | **A**: é o motivo de ter login. Para o pitch, basta convidar a pessoa com o cargo desejado |
 | 4 | Números corrigidos | 2.057 arquivos e risco 5 para o Cheque Especial | Confirmar |
 | 5 | Regras da camada 4 | Decisão individual abaixo de 0,90; RN-032 × RN-118 como decisão de negócio pendente | Confirmar |
+
+Decididas em 12/12/2026, antes dos testes do PR 6, conforme a recomendação:
+
+| # | Decisão | Escolha |
+|---|---|---|
+| 6 | Tamanho do PR 6 | Dividir: **6a** traz o roteiro em JSON, a porta `ProvedorDaJornada` e o `ProvedorDemonstracao` (T6); **6b** traz os casos de uso, a API, o SSE e a retomada (T7 a T9) |
+| 7 | Texto das falas | Marcação mínima: `**negrito**`, listas com `- `, parágrafos por linha em branco e marcadores `{{c1}}` que apontam para `refs` (citação de código ou segredo mascarado). Nenhum HTML sai do servidor; a tela escapa todo o resto |
+| 8 | Ritmo e execução | A pausa viaja em cada passo (`pausa_ms`); quem espera é a aplicação, com relógio injetado (zero nos testes). A camada roda como tarefa `asyncio` no próprio processo, sem fila nem worker |
+
+Decididas em 12/12/2026, antes dos testes do PR 6b, conforme a recomendação:
+
+| # | Decisão | Escolha |
+|---|---|---|
+| 9 | Quando uma ação é recusada (409) | Só se, depois do último evento que a aba viu, houve evento de pessoa ou mudança de estado de camada. Falas, pensamentos e ferramentas do agente não contam |
+| 10 | Autor gravado | O id do usuário, que entra no hash da auditoria. Nome e cargo são resolvidos na leitura. Sem login (só local), o autor é `local` |
+| 11 | Quem inicia a próxima camada | O servidor: aprovar a camada n inicia a n+1, com as pausas do croqui (2,3 s após as camadas 1 e 2; 0,7 s nas demais). Enquanto o agente trabalha numa camada, aprovar, ajustar e gerar de novo nela respondem 409 |
+| 12 | Peças fora da seção 4.8 | Rota `GET /api/v1/execucoes/{id}/fonte` (árvore e código para a tela) e a velocidade gravada em `execucao_iniciada` |
+
+**Pendente para o 6b:** no croqui, a camada 5 guarda no backlog toda sugestão ainda não decidida ("Consolidate"). Como `sugestao_decidida` só sai de comando da jornada, o caso de uso de rodar a camada 5 é quem emite essas decisões, com o agente como autor.
 
 ## 11. Fora desta fase
 

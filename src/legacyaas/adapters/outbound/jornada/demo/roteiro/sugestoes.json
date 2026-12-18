@@ -1,0 +1,65 @@
+{
+ "S1": {
+  "camada": 1,
+  "tipo": "Estrangular",
+  "titulo": "Tarifas é a melhor primeira fatia",
+  "descricao": "Só 2 capacidades chamam Tarifas e o código muda em média 9 vezes por ano. Baixo acoplamento e alto valor.",
+  "referencia": "TAR",
+  "risco": 2,
+  "esforco": "M"
+ },
+ "S2": {
+  "camada": 1,
+  "tipo": "Aposentar",
+  "titulo": "Tributos ainda carrega a CPMF",
+  "descricao": "A CPMF foi extinta em 2007, mas 14 programas continuam no fluxo noturno.",
+  "referencia": "TRB",
+  "risco": 1,
+  "esforco": "P"
+ },
+ "S3": {
+  "camada": 2,
+  "tipo": "Extrair",
+  "titulo": "Centralizar o cálculo de tarifa em um serviço",
+  "descricao": "CCEXT07 grava em TB_TARIFA_COBRADA com valor próprio. Um serviço único elimina a divergência.",
+  "referencia": "CCEXT07",
+  "risco": 2,
+  "esforco": "M"
+ },
+ "S4": {
+  "camada": 2,
+  "tipo": "Manter",
+  "titulo": "Cheque Especial: documentar antes de mover",
+  "descricao": "37 programas têm um único autor (Valdir, 63 anos). Prioridade é capturar o conhecimento, não migrar.",
+  "referencia": "CCJUR03",
+  "risco": 5,
+  "esforco": "G"
+ },
+ "S5": {
+  "camada": 3,
+  "tipo": "Replicar",
+  "titulo": "Servir o extrato a partir de réplica (CDC)",
+  "descricao": "TB_EXTRATO só é escrita pelo batch. Dá para publicar leitura moderna sem tocar no legado.",
+  "referencia": "TB_EXTRATO",
+  "risco": 2,
+  "esforco": "M"
+ },
+ "S6": {
+  "camada": 3,
+  "tipo": "Aposentar",
+  "titulo": "Remover o STEP010 do JBNOT045",
+  "descricao": "O passo roda cerca de 40 minutos por noite e não grava nenhuma linha desde 2008.",
+  "referencia": "JBNOT045",
+  "risco": 1,
+  "esforco": "P"
+ },
+ "S7": {
+  "camada": 4,
+  "tipo": "Extrair",
+  "titulo": "Tarifas como tabela de parâmetros",
+  "descricao": "As 4 regras de tarifa variam só por pacote e valor. Cabem em uma tabela versionada, sem código.",
+  "referencia": "RN-032",
+  "risco": 2,
+  "esforco": "P"
+ }
+}

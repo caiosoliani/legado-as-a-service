@@ -1,0 +1,560 @@
+{
+ "componentes": [
+  {
+   "id": "TR10",
+   "nome": "TR10 · Lançamento online",
+   "tipo": "tx",
+   "dominio": "trn",
+   "descricao": "Transação CICS · 41 mil/dia",
+   "capacidade": "MOV",
+   "arquivos": [
+    "TR10.bms"
+   ]
+  },
+  {
+   "id": "CCMOV10",
+   "nome": "CCMOV10",
+   "tipo": "prog",
+   "dominio": "trn",
+   "descricao": "Programa · 6.310 linhas",
+   "capacidade": "MOV",
+   "arquivos": [
+    "CCMOV10.cbl"
+   ],
+   "regras": [
+    "RN-150",
+    "RN-151"
+   ]
+  },
+  {
+   "id": "TB_LANCAMENTO",
+   "nome": "TB_LANCAMENTO",
+   "tipo": "table",
+   "dominio": "trn",
+   "descricao": "Tabela DB2 · 1,9 bi linhas",
+   "capacidade": "MOV",
+   "arquivos": [
+    "TB_LANCAMENTO.sql"
+   ]
+  },
+  {
+   "id": "TR21",
+   "nome": "TR21 · Tarifas",
+   "tipo": "tx",
+   "dominio": "pre",
+   "descricao": "Transação CICS",
+   "capacidade": "TAR",
+   "arquivos": [
+    "TR21.bms"
+   ]
+  },
+  {
+   "id": "CCTAR01",
+   "nome": "CCTAR01",
+   "tipo": "prog",
+   "dominio": "pre",
+   "descricao": "Programa · 4.812 linhas",
+   "capacidade": "TAR",
+   "arquivos": [
+    "CCTAR01.cbl"
+   ],
+   "regras": [
+    "RN-031",
+    "RN-032",
+    "RN-040",
+    "RN-044"
+   ]
+  },
+  {
+   "id": "CCTAR02",
+   "nome": "CCTAR02",
+   "tipo": "prog",
+   "dominio": "pre",
+   "descricao": "Programa · 2.140 linhas",
+   "capacidade": "TAR",
+   "arquivos": [
+    "CCTAR02.cbl"
+   ]
+  },
+  {
+   "id": "CPTARIF",
+   "nome": "CPTARIF",
+   "tipo": "copy",
+   "dominio": "pre",
+   "descricao": "Copybook · parâmetros",
+   "capacidade": "TAR",
+   "arquivos": [
+    "CPTARIF.cpy"
+   ]
+  },
+  {
+   "id": "TB_PACOTE",
+   "nome": "TB_PACOTE",
+   "tipo": "table",
+   "dominio": "pre",
+   "descricao": "Tabela DB2",
+   "capacidade": "TAR"
+  },
+  {
+   "id": "TB_TARIFA_COBRADA",
+   "nome": "TB_TARIFA_COBRADA",
+   "tipo": "table",
+   "dominio": "pre",
+   "descricao": "Tabela DB2 · 2 escritores",
+   "capacidade": "TAR",
+   "arquivos": [
+    "TB_TARIFA_COBRADA.sql"
+   ],
+   "hotspot": {
+    "nivel": "danger",
+    "texto": "Escrita por duas capacidades"
+   }
+  },
+  {
+   "id": "JBNOT045",
+   "nome": "JBNOT045",
+   "tipo": "job",
+   "dominio": "trn",
+   "descricao": "Job noturno · 00h40",
+   "capacidade": "EXT",
+   "arquivos": [
+    "JBNOT045.jcl"
+   ]
+  },
+  {
+   "id": "CCEXT07",
+   "nome": "CCEXT07",
+   "tipo": "prog",
+   "dominio": "trn",
+   "descricao": "Programa · 3.104 linhas",
+   "capacidade": "EXT",
+   "arquivos": [
+    "CCEXT07.cbl"
+   ],
+   "regras": [
+    "RN-118",
+    "RN-160"
+   ],
+   "hotspot": {
+    "nivel": "danger",
+    "texto": "Grava tarifa fora da capacidade Tarifas"
+   }
+  },
+  {
+   "id": "TB_EXTRATO",
+   "nome": "TB_EXTRATO",
+   "tipo": "table",
+   "dominio": "trn",
+   "descricao": "Tabela DB2 · só batch escreve",
+   "capacidade": "EXT",
+   "arquivos": [
+    "TB_EXTRATO.sql"
+   ]
+  },
+  {
+   "id": "JBNOT040",
+   "nome": "JBNOT040",
+   "tipo": "job",
+   "dominio": "pre",
+   "descricao": "Job noturno · 23h10",
+   "capacidade": "JUR",
+   "arquivos": [
+    "JBNOT040.jcl"
+   ]
+  },
+  {
+   "id": "CCJUR03",
+   "nome": "CCJUR03",
+   "tipo": "prog",
+   "dominio": "pre",
+   "descricao": "Programa · 2.287 linhas · 1 autor",
+   "capacidade": "JUR",
+   "arquivos": [
+    "CCJUR03.cbl"
+   ],
+   "regras": [
+    "RN-207",
+    "RN-208"
+   ],
+   "hotspot": {
+    "nivel": "danger",
+    "texto": "Bus factor 1"
+   }
+  },
+  {
+   "id": "CCJUR01",
+   "nome": "CCJUR01",
+   "tipo": "prog",
+   "dominio": "pre",
+   "descricao": "Programa · limite",
+   "capacidade": "JUR"
+  },
+  {
+   "id": "CCJUR05",
+   "nome": "CCJUR05",
+   "tipo": "prog",
+   "dominio": "trb",
+   "descricao": "Programa · 940 linhas",
+   "capacidade": "IOF",
+   "arquivos": [
+    "CCJUR05.cbl"
+   ],
+   "regras": [
+    "RN-212"
+   ]
+  },
+  {
+   "id": "CCCPMF01",
+   "nome": "CCCPMF01",
+   "tipo": "prog",
+   "dominio": "trb",
+   "descricao": "Programa · 612 linhas",
+   "capacidade": "CPMF",
+   "arquivos": [
+    "CCCPMF01.cbl",
+    "JBNOT045.jcl"
+   ],
+   "regras": [
+    "RN-301"
+   ],
+   "hotspot": {
+    "nivel": "warn",
+    "texto": "Roda toda noite sem gravar nada"
+   }
+  },
+  {
+   "id": "TB_RETENCAO_CPMF",
+   "nome": "TB_RETENCAO_CPMF",
+   "tipo": "table",
+   "dominio": "trb",
+   "descricao": "Tabela DB2 · nada gravado desde 2008",
+   "capacidade": "CPMF"
+  }
+ ],
+ "layout": {
+  "interiores": {
+   "TAR": {
+    "pecas": [
+     {
+      "id": "TR21",
+      "coluna": 0,
+      "linha": 1
+     },
+     {
+      "id": "CCTAR01",
+      "coluna": 1,
+      "linha": 1
+     },
+     {
+      "id": "TB_TARIFA_COBRADA",
+      "coluna": 1,
+      "linha": 2
+     },
+     {
+      "id": "CPTARIF",
+      "coluna": 1,
+      "linha": 0
+     },
+     {
+      "id": "CCTAR02",
+      "coluna": 2,
+      "linha": 0
+     },
+     {
+      "id": "TB_PACOTE",
+      "coluna": 2,
+      "linha": 1
+     }
+    ],
+    "ligacoes": [
+     {
+      "de": "TR21",
+      "para": "CCTAR01"
+     },
+     {
+      "de": "CCTAR01",
+      "para": "CPTARIF",
+      "rotulo": "COPY"
+     },
+     {
+      "de": "CCTAR02",
+      "para": "CPTARIF",
+      "rotulo": "COPY"
+     },
+     {
+      "de": "CCTAR01",
+      "para": "TB_TARIFA_COBRADA",
+      "rotulo": "INSERT"
+     },
+     {
+      "de": "CCTAR02",
+      "para": "TB_PACOTE",
+      "rotulo": "SELECT"
+     }
+    ],
+    "portas": [
+     {
+      "alvo": "CCEXT07",
+      "coluna": -0.95,
+      "linha": 2,
+      "peca": "TB_TARIFA_COBRADA",
+      "sentido": "in",
+      "rotulo": "INSERT",
+      "estilo": "danger"
+     },
+     {
+      "alvo": "CCMOV10",
+      "coluna": -0.35,
+      "linha": -0.6,
+      "peca": "CCTAR01",
+      "sentido": "in",
+      "rotulo": "CALL"
+     }
+    ]
+   },
+   "EXT": {
+    "pecas": [
+     {
+      "id": "JBNOT045",
+      "coluna": 0,
+      "linha": 1
+     },
+     {
+      "id": "CCEXT07",
+      "coluna": 1,
+      "linha": 1
+     },
+     {
+      "id": "TB_EXTRATO",
+      "coluna": 1,
+      "linha": 2
+     }
+    ],
+    "ligacoes": [
+     {
+      "de": "JBNOT045",
+      "para": "CCEXT07",
+      "rotulo": "STEP020",
+      "estilo": "batch"
+     },
+     {
+      "de": "CCEXT07",
+      "para": "TB_EXTRATO",
+      "rotulo": "INSERT"
+     }
+    ],
+    "portas": [
+     {
+      "alvo": "TB_TARIFA_COBRADA",
+      "coluna": 3.2,
+      "linha": 1,
+      "peca": "CCEXT07",
+      "sentido": "out",
+      "rotulo": "INSERT",
+      "estilo": "danger"
+     },
+     {
+      "alvo": "CCCPMF01",
+      "coluna": -1.35,
+      "linha": 1,
+      "peca": "JBNOT045",
+      "sentido": "out",
+      "rotulo": "STEP010",
+      "estilo": "batch"
+     }
+    ]
+   },
+   "MOV": {
+    "pecas": [
+     {
+      "id": "TR10",
+      "coluna": 0,
+      "linha": 1
+     },
+     {
+      "id": "CCMOV10",
+      "coluna": 1,
+      "linha": 1
+     },
+     {
+      "id": "TB_LANCAMENTO",
+      "coluna": 1,
+      "linha": 2
+     }
+    ],
+    "ligacoes": [
+     {
+      "de": "TR10",
+      "para": "CCMOV10"
+     },
+     {
+      "de": "CCMOV10",
+      "para": "TB_LANCAMENTO",
+      "rotulo": "UPDATE"
+     }
+    ],
+    "portas": [
+     {
+      "alvo": "CCTAR01",
+      "coluna": 3.2,
+      "linha": 1,
+      "peca": "CCMOV10",
+      "sentido": "out",
+      "rotulo": "CALL"
+     }
+    ]
+   },
+   "JUR": {
+    "pecas": [
+     {
+      "id": "JBNOT040",
+      "coluna": 0,
+      "linha": 1
+     },
+     {
+      "id": "CCJUR03",
+      "coluna": 1,
+      "linha": 1
+     },
+     {
+      "id": "CCJUR01",
+      "coluna": 1,
+      "linha": 2
+     }
+    ],
+    "ligacoes": [
+     {
+      "de": "JBNOT040",
+      "para": "CCJUR03",
+      "estilo": "batch"
+     },
+     {
+      "de": "CCJUR03",
+      "para": "CCJUR01",
+      "rotulo": "CALL"
+     }
+    ],
+    "portas": [
+     {
+      "alvo": "CCJUR05",
+      "coluna": 3.2,
+      "linha": 1,
+      "peca": "CCJUR03",
+      "sentido": "out",
+      "rotulo": "CALL"
+     }
+    ]
+   },
+   "IOF": {
+    "pecas": [
+     {
+      "id": "CCJUR05",
+      "coluna": 1,
+      "linha": 1
+     }
+    ],
+    "ligacoes": [],
+    "portas": [
+     {
+      "alvo": "CCJUR03",
+      "coluna": -1.2,
+      "linha": 1,
+      "peca": "CCJUR05",
+      "sentido": "in",
+      "rotulo": "CALL"
+     },
+     {
+      "alvo": "TB_LANCAMENTO",
+      "coluna": 3.2,
+      "linha": 1,
+      "peca": "CCJUR05",
+      "sentido": "out",
+      "rotulo": "UPDATE"
+     }
+    ]
+   },
+   "CPMF": {
+    "pecas": [
+     {
+      "id": "CCCPMF01",
+      "coluna": 1,
+      "linha": 1
+     },
+     {
+      "id": "TB_RETENCAO_CPMF",
+      "coluna": 1,
+      "linha": 2
+     }
+    ],
+    "ligacoes": [
+     {
+      "de": "CCCPMF01",
+      "para": "TB_RETENCAO_CPMF",
+      "rotulo": "desligado",
+      "estilo": "dead"
+     }
+    ],
+    "portas": [
+     {
+      "alvo": "JBNOT045",
+      "coluna": -1.2,
+      "linha": 1,
+      "peca": "CCCPMF01",
+      "sentido": "in",
+      "rotulo": "STEP010",
+      "estilo": "batch"
+     }
+    ]
+   },
+   "TRB": {
+    "pecas": [
+     {
+      "id": "CCCPMF01",
+      "coluna": 1,
+      "linha": 1
+     },
+     {
+      "id": "TB_RETENCAO_CPMF",
+      "coluna": 1,
+      "linha": 2
+     },
+     {
+      "id": "CCJUR05",
+      "coluna": 2,
+      "linha": 0
+     }
+    ],
+    "ligacoes": [
+     {
+      "de": "CCCPMF01",
+      "para": "TB_RETENCAO_CPMF",
+      "rotulo": "desligado",
+      "estilo": "dead"
+     }
+    ],
+    "portas": [
+     {
+      "alvo": "JBNOT045",
+      "coluna": -1.2,
+      "linha": 1,
+      "peca": "CCCPMF01",
+      "sentido": "in",
+      "rotulo": "STEP010",
+      "estilo": "batch"
+     },
+     {
+      "alvo": "CCJUR03",
+      "coluna": 2,
+      "linha": -1.5,
+      "peca": "CCJUR05",
+      "sentido": "in",
+      "rotulo": "CALL"
+     }
+    ]
+   }
+  }
+ },
+ "indicadores": {
+  "mapeado": 74
+ }
+}

@@ -10,12 +10,16 @@ A versão assíncrona por job (202 + job_id) prevista na spec é evolução futu
 
 from __future__ import annotations
 
+import logging
 import os
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
 from uuid import UUID
 
 from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 
 from legacyaas.adapters.inbound.api.coexistence_router import create_coexistence_router
+from legacyaas.adapters.inbound.api.jornada_router import OpcoesSSE, criar_rotas_da_jornada
 from legacyaas.adapters.inbound.dashboard.dashboard_router import create_dashboard_router
 from legacyaas.adapters.inbound.api.dto import (
     ArtifactDTO,
@@ -32,12 +36,16 @@ from legacyaas.adapters.outbound.persistence.database import create_database, is
 from legacyaas.adapters.outbound.security.senha import CifradorScrypt
 from legacyaas.application.acesso import ServicoDeAcesso
 from legacyaas.application.errors import ProjectNotFound, UnsupportedLanguage
+from legacyaas.application.jornada.servico import Agora, Esperar
 from legacyaas.config.coexistence_container import CoexistenceContainer
 from legacyaas.config.container import Container
+from legacyaas.config.jornada_container import montar_jornada, nomes_dos_usuarios
 from legacyaas.config.seed import seed_demo_project
 from legacyaas.config.settings import Settings
 from legacyaas.domain.model.artifact import ArtifactFormat
 from legacyaas.domain.model.project import SourceFile, SourceProject
+
+_log = logging.getLogger(__name__)
 
 _MEDIA_TYPE = {
     ArtifactFormat.MARKDOWN: "text/markdown; charset=utf-8",
@@ -51,9 +59,24 @@ def create_app(
     coexistence: CoexistenceContainer | None = None,
     seed_demo: bool = False,
     settings: Settings | None = None,
+    agora: Agora | None = None,
+    esperar: Esperar | None = None,
+    opcoes_sse: OpcoesSSE | None = None,
 ) -> FastAPI:
+    """`agora`, `esperar` e `opcoes_sse` existem para os testes: relógio controlado e SSE que termina."""
     settings = settings or Settings()
     database = create_database(settings.database_url)
+    jornada, canal = montar_jornada(database, agora=agora, esperar=esperar)
+
+    @asynccontextmanager
+    async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
+        # T8: ao ligar, a camada que estava rodando recomeça. Sem banco, o app sobe mesmo assim.
+        try:
+            await jornada.retomar()
+        except Exception as erro:  # noqa: BLE001
+            _log.warning("Não deu para retomar as jornadas: %s", type(erro).__name__)
+        yield
+
     container = container or Container()
     coexistence = coexistence or CoexistenceContainer()
     if seed_demo:
@@ -62,7 +85,9 @@ def create_app(
         title="Legado as-a-Service — Extração (A) + Convivência (B) + Painel (C)",
         version="0.3.0",
         description="PoC gratuita: motor de extração COBOL (A), fachada Strangler Fig com shadow/paridade (B) e dashboard unificado (C).",
+        lifespan=ciclo_de_vida,
     )
+    app.state.jornada = jornada
 
     # Com ACESSO_SENHA (obrigatória em produção), tudo exige login por convite e a
     # mesma senha abre o primeiro acesso. Sem ela, só no ambiente local, o app abre
@@ -172,6 +197,10 @@ def create_app(
         if artifact is None:
             raise HTTPException(status_code=404, detail="artefato não encontrado")
         return Response(content=artifact.content, media_type=_MEDIA_TYPE[artifact.fmt])
+
+    # Jornada AS-IS (Fase 1): execuções, camadas, auditoria e SSE
+    nomes = nomes_dos_usuarios(database) if settings.credentials else (lambda autor: None)
+    app.include_router(criar_rotas_da_jornada(jornada, canal, nomes, opcoes_sse))
 
     # Módulo B — APIs de Convivência (Strangler Fig)
     app.include_router(create_coexistence_router(coexistence))
