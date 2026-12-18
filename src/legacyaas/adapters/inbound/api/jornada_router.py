@@ -127,10 +127,20 @@ def criar_rotas_da_jornada(
             await acao
         except ExecucaoNaoEncontrada:
             raise HTTPException(status_code=404, detail="execução não encontrada") from None
+        # Mensagens fixas montadas aqui, sem o texto da exceção (mesma regra das páginas de acesso).
         except EventoDesatualizado as erro:
-            return JSONResponse({"detail": str(erro), "ultimo_evento": erro.ultimo}, status_code=409)
+            return JSONResponse(
+                {
+                    "detail": f"a tela está desatualizada: o último evento é o {erro.ultimo}",
+                    "ultimo_evento": erro.ultimo,
+                },
+                status_code=409,
+            )
         except AgenteOcupado as erro:
-            return JSONResponse({"detail": str(erro), "camada": erro.camada}, status_code=409)
+            return JSONResponse(
+                {"detail": f"o agente está trabalhando na camada {erro.camada}", "camada": erro.camada},
+                status_code=409,
+            )
         except (TransicaoInvalida, ValueError) as erro:
             raise HTTPException(status_code=422, detail=str(erro)) from None
         return {"ultimo_evento": servico.estado(execucao_id).ultimo_seq}

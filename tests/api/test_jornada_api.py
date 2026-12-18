@@ -157,7 +157,10 @@ def test_t7_numero_de_evento_desatualizado_responde_409(cliente) -> None:
     _post(cliente, f"{BASE}/{execucao}/especialista", ultimo_evento=visto, texto="quem sabe?")
     resp = _post(cliente, f"{BASE}/{execucao}/camadas/0/aprovar", ultimo_evento=visto)
     assert resp.status_code == 409
-    assert resp.json()["ultimo_evento"] == visto + 1
+    assert resp.json() == {
+        "detail": f"a tela está desatualizada: o último evento é o {visto + 1}",
+        "ultimo_evento": visto + 1,
+    }
 
 
 def test_agente_trabalhando_responde_409(cliente, relogio) -> None:
@@ -167,7 +170,7 @@ def test_agente_trabalhando_responde_409(cliente, relogio) -> None:
     _post(cliente, f"{BASE}/{execucao}/camadas/1/ajustar", ultimo_evento=_ultimo(cliente), pedido="Separe Tributos")
     resp = _post(cliente, f"{BASE}/{execucao}/camadas/1/aprovar", ultimo_evento=_ultimo(cliente))
     assert resp.status_code == 409
-    assert resp.json()["camada"] == 1
+    assert resp.json() == {"detail": "o agente está trabalhando na camada 1", "camada": 1}
     cliente.portal.call(relogio.soltar)
     _ocioso(cliente)
     assert _aprovar(cliente, execucao, 1).status_code == 200
