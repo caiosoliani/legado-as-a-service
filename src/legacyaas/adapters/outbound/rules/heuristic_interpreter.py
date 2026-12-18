@@ -6,6 +6,10 @@ Não usa IA: deriva regras de negócio por padrões determinísticos sobre o có
 mesmo port e poderá substituí-lo sem tocar em nada além da composição.
 
 Confiança fixa e moderada (0.5): sinaliza honestamente que é heurística, não IA.
+
+Lê instruções lógicas, não linhas: uma fórmula ou condição escrita em várias
+linhas vira uma regra só, citada da primeira à última linha. Comentários são
+ignorados.
 """
 
 from __future__ import annotations
@@ -13,12 +17,17 @@ from __future__ import annotations
 import re
 from typing import Mapping
 
+from legacyaas.adapters.outbound.parsers.cobol.source_lines import statements
 from legacyaas.domain.model.ir import CanonicalModel, SourceCitation
 from legacyaas.domain.model.rules import BusinessRuleCandidate, RuleType
 
-_COMPUTE = re.compile(r"\bCOMPUTE\s+([A-Z][A-Z0-9-]*)\s*=\s*(.+?)\.?\s*$", re.IGNORECASE)
-_PERFORM = re.compile(r"\bPERFORM\s+([A-Z][A-Z0-9-]*)", re.IGNORECASE)
-_IF = re.compile(r"\bIF\s+(.+?)(?:\s+THEN)?\s*$", re.IGNORECASE)
+# Nomes COBOL podem começar por número (1300-COMPUTE-INTEREST), mas têm ao menos uma letra.
+_NAME = r"(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]*"
+# Ancorado no início da instrução: a mesma palavra dentro de um texto entre aspas não conta.
+_ELSE = r"^(?:ELSE\s+)?"
+_COMPUTE = re.compile(rf"{_ELSE}COMPUTE\s+({_NAME})\s*=\s*(.+?)\.?\s*$", re.IGNORECASE)
+_PERFORM = re.compile(rf"{_ELSE}PERFORM\s+({_NAME})", re.IGNORECASE)
+_IF = re.compile(rf"{_ELSE}IF\s+(.+?)(?:\s+THEN)?\s*$", re.IGNORECASE)
 
 _CONFIDENCE = 0.5
 
@@ -29,11 +38,11 @@ class HeuristicRuleInterpreter:
     ) -> list[BusinessRuleCandidate]:
         candidates: list[BusinessRuleCandidate] = []
         for filename, content in sources.items():
-            for lineno, raw in enumerate(content.splitlines(), start=1):
-                line = raw.strip()
-                cite = SourceCitation(filename, lineno, lineno)
+            for stmt in statements(content):
+                line = stmt.text
+                cite = SourceCitation(filename, stmt.start_line, stmt.end_line)
 
-                compute = _COMPUTE.search(line)
+                compute = _COMPUTE.match(line)
                 if compute:
                     target, expr = compute.group(1).upper(), compute.group(2).strip()
                     candidates.append(
@@ -47,7 +56,7 @@ class HeuristicRuleInterpreter:
                     )
                     continue
 
-                perform = _PERFORM.search(line)
+                perform = _PERFORM.match(line)
                 if perform:
                     target = perform.group(1).upper()
                     candidates.append(
@@ -60,7 +69,7 @@ class HeuristicRuleInterpreter:
                     )
                     continue
 
-                decision = _IF.search(line)
+                decision = _IF.match(line)
                 if decision:
                     condition = decision.group(1).strip()
                     candidates.append(
