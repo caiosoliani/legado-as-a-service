@@ -28,11 +28,13 @@ from legacyaas.domain.model.project import SourceProject
 _LANGUAGE = "cobol"
 
 # Um parágrafo é um rótulo isolado seguido de ponto (ex.: "CALC-TARIFA.").
-_PARAGRAPH = re.compile(r"^([A-Z][A-Z0-9-]*)\.\s*$")
+# Nomes COBOL podem começar por número (1300-COMPUTE-INTEREST), mas têm ao menos uma letra.
+_NAME = r"(?=[A-Z0-9-]*[A-Z])[A-Z0-9][A-Z0-9-]*"
+_PARAGRAPH = re.compile(rf"^({_NAME})\.\s*$", re.IGNORECASE)
 # Item de dado com PIC (ex.: "01 WS-SALDO PIC S9(7)V99.").
 _DATA_ITEM = re.compile(r"^\d{2}\s+([A-Z][A-Z0-9-]*)\s+.*?PIC\s+([A-Z0-9()SV.]+)", re.IGNORECASE)
-_PERFORM = re.compile(r"\bPERFORM\s+([A-Z][A-Z0-9-]*)", re.IGNORECASE)
-_CALL = re.compile(r"\bCALL\s+'?([A-Z][A-Z0-9-]*)'?", re.IGNORECASE)
+_PERFORM = re.compile(rf"\bPERFORM\s+({_NAME})", re.IGNORECASE)
+_CALL = re.compile(rf"\bCALL\s+'?({_NAME})'?", re.IGNORECASE)
 
 # Rótulos que parecem parágrafos mas são fechamentos/verbos de COBOL.
 _NOT_PARAGRAPHS = {"GOBACK", "EXIT", "CONTINUE", "STOP"}
