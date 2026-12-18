@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scionforge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,600&family=JetBrains+Mono:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/tela/css/croqui.css">
+<script id="sf-usuario" type="application/json">__USUARIO__</script>
+<script type="module" src="/tela/js/principal.js"></script>
+</head>
+<body>
+
+<div id="app">
+  <header class="titlebar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15.6 29C15 22 16.4 17 15.8 9" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/><path d="M16 19C9 19 4 15 4 8c7 0 12 3.500 12 11z" fill="var(--d-trn)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 14c0-7 4.500-11 12-11 0 7-4.500 11-12 11z" fill="var(--d-trb)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      Scionforge
+    </div>
+    <div class="crumbs" id="crumbs"><span>Banco Cordilheira <span class="pill mute" style="padding:0 6px">fictício</span></span><span class="sep">/</span><b>SIGECC</b></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tb-right">
+      <span class="pill demo" title="Cenário pré-processado e acelerado para apresentação. Uma análise real deste porte leva cerca de 40 minutos.">Dados de demonstração</span>
+      <button class="icon-btn" id="btnPalette" title="Paleta de comandos (Ctrl+K)"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="btnPresent" title="Modo apresentação"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+      <button class="icon-btn" id="btnTheme" title="Alternar tema claro/escuro"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+      <button class="icon-btn" id="btnReset" title="Reiniciar a demonstração"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <div class="avatar" title="Ana Ribeiro · Arquiteta de Soluções">AR</div>
+    </div>
+  </header>
+
+  <div class="workbench">
+    <aside class="explorer" aria-label="Arquivos do repositório">
+      <div class="pane-h"><span>Arquivos do SIGECC</span><span class="pill mute" >main</span></div>
+      <div class="repo-sum">
+        <div><b class="tnum">2.057</b> arquivos · <b class="tnum">1,18 M</b> linhas · 5 adaptadores</div>
+        <div style="display:flex;justify-content:space-between"><span>Mapeado</span><b class="tnum" id="covTxt">0%</b></div>
+        <div class="cov"><i id="covBar"></i></div>
+      </div>
+      <div class="tree" id="tree"></div>
+    </aside>
+
+    <main class="center">
+      <div class="stepper-bar">
+        <div class="steps" id="steps"></div>
+      </div>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="canvas" id="canvas">
+      </div>
+      <section class="bottom closed" id="bottom">
+        <div class="btabs" id="btabs">
+          <button class="btab on" data-b="ins">Sugestões de modernização <span class="count" id="cIns">0</span></button>
+          <button class="btab" data-b="unk">O que ainda não sei <span class="count" id="cUnk">0</span></button>
+          <button class="btab" data-b="act">Atividade do agente</button>
+          <button class="btab" data-b="aud">Auditoria <span class="count" id="cAud">0</span></button>
+        </div>
+        <div class="bbody" id="bbody"></div>
+      </section>
+    </main>
+
+    <aside class="agent" aria-label="Agente de mapeamento">
+      <div class="agent-h">
+        <div class="spark"><svg class="i" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg></div>
+        <div style="display:grid"><span class="t">Agente de mapeamento</span><span class="s">Toda afirmação aponta arquivo e linha</span></div>
+      </div>
+      <div class="stream" id="stream" aria-live="polite"></div>
+      <div class="gate" id="gate" hidden></div>
+      <form class="composer" id="composer">
+        <textarea id="ask" rows="1" placeholder="Pergunte ou peça um ajuste…"></textarea>
+        <button class="btn pri" type="submit" title="Enviar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+    </aside>
+
+    <section class="onb" id="onb" aria-label="Começar">
+      <div class="onb-in" id="onbIn"></div>
+    </section>
+  </div>
+
+  <footer class="statusbar" id="statusbar"></footer>
+</div>
+
+<div class="palette-bg" id="paletteBg" hidden><div class="palette"><input id="palIn" placeholder="Digite um comando ou o nome de uma regra/arquivo…" aria-label="Comando"><div id="palList"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileIn" accept=".zip,application/zip" hidden>
+</body>
+</html>

@@ -1,0 +1,149 @@
+{
+ "quantidades": [
+  {
+   "id": "programas",
+   "nome": "Programas COBOL",
+   "valor": 842,
+   "cor": "pre"
+  },
+  {
+   "id": "copybooks",
+   "nome": "Copybooks",
+   "valor": 615,
+   "cor": "trn"
+  },
+  {
+   "id": "jobs",
+   "nome": "Jobs JCL",
+   "valor": 318,
+   "cor": "reg"
+  },
+  {
+   "id": "tabelas",
+   "nome": "Tabelas DB2",
+   "valor": 146,
+   "cor": "trb"
+  },
+  {
+   "id": "transacoes",
+   "nome": "Transações CICS",
+   "valor": 92,
+   "cor": "rel"
+  }
+ ],
+ "adaptadores": [
+  {
+   "id": "cobol-programas",
+   "nome": "COBOL (programas)",
+   "arquivos": 842,
+   "linhas": 1024300,
+   "situacao": "suportado"
+  },
+  {
+   "id": "cobol-copybooks",
+   "nome": "COBOL (copybooks)",
+   "arquivos": 615,
+   "linhas": 98410,
+   "situacao": "suportado"
+  },
+  {
+   "id": "jcl",
+   "nome": "JCL",
+   "arquivos": 318,
+   "linhas": 41877,
+   "situacao": "suportado"
+  },
+  {
+   "id": "db2-ddl",
+   "nome": "DB2 DDL",
+   "arquivos": 146,
+   "linhas": 9214,
+   "situacao": "suportado"
+  },
+  {
+   "id": "cics-bms",
+   "nome": "CICS BMS",
+   "arquivos": 92,
+   "linhas": 6199,
+   "situacao": "suportado"
+  },
+  {
+   "id": "load-modules",
+   "nome": "Load modules sem fonte",
+   "arquivos": 3,
+   "linhas": null,
+   "situacao": "so_estrutura"
+  },
+  {
+   "id": "binarios",
+   "nome": "Binários diversos",
+   "arquivos": 41,
+   "linhas": null,
+   "situacao": "ignorado"
+  }
+ ],
+ "total_analisavel": {
+  "arquivos": 2013,
+  "linhas": 1180000
+ },
+ "redacao": {
+  "segredos": 7,
+  "segredos_detalhe": "5 senhas em SYSIN de JCL e 2 chaves em arquivos de configuração.",
+  "dados_pessoais": 2314,
+  "dados_pessoais_detalhe": "CPFs e nomes em massas de teste.",
+  "exemplo": {
+   "arquivo": "JBNOT045.jcl",
+   "linha": 9,
+   "antes": "USER=SIGBATCH PASSWORD=",
+   "segredo": "SEGREDO-03"
+  }
+ },
+ "idade": [
+  {
+   "id": "1989–1999",
+   "periodo": "1989–1999",
+   "percentual": 46
+  },
+  {
+   "id": "2000–2009",
+   "periodo": "2000–2009",
+   "percentual": 31
+  },
+  {
+   "id": "2010–2019",
+   "periodo": "2010–2019",
+   "percentual": 17
+  },
+  {
+   "id": "2020–2024",
+   "periodo": "2020–2024",
+   "percentual": 6
+  }
+ ],
+ "autores": [
+  {
+   "id": "VALDIR",
+   "nome": "VALDIR",
+   "percentual": 41,
+   "alerta": true
+  },
+  {
+   "id": "J.MORAES",
+   "nome": "J.MORAES",
+   "percentual": 14
+  },
+  {
+   "id": "R.TAVARES",
+   "nome": "R.TAVARES",
+   "percentual": 11
+  },
+  {
+   "id": "outros 23",
+   "nome": "outros 23",
+   "percentual": 34
+  }
+ ],
+ "indicadores": {
+  "mapeado": 0
+ }
+}

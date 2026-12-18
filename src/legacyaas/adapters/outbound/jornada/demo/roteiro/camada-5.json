@@ -1,0 +1,197 @@
+{
+ "aviso": {
+  "titulo": "Este é um plano de convivência, não uma migração automática.",
+  "texto": "Cada fatia sai do legado por trás de uma fachada, roda em paralelo (shadowing) e só assume o tráfego quando a paridade for comprovada. Ordem sugerida por menor acoplamento × maior valor × menor risco."
+ },
+ "ondas": [
+  {
+   "id": "onda-0",
+   "nome": "Onda 0",
+   "prazo": "Ganho rápido · 2 semanas",
+   "fatias": [
+    {
+     "id": "cpmf",
+     "tipo": "Aposentar",
+     "titulo": "Desligar a retenção de CPMF",
+     "cor": "danger",
+     "risco": 1,
+     "detalhes": [
+      "Ganho **~40 min** por noite na janela batch",
+      "Esforço **P**",
+      "14 programas"
+     ],
+     "referencias": [
+      {
+       "camada": 2,
+       "rotulo": "F2 · CCCPMF01"
+      },
+      {
+       "camada": 3,
+       "rotulo": "F3 · JBNOT045 STEP010"
+      },
+      {
+       "camada": 4,
+       "rotulo": "F4 · RN-301"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "onda-1",
+   "nome": "Onda 1",
+   "prazo": "Primeira fatia · 1 trimestre",
+   "fatias": [
+    {
+     "id": "tarifas",
+     "tipo": "Estrangular",
+     "titulo": "Tarifas",
+     "cor": "pre",
+     "risco": 2,
+     "alerta": "exige decisão: R$ 18,90 ou R$ 19,40",
+     "detalhes": [
+      "**47** programas",
+      "**3** tabelas DB2",
+      "**5** regras",
+      "Paridade em **10.000** transações de amostra"
+     ],
+     "fachada": {
+      "canais": "canais",
+      "fachada": "fachada calcular-tarifa",
+      "legado": "legado TR21 / CCTAR01",
+      "moderno": "tarifas-svc"
+     },
+     "referencias": [
+      {
+       "camada": 1,
+       "rotulo": "F1 · Tarifas"
+      },
+      {
+       "camada": 2,
+       "rotulo": "F2 · CCTAR01, CCEXT07"
+      },
+      {
+       "camada": 3,
+       "rotulo": "F3 · TB_TARIFA_COBRADA"
+      },
+      {
+       "camada": 4,
+       "rotulo": "F4 · RN-031, 032, 040, 044, 118"
+      }
+     ],
+     "convivencia": true
+    }
+   ]
+  },
+  {
+   "id": "onda-2",
+   "nome": "Onda 2",
+   "prazo": "Dados · 1 trimestre",
+   "fatias": [
+    {
+     "id": "extrato",
+     "tipo": "Replicar",
+     "titulo": "Extrato a partir de réplica (CDC)",
+     "cor": "trn",
+     "risco": 2,
+     "detalhes": [
+      "Leitura nova sem tocar no legado",
+      "Esforço **M**"
+     ],
+     "referencias": [
+      {
+       "camada": 3,
+       "rotulo": "F3 · TB_EXTRATO"
+      },
+      {
+       "camada": 4,
+       "rotulo": "F4 · RN-160"
+      }
+     ],
+     "tipo_rotulo": "Replicar dados"
+    }
+   ]
+  },
+  {
+   "id": "onda-3",
+   "nome": "Onda 3",
+   "prazo": "Conhecimento primeiro",
+   "fatias": [
+    {
+     "id": "cheque-especial",
+     "tipo": "Manter",
+     "titulo": "Cheque Especial",
+     "cor": "pre",
+     "risco": 5,
+     "detalhes": [
+      "Bus factor **1**",
+      "37 programas de autor único"
+     ],
+     "regra_em_revisao": "RN-207",
+     "referencias": [
+      {
+       "camada": 2,
+       "rotulo": "F2 · CCJUR03"
+      },
+      {
+       "camada": 4,
+       "rotulo": "F4 · RN-207, 208, 212"
+      }
+     ],
+     "tipo_rotulo": "Manter e documentar"
+    }
+   ]
+  }
+ ],
+ "convivencia": {
+  "operacao": "calcular-tarifa",
+  "configuracao": "operation: calcular-tarifa\nstrategy: shadow            # legado responde; moderno roda em paralelo e é comparado\nlegacy:\n  entrypoint: CICS TR21 -> CCTAR01\nmodern:\n  service: tarifas-svc v0.1\nparity:\n  sample: 10000             # transações reais, com dados mascarados\n  tolerance: 0.00           # centavo a centavo\n  rules: [RN-031, RN-032, RN-040, RN-044]\n  blocker: RN-032 x RN-118  # decisão de negócio pendente\ncutover:\n  when: paridade >= 99,9% por 14 dias\n  then: canary 5% -> 50% -> modern_only"
+ },
+ "resumo": {
+  "titulo": "Mapeamento AS-IS do SIGECC concluído",
+  "cartoes": [
+   {
+    "valor": "87%",
+    "rotulo": "do código mapeado (13% não resolvido, com lista)"
+   },
+   {
+    "valor": "1.847",
+    "rotulo": "regras de negócio encontradas"
+   },
+   {
+    "valor": "0,86",
+    "rotulo": "confiança média das regras"
+   },
+   {
+    "valor": "≈ 5.580 h",
+    "rotulo": "de especialista poupadas (ver premissa)",
+    "premissa": "Premissa: leitura manual a cerca de 200 linhas por hora ≈ 5.900 h, contra cerca de 320 h de revisão humana na ferramenta.",
+    "pendente": "Reconciliar com a planilha do Entregável 03 (spec da Fase 1, seção 2)."
+   },
+   {
+    "valor": "R$ 1,3 mi",
+    "rotulo": "por ano de exposição na tarifa divergente"
+   },
+   {
+    "valor": "23%",
+    "rotulo": "de código morto (194 programas)"
+   }
+  ],
+  "funil": {
+   "encontradas": 1847,
+   "confianca_alta": 1127
+  },
+  "pacote": [
+   "Diagramas (SVG, Mermaid, PlantUML)",
+   "Catálogo de regras (CSV, JSON, MD)",
+   "Matriz CRUD",
+   "Backlog de modernização (CSV / Jira)",
+   "Relatório executivo (PDF)",
+   "Trilha de auditoria (JSON)",
+   "Configuração de convivência (Módulo B)"
+  ]
+ },
+ "indicadores": {
+  "mapeado": 87
+ }
+}

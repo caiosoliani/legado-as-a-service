@@ -1,0 +1,382 @@
+{
+ "dominios": [
+  {
+   "id": "rel",
+   "nome": "Relacionamento"
+  },
+  {
+   "id": "trn",
+   "nome": "Transacional"
+  },
+  {
+   "id": "pre",
+   "nome": "Precificação e Crédito"
+  },
+  {
+   "id": "reg",
+   "nome": "Regulatório e Integrações"
+  }
+ ],
+ "capacidades": [
+  {
+   "id": "EXT",
+   "nome": "Extrato",
+   "dominio": "trn",
+   "programas": 69,
+   "linhas": "102 mil",
+   "risco": 4,
+   "descricao": "Extrato online e consolidado noturno. Também reprocessa tarifas no batch, o que não deveria fazer.",
+   "arquivos": [
+    "CCEXT07.cbl",
+    "JBNOT045.jcl"
+   ],
+   "regras": [
+    "RN-118",
+    "RN-160"
+   ],
+   "hotspot": {
+    "nivel": "danger",
+    "texto": "Recalcula tarifa por conta própria"
+   }
+  },
+  {
+   "id": "MOV",
+   "nome": "Movimentação e Lançamentos",
+   "dominio": "trn",
+   "programas": 126,
+   "linhas": "188 mil",
+   "risco": 3,
+   "descricao": "Núcleo transacional: débitos, créditos, data contábil, validação de saldo.",
+   "arquivos": [
+    "CCMOV10.cbl",
+    "CPLANC.cpy"
+   ],
+   "regras": [
+    "RN-150",
+    "RN-151"
+   ]
+  },
+  {
+   "id": "CMP",
+   "nome": "Compensação de Cheques",
+   "dominio": "trn",
+   "programas": 88,
+   "linhas": "121 mil",
+   "risco": 3,
+   "descricao": "Troca de arquivos com a câmara de compensação e devoluções."
+  },
+  {
+   "id": "TAR",
+   "nome": "Tarifas",
+   "dominio": "pre",
+   "programas": 47,
+   "linhas": "61 mil",
+   "risco": 2,
+   "descricao": "Cálculo, isenção e cobrança de tarifas de pacote e avulsas. Poucos chamadores e mudanças frequentes.",
+   "arquivos": [
+    "CCTAR01.cbl",
+    "CCTAR02.cbl",
+    "CPTARIF.cpy"
+   ],
+   "regras": [
+    "RN-031",
+    "RN-032",
+    "RN-040",
+    "RN-044"
+   ]
+  },
+  {
+   "id": "JUR",
+   "nome": "Cheque Especial",
+   "dominio": "pre",
+   "programas": 52,
+   "linhas": "84 mil",
+   "risco": 5,
+   "descricao": "Juros diários, carência e limite. 37 programas têm um único autor desde 1998.",
+   "arquivos": [
+    "CCJUR03.cbl",
+    "JBNOT040.jcl"
+   ],
+   "regras": [
+    "RN-207",
+    "RN-208"
+   ],
+   "hotspot": {
+    "nivel": "danger",
+    "texto": "Bus factor 1: um único autor"
+   }
+  },
+  {
+   "id": "ABR",
+   "nome": "Abertura e Encerramento",
+   "dominio": "rel",
+   "programas": 58,
+   "linhas": "71 mil",
+   "risco": 2,
+   "descricao": "Ciclo de vida da conta: abertura, migração de pacote e encerramento.",
+   "arquivos": [
+    "CCABR01.cbl"
+   ]
+  },
+  {
+   "id": "BLQ",
+   "nome": "Bloqueios Judiciais",
+   "dominio": "rel",
+   "programas": 31,
+   "linhas": "38 mil",
+   "risco": 3,
+   "descricao": "Recebe ordens judiciais e bloqueia saldo e cobranças.",
+   "arquivos": [
+    "CCTAR01.cbl"
+   ]
+  },
+  {
+   "id": "CLI",
+   "nome": "Cadastro de Clientes",
+   "dominio": "rel",
+   "programas": 74,
+   "linhas": "96 mil",
+   "risco": 2,
+   "descricao": "Inclusão, alteração e consulta de correntistas PF e PJ.",
+   "arquivos": [
+    "CCCLI01.cbl",
+    "CPCONTA.cpy"
+   ]
+  },
+  {
+   "id": "REL",
+   "nome": "Relatórios Regulatórios",
+   "dominio": "reg",
+   "programas": 96,
+   "linhas": "131 mil",
+   "risco": 3,
+   "descricao": "Arquivos para o regulador e relatórios gerenciais.",
+   "arquivos": [
+    "CCRELBC1.cbl",
+    "JBNOT050.jcl"
+   ]
+  },
+  {
+   "id": "SPB",
+   "nome": "Integração SPB",
+   "dominio": "reg",
+   "programas": 61,
+   "linhas": "74 mil",
+   "risco": 3,
+   "descricao": "Mensageria com o sistema de pagamentos (TED e afins)."
+  },
+  {
+   "id": "TRB",
+   "nome": "Tributos",
+   "dominio": "trb",
+   "programas": 23,
+   "linhas": "19 mil",
+   "risco": 2,
+   "descricao": "IOF sobre saldo devedor e retenção de CPMF.",
+   "arquivos": [
+    "CCJUR05.cbl",
+    "CCCPMF01.cbl"
+   ],
+   "regras": [
+    "RN-212",
+    "RN-301"
+   ],
+   "hotspot": {
+    "nivel": "warn",
+    "texto": "Mistura imposto ativo e extinto"
+   }
+  }
+ ],
+ "ligacoes": [
+  {
+   "de": "CLI",
+   "para": "ABR"
+  },
+  {
+   "de": "ABR",
+   "para": "MOV"
+  },
+  {
+   "de": "BLQ",
+   "para": "MOV"
+  },
+  {
+   "de": "CMP",
+   "para": "MOV"
+  },
+  {
+   "de": "MOV",
+   "para": "TAR"
+  },
+  {
+   "de": "EXT",
+   "para": "TAR",
+   "estilo": "danger"
+  },
+  {
+   "de": "MOV",
+   "para": "JUR"
+  },
+  {
+   "de": "BLQ",
+   "para": "TAR"
+  },
+  {
+   "de": "MOV",
+   "para": "REL"
+  },
+  {
+   "de": "SPB",
+   "para": "MOV",
+   "estilo": "batch"
+  },
+  {
+   "de": "JUR",
+   "para": "TRB"
+  },
+  {
+   "de": "JUR",
+   "para": "IOF"
+  }
+ ],
+ "layout": {
+  "dominios": {
+   "trn": {
+    "coluna": 0,
+    "linha": 0,
+    "rotulo": "Transacional"
+   },
+   "pre": {
+    "coluna": 1,
+    "linha": 0,
+    "rotulo": "Preço e crédito",
+    "rotulo_x": 172
+   },
+   "rel": {
+    "coluna": 0,
+    "linha": 1,
+    "rotulo": "Relacionamento"
+   },
+   "reg": {
+    "coluna": 1,
+    "linha": 1,
+    "rotulo": "Regulatório e integrações"
+   }
+  },
+  "posicoes": {
+   "EXT": {
+    "dominio": "trn",
+    "coluna": 1,
+    "linha": 0
+   },
+   "MOV": {
+    "dominio": "trn",
+    "coluna": 1,
+    "linha": 1
+   },
+   "CMP": {
+    "dominio": "trn",
+    "coluna": 0,
+    "linha": 1
+   },
+   "TAR": {
+    "dominio": "pre",
+    "coluna": 0,
+    "linha": 0
+   },
+   "JUR": {
+    "dominio": "pre",
+    "coluna": 0,
+    "linha": 1
+   },
+   "TRB": {
+    "dominio": "pre",
+    "coluna": 1,
+    "linha": 1
+   },
+   "IOF": {
+    "dominio": "pre",
+    "coluna": 1,
+    "linha": 1
+   },
+   "CPMF": {
+    "dominio": "pre",
+    "coluna": 1,
+    "linha": 0
+   },
+   "ABR": {
+    "dominio": "rel",
+    "coluna": 0,
+    "linha": 0
+   },
+   "BLQ": {
+    "dominio": "rel",
+    "coluna": 1,
+    "linha": 0
+   },
+   "CLI": {
+    "dominio": "rel",
+    "coluna": 0,
+    "linha": 1
+   },
+   "REL": {
+    "dominio": "reg",
+    "coluna": 0,
+    "linha": 0
+   },
+   "SPB": {
+    "dominio": "reg",
+    "coluna": 0,
+    "linha": 1
+   }
+  },
+  "rotulos": {
+   "CLI": [
+    "Clientes"
+   ],
+   "ABR": [
+    "Abertura"
+   ],
+   "BLQ": [
+    "Bloqueios",
+    "judiciais"
+   ],
+   "MOV": [
+    "Movimentação"
+   ],
+   "CMP": [
+    "Compensação"
+   ],
+   "EXT": [
+    "Extrato"
+   ],
+   "TAR": [
+    "Tarifas"
+   ],
+   "JUR": [
+    "Cheque",
+    "especial"
+   ],
+   "TRB": [
+    "Tributos"
+   ],
+   "IOF": [
+    "IOF"
+   ],
+   "CPMF": [
+    "CPMF"
+   ],
+   "REL": [
+    "Relatórios",
+    "regulatórios"
+   ],
+   "SPB": [
+    "Integração",
+    "SPB"
+   ]
+  }
+ },
+ "indicadores": {
+  "mapeado": 61
+ }
+}
